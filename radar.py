@@ -1,0 +1,1400 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+CryptoRadar —— 多因子加密盯盘助手
+- 行情: ccxt (Gate.io 主源 / HTX 备用)
+- 信号: 4h+1h+15m 三周期多因子打分 (趋势/MACD/RSI/布林/量能/资金费率) → 0~100 多空分
+- 指导: 参考入场 / 止损 / 止盈 / 仓位建议
+- 盯盘: --watch 循环巡检 + 异动预警
+- 验证: --backtest 历史回测 (胜率、R 倍数、最大回撤)
+- AI  : 调用 OpenAI 兼容模型给出文字点评 (失败自动跳过)
+
+仅供学习研究，不构成投资建议。
+"""
+import argparse
+import base64
+import hashlib
+import hmac
+import json
+import os
+import sys
+import time
+import unicodedata
+import urllib.parse
+from datetime import datetime, timezone, timedelta
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+try:
+    sys.stdout.reconfigure(encoding="utf-8", line_buffering=True)
+except Exception:
+    pass
+
+BASE = Path(__file__).resolve().parent
+cn = timezone(timedelta(hours=8))
+
+
+def now_cn():
+    return datetime.now(cn)
+
+
+def cw(s):
+    return sum(2 if unicodedata.east_asian_width(ch) in "WF" else 1 for ch in str(s))
+
+
+def pad(s, width, align="left"):
+    s = str(s)
+    space = width - cw(s)
+    if space <= 0:
+        return s
+    if align == "right":
+        return " " * space + s
+    if align == "center":
+        return " " * (space // 2) + s + " " * (space - space // 2)
+    return s + " " * space
+
+
+def load_env_file():
+    """把项目目录 .env 里的 KEY=VALUE 读进环境变量（不覆盖已有值）"""
+    p = BASE / ".env"
+    if not p.exists():
+        return
+    for line in p.read_text(encoding="utf-8", errors="ignore").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        k, v = line.split("=", 1)
+        k = k.strip()
+        v = v.strip().strip('"').strip("'")
+        if k and v and k not in os.environ:
+            os.environ[k] = v
+
+
+def load_cfg(path=None):
+    load_env_file()
+    p = Path(path) if path else BASE / "config.json"
+    with open(p, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+
+# ----------------------------------------------------------------------------
+# 行情数据 (ccxt)
+# ----------------------------------------------------------------------------
+def _ssl_verify():
+    """requests 用：显式指定 CA 证书（cron 最小环境里没有 REQUESTS_CA_BUNDLE，需自己兜底）"""
+    ca = os.environ.get("CRYPTO_RADAR_CA", "").strip() or os.environ.get("REQUESTS_CA_BUNDLE", "").strip()
+    if not ca and os.path.exists("/etc/ssl/certs/ca-certificates.crt"):
+        ca = "/etc/ssl/certs/ca-certificates.crt"
+    return ca or True
+
+
+class MarketData:
+    def __init__(self, cfg):
+        import ccxt  # 延迟导入，避免没装依赖时连 --help 都报错
+
+        self.cfg = cfg
+        self.exchanges = []
+        # 部分云主机走 HTTPS 出口代理（带自签 CA），ccxt 默认用自带证书会校验失败；优先用系统 CA
+        ca = os.environ.get("CRYPTO_RADAR_CA", "").strip()
+        if not ca and os.path.exists("/etc/ssl/certs/ca-certificates.crt"):
+            ca = "/etc/ssl/certs/ca-certificates.crt"
+        opts = {"enableRateLimit": True, "timeout": cfg.get("timeout_ms", 20000)}
+        if ca:
+            opts["verify"] = ca
+        for exid in cfg.get("exchanges", ["gate", "htx"]):
+            try:
+                ex = getattr(ccxt, exid)(opts)
+                self.exchanges.append([exid, ex])
+            except Exception as e:  # pragma: no cover
+                print(f"[warn] 交易所 {exid} 初始化失败: {e}", file=sys.stderr)
+
+    def _rest_ohlcv(self, symbol, tf, limit=300):
+        """Gate.io 公共 REST 直连（requests，自动沿用系统 CA；比 ccxt 首次冷启动快）"""
+        import requests
+
+        pair = symbol.replace("/", "_").upper()
+        r = requests.get(
+            "https://api.gateio.ws/api/v4/spot/candlesticks",
+            params={"currency_pair": pair, "interval": tf, "limit": int(limit)},
+            timeout=20,
+            verify=_ssl_verify(),
+        )
+        r.raise_for_status()
+        raw = r.json()
+        if not isinstance(raw, list) or len(raw) < 60:
+            raise RuntimeError(f"gate-rest 数据不足({len(raw) if isinstance(raw, list) else type(raw).__name__})")
+        rows = []
+        for it in raw:
+            try:
+                # [t(秒), quote_vol, close, high, low, open, base_vol, ...]
+                rows.append((int(it[0]) * 1000, float(it[5]), float(it[3]), float(it[4]), float(it[2]), float(it[6])))
+            except Exception:
+                continue
+        if len(rows) < 60:
+            raise RuntimeError("gate-rest 解析后数据不足")
+        df = pd.DataFrame(rows, columns=["ts", "open", "high", "low", "close", "volume"])
+        df = df.sort_values("ts").drop_duplicates("ts").reset_index(drop=True)
+        df["dt"] = pd.to_datetime(df["ts"], unit="ms", utc=True).dt.tz_convert(cn)
+        return df
+
+    def _rest_funding(self, symbol):
+        import requests
+
+        contract = symbol.replace("/", "_").upper()
+        r = requests.get(
+            "https://api.gateio.ws/api/v4/futures/usdt/tickers",
+            params={"contract": contract},
+            timeout=15,
+            verify=_ssl_verify(),
+        )
+        r.raise_for_status()
+        j = r.json()
+        if isinstance(j, list) and j:
+            fr = j[0].get("funding_rate")
+            if fr not in (None, ""):
+                return {"rate": float(fr), "exchange": "gate-rest"}
+        return None
+
+    def ohlcv(self, symbol, tf, limit=300):
+        """返回 (df, exchange_id)，按 exchanges 顺序自动容错，成功的源会被提到最前"""
+        import ccxt  # noqa: F401
+
+        last_err = None
+        # 0) 配置了优先 REST 时先走 Gate.io REST（本地/云主机都一样快，且不受 ccxt 证书配置影响）
+        if self.cfg.get("prefer_gate_rest", True):
+            try:
+                return self._rest_ohlcv(symbol, tf, limit), "gate-rest"
+            except Exception as e:
+                last_err = e
+        for item in list(self.exchanges):
+            exid, ex = item
+            try:
+                raw = ex.fetch_ohlcv(symbol, tf, limit=limit)
+                if not raw or len(raw) < 60:
+                    raise RuntimeError(f"数据不足({0 if not raw else len(raw)}根)")
+                df = pd.DataFrame(raw, columns=["ts", "open", "high", "low", "close", "volume"])
+                df["dt"] = pd.to_datetime(df["ts"], unit="ms", utc=True).dt.tz_convert(cn)
+                for c in ("open", "high", "low", "close", "volume"):
+                    df[c] = pd.to_numeric(df[c], errors="coerce")
+                df = df.dropna(subset=["close"]).reset_index(drop=True)
+                # 把可用源提到第一位，后续少踩坑
+                if self.exchanges and self.exchanges[0][0] != exid:
+                    self.exchanges.remove(item)
+                    self.exchanges.insert(0, item)
+                return df, exid
+            except Exception as e:  # 换下一个源
+                last_err = e
+                continue
+        # 1) 最后兜底：Gate REST
+        try:
+            return self._rest_ohlcv(symbol, tf, limit), "gate-rest"
+        except Exception as e:
+            last_err = e
+        raise RuntimeError(f"{symbol} {tf} 行情获取失败: {last_err}")
+
+    def funding(self, symbol):
+        """取永续资金费率，失败返回 None"""
+        if not self.cfg.get("use_funding", True):
+            return None
+        if self.cfg.get("prefer_gate_rest", True):
+            try:
+                fr = self._rest_funding(symbol)
+                if fr:
+                    return fr
+            except Exception:
+                pass
+        for item in list(self.exchanges):
+            exid, ex = item
+            if exid not in ("gate", "gateeu", "binance", "bybit", "okx", "htx"):
+                continue
+            try:
+                fr = ex.fetch_funding_rate(symbol + ":USDT")
+                rate = fr.get("fundingRate")
+                if rate is None:
+                    continue
+                return {"rate": float(rate), "exchange": exid}
+            except Exception:
+                try:
+                    fr = ex.fetch_funding_rate(symbol)
+                    rate = fr.get("fundingRate")
+                    if rate is not None:
+                        return {"rate": float(rate), "exchange": exid}
+                except Exception:
+                    continue
+        try:
+            return self._rest_funding(symbol)
+        except Exception:
+            return None
+
+
+# ----------------------------------------------------------------------------
+# 指标与打分
+# ----------------------------------------------------------------------------
+def add_indicators(df):
+    df = df.copy()
+    c, h, l, v = df["close"], df["high"], df["low"], df["volume"]
+    df["ema20"] = c.ewm(span=20, adjust=False).mean()
+    df["ema50"] = c.ewm(span=50, adjust=False).mean()
+    ema12 = c.ewm(span=12, adjust=False).mean()
+    ema26 = c.ewm(span=26, adjust=False).mean()
+    df["macd"] = ema12 - ema26
+    df["macd_sig"] = df["macd"].ewm(span=9, adjust=False).mean()
+    df["macd_hist"] = df["macd"] - df["macd_sig"]
+    df["macd_hist_prev"] = df["macd_hist"].shift(1)
+
+    delta = c.diff()
+    gain = delta.clip(lower=0)
+    loss = (-delta).clip(lower=0)
+    ag = gain.ewm(alpha=1 / 14, adjust=False).mean()
+    al = loss.ewm(alpha=1 / 14, adjust=False).mean()
+    rs = ag / al.replace(0, np.nan)
+    df["rsi"] = (100 - 100 / (1 + rs)).fillna(50)
+
+    pc = c.shift(1)
+    tr = pd.concat([h - l, (h - pc).abs(), (l - pc).abs()], axis=1).max(axis=1)
+    df["atr"] = tr.ewm(alpha=1 / 14, adjust=False).mean()
+
+    ma20 = c.rolling(20).mean()
+    std20 = c.rolling(20).std()
+    df["bb_up"] = ma20 + 2 * std20
+    df["bb_lo"] = ma20 - 2 * std20
+    df["bb_mid"] = ma20
+    df["bb_pct"] = ((c - df["bb_lo"]) / (df["bb_up"] - df["bb_lo"]).replace(0, np.nan)).clip(-0.5, 1.5)
+
+    df["vol_ma"] = v.rolling(20).mean()
+    df["vol_ratio"] = (v / df["vol_ma"].replace(0, np.nan)).fillna(1.0)
+    df["ema20_slope"] = (df["ema20"] - df["ema20"].shift(3)) / df["ema20"].shift(3) * 100
+    df["prev_close"] = c.shift(1)
+    return df
+
+
+def _finite(x, default=0.0):
+    try:
+        x = float(x)
+        if np.isnan(x) or np.isinf(x):
+            return default
+        return x
+    except Exception:
+        return default
+
+
+def funding_pts(fr):
+    """资金费率 → 多头分 (反向情绪: 费率过高=多头拥挤扣分, 为负=空头拥挤加分)"""
+    if fr is None:
+        return 10.0, "资金费率无数据，按中性计"
+    if fr >= 0.0005:
+        return 3.0, "资金费率偏高，多头拥挤"
+    if fr >= 0.0002:
+        return 7.0, "资金费率偏多"
+    if fr > -0.0001:
+        return 10.0, "资金费率中性"
+    if fr > -0.0005:
+        return 13.0, "资金费率为负，空头略拥挤"
+    return 15.0, "资金费率深负，空头拥挤"
+
+
+def score_row(r, funding=None):
+    """对单根 K 线所处状态打分 (0~100)。返回 score, parts(list of dict)"""
+    c = _finite(r.get("close"))
+    prev_c = _finite(r.get("prev_close"), c)
+    ema20 = _finite(r.get("ema20"), c)
+    ema50 = _finite(r.get("ema50"), c)
+    slope = _finite(r.get("ema20_slope"))
+    hist = _finite(r.get("macd_hist"))
+    hist_prev = _finite(r.get("macd_hist_prev"))
+    rsi = _finite(r.get("rsi"), 50)
+    pct = _finite(r.get("bb_pct"), 0.5)
+    vr = _finite(r.get("vol_ratio"), 1.0)
+
+    parts = []
+
+    # 1. 趋势 (25)
+    t1 = 8.0 if c > ema20 else 0.0
+    t2 = 10.0 if ema20 > ema50 else 0.0
+    t3 = 7.0 if slope > 0 else 0.0
+    trend = t1 + t2 + t3
+    if trend >= 20:
+        tnote = "多头排列，EMA20 上行"
+    elif trend >= 12:
+        tnote = "趋势偏多"
+    elif trend >= 6:
+        tnote = "趋势走弱/震荡"
+    else:
+        tnote = "空头排列"
+    parts.append({"name": "趋势", "pts": trend, "max": 25, "note": tnote})
+
+    # 2. MACD (15)
+    m1 = 8.0 if hist > 0 else 0.0
+    m2 = 7.0 if hist > hist_prev else 0.0
+    macd_pts = m1 + m2
+    mnote = ("MACD 红柱" if hist > 0 else "MACD 绿柱/零轴下") + ("，动能增强" if hist > hist_prev else "，动能减弱")
+    parts.append({"name": "MACD", "pts": macd_pts, "max": 15, "note": mnote})
+
+    # 3. RSI (15)
+    if rsi >= 75:
+        rsi_pts, rnote = 6.0, f"RSI {rsi:.0f} 超买区，追多需谨慎"
+    elif rsi >= 55:
+        rsi_pts, rnote = 15.0, f"RSI {rsi:.0f} 强势区"
+    elif rsi >= 45:
+        rsi_pts, rnote = 9.0, f"RSI {rsi:.0f} 中性"
+    elif rsi >= 30:
+        rsi_pts, rnote = 4.0, f"RSI {rsi:.0f} 偏弱"
+    else:
+        rsi_pts, rnote = 8.0, f"RSI {rsi:.0f} 超卖，或有反弹"
+    parts.append({"name": "RSI", "pts": rsi_pts, "max": 15, "note": rnote})
+
+    # 4. 布林位置 (15)
+    if pct > 0.8:
+        boll_pts, bnote = 7.0, "贴近上轨，短线偏热"
+    elif pct > 0.5:
+        boll_pts, bnote = 15.0, "运行于中轨上方"
+    elif pct > 0.3:
+        boll_pts, bnote = 9.0, "中轨下方，偏弱"
+    elif pct > 0.1:
+        boll_pts, bnote = 5.0, "接近下轨，弱势"
+    else:
+        boll_pts, bnote = 8.0, "触及下轨，超卖区"
+    parts.append({"name": "布林", "pts": boll_pts, "max": 15, "note": bnote})
+
+    # 5. 量能 (15)
+    up = c >= prev_c
+    if up:
+        if vr >= 1.5:
+            vol_pts, vnote = 15.0, f"放量上涨(量比 {vr:.1f})"
+        elif vr >= 1.0:
+            vol_pts, vnote = 12.0, "温和放量上涨"
+        else:
+            vol_pts, vnote = 8.0, "缩量上涨"
+    else:
+        if vr >= 1.5:
+            vol_pts, vnote = 2.0, f"放量下跌(量比 {vr:.1f})，小心"
+        elif vr >= 1.0:
+            vol_pts, vnote = 6.0, "下跌"
+        else:
+            vol_pts, vnote = 9.0, "缩量回调"
+    parts.append({"name": "量能", "pts": vol_pts, "max": 15, "note": vnote})
+
+    # 6. 资金费率 (15)
+    fpts, fnote = funding_pts(funding)
+    parts.append({"name": "资金费率", "pts": fpts, "max": 15, "note": fnote})
+
+    score = sum(p["pts"] for p in parts)
+    return round(score, 1), parts
+
+
+def label_of(score, th):
+    if score >= th["strong_bull"]:
+        return "强烈看多"
+    if score >= th["bull"]:
+        return "看多"
+    if score > th["bear"]:
+        return "中性"
+    if score > th["strong_bear"]:
+        return "看空"
+    return "强烈看空"
+
+
+# ----------------------------------------------------------------------------
+# 单品分析 + 交易计划
+# ----------------------------------------------------------------------------
+def analyze_symbol(md, symbol, cfg):
+    tfs = cfg["timeframes"]
+    weights = cfg["weights"]
+    n = int(cfg.get("candles", 300))
+    th = cfg["thresholds"]
+
+    funding_info = md.funding(symbol)
+    fr = funding_info["rate"] if funding_info else None
+
+    res = {"symbol": symbol, "timeframes": {}, "exchanges": set(), "funding": funding_info}
+    for key in ("trend", "main", "entry"):
+        tf = tfs[key]
+        df, exid = md.ohlcv(symbol, tf, n)
+        df = add_indicators(df)
+        res["exchanges"].add(exid)
+        last = df.iloc[-1]
+        use_fr = fr if key == "main" else None
+        score, parts = score_row(last, use_fr)
+        res["timeframes"][key] = {
+            "tf": tf,
+            "df": df,
+            "score": score,
+            "parts": parts,
+            "exchange": exid,
+            "close": float(last["close"]),
+            "rsi": float(last["rsi"]),
+            "macd_hist": float(last["macd_hist"]),
+            "macd_hist_prev": float(last["macd_hist_prev"]),
+            "atr": float(last["atr"]),
+            "vol_ratio": float(last["vol_ratio"]),
+        }
+
+    combined = sum(weights[k] * res["timeframes"][k]["score"] for k in ("trend", "main", "entry"))
+    combined = round(combined, 1)
+    res["score"] = combined
+    res["label"] = label_of(combined, th)
+
+    main_df = res["timeframes"]["main"]["df"]
+    price = res["timeframes"]["main"]["close"]
+    atr = max(res["timeframes"]["main"]["atr"], price * 0.0005)
+    res["price"] = price
+    res["atr"] = atr
+    res["rsi"] = res["timeframes"]["main"]["rsi"]
+    if len(main_df) > 25:
+        res["chg24h"] = (price / float(main_df["close"].iloc[-25]) - 1) * 100
+    else:
+        res["chg24h"] = 0.0
+
+    # 关键位
+    res["support"] = float(main_df["low"].tail(10).min())
+    res["resistance"] = float(main_df["high"].tail(10).max())
+    res["break_up_level"] = float(main_df["high"].iloc[-21:-1].max()) if len(main_df) > 21 else None
+    res["break_down_level"] = float(main_df["low"].iloc[-21:-1].min()) if len(main_df) > 21 else None
+
+    # 交易计划
+    rk = cfg["risk"]
+    acct = float(rk["account_usdt"])
+    risk_pct = float(rk["risk_per_trade_pct"])
+    max_pos_pct = float(rk["max_position_pct"])
+    stop_mult = float(rk["atr_stop_mult"])
+
+    plan = {"direction": "观望", "note": ""}
+    if combined >= th["bull"]:
+        stop = min(res["support"], price - stop_mult * atr)
+        if price - stop < 0.4 * atr:
+            stop = price - 0.8 * atr
+        if price - stop > 3.0 * atr:
+            stop = price - 2.5 * atr
+        risk = max(price - stop, 1e-9)
+        tp1 = price + rk["tp1_r"] * risk
+        tp2 = price + rk["tp2_r"] * risk
+        qty = acct * risk_pct / 100 / risk
+        qty = min(qty, acct * max_pos_pct / 100 / price)
+        plan = {
+            "direction": "做多" if combined < th["strong_bull"] else "做多(强信号)",
+            "entry": price,
+            "stop": stop,
+            "tp1": tp1,
+            "tp2": tp2,
+            "risk_per_unit": risk,
+            "qty": qty,
+            "notional": qty * price,
+            "position_pct": qty * price / acct * 100,
+            "rr": rk["tp1_r"],
+            "note": "回踩不破止损可持有；跌破止损无条件离场（R乘数止盈止损）",
+        }
+    elif combined <= th["bear"]:
+        stop = max(res["resistance"], price + stop_mult * atr)
+        if stop - price < 0.4 * atr:
+            stop = price + 0.8 * atr
+        if stop - price > 3.0 * atr:
+            stop = price + 2.5 * atr
+        risk = max(stop - price, 1e-9)
+        tp1 = price - rk["tp1_r"] * risk
+        tp2 = price - rk["tp2_r"] * risk
+        qty = acct * risk_pct / 100 / risk
+        qty = min(qty, acct * max_pos_pct / 100 / price)
+        plan = {
+            "direction": "做空(合约)" if combined > th["strong_bear"] else "做空(强信号·合约)",
+            "entry": price,
+            "stop": stop,
+            "tp1": tp1,
+            "tp2": tp2,
+            "risk_per_unit": risk,
+            "qty": qty,
+            "notional": qty * price,
+            "position_pct": qty * price / acct * 100,
+            "rr": rk["tp1_r"],
+            "note": "现货用户不参与做空，转为观望或减仓；合约注意资金费率与强平风险",
+        }
+    else:
+        plan = {
+            "direction": "观望",
+            "note": f"无明显方向。等待放量突破 {res['break_up_level']:.4g} 再考虑跟多，或跌破 {res['break_down_level']:.4g} 转弱。",
+        }
+    res["plan"] = plan
+    return res
+
+
+def fmt_price(x):
+    x = float(x)
+    if x >= 1000:
+        return f"{x:,.1f}"
+    if x >= 1:
+        return f"{x:,.3f}"
+    return f"{x:.5f}"
+
+
+def make_ai_comment(cfg, analyses):
+    """调用 OpenAI 兼容接口 (流式)，返回点评文本；失败返回 None"""
+    ai = cfg.get("ai", {})
+    if not ai.get("enabled", False):
+        return None
+    import requests
+
+    key = os.environ.get(ai.get("api_key_env", "CRYPTO_RADAR_KEY"), "").strip()
+    base_url = ai.get("base_url", "").rstrip("/")
+    model = ai.get("model", "")
+    if not key or not base_url or not model:
+        # 尝试从 Pi 的 models.json 读取
+        pj = Path(r"D:\安装\pi\agent\models.json")
+        if pj.exists():
+            try:
+                j = json.loads(pj.read_text(encoding="utf-8"))
+                prov = j.get("providers", {}).get("deepseek", {})
+                key = key or prov.get("apiKey", "")
+                base_url = base_url or prov.get("baseUrl", "").rstrip("/")
+                if not model and prov.get("models"):
+                    model = prov["models"][0]["id"]
+            except Exception:
+                pass
+    if not key or not base_url or not model:
+        return None
+
+    lines = []
+    for a in analyses:
+        p = a["plan"]
+        if p["direction"] == "观望":
+            plan_txt = "观望"
+        else:
+            plan_txt = (
+                f"{p['direction']} 入场{a['price']:.6g} 止损{p['stop']:.6g} "
+                f"止盈1 {p['tp1']:.6g} 止盈2 {p['tp2']:.6g} 仓位{p['position_pct']:.1f}%"
+            )
+        fr = a["funding"]["rate"] * 100 if a.get("funding") else None
+        lines.append(
+            f"{a['symbol']}: 价格{a['price']:.6g} 24h{a['chg24h']:+.1f}% "
+            f"综合分{a['score']} {a['label']} RSI{a['rsi']:.0f} "
+            f"资金费率{('%.4f%%' % fr) if fr is not None else 'NA'} | {plan_txt}"
+        )
+    prompt = (
+        "你是加密货币盯盘助手。以下是多因子模型刚刚算出的盯盘表（数据来自 Gate.io 实时行情）：\n"
+        + "\n".join(lines)
+        + "\n\n请输出：\n"
+        "1) 逐币 1 句话点评（结合分数与 RSI，指出要等什么条件再动手，不要编造表外价格）；\n"
+        "2) 最后一段「今日盯盘要点」：总体仓位建议、最值得关注的 1-2 个币、主要风险。\n"
+        "要求：中文、口语化、不超过 320 字；不承诺收益；结尾写「以上仅为模型信号解读，不构成投资建议」。"
+    )
+    payload = {
+        "model": model,
+        "messages": [
+            {"role": "system", "content": "你是严谨的量化盯盘助手，只依据用户提供的数据说话。"},
+            {"role": "user", "content": prompt},
+        ],
+        "temperature": 0.3,
+        "stream": True,
+    }
+    try:
+        r = requests.post(
+            base_url + "/chat/completions",
+            headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
+            json=payload,
+            stream=True,
+            timeout=(15, ai.get("timeout_sec", 180)),
+            verify=_ssl_verify(),
+        )
+        if r.status_code != 200:
+            print(f"[warn] AI 接口返回 {r.status_code}: {r.text[:120]}", file=sys.stderr)
+            return None
+        out = []
+        for raw in r.iter_lines():
+            if not raw:
+                continue
+            if isinstance(raw, bytes):
+                line = raw.decode("utf-8", errors="replace").strip()
+            else:
+                line = raw.strip()
+            if not line.startswith("data:"):
+                continue
+            data = line[5:].strip()
+            if data == "[DONE]":
+                break
+            try:
+                j = json.loads(data)
+                ch = (j.get("choices") or [{}])[0].get("delta", {}).get("content")
+                if ch:
+                    out.append(ch)
+            except Exception:
+                continue
+        text = "".join(out).strip()
+        return text or None
+    except Exception as e:
+        print(f"[warn] AI 解读失败(已跳过): {type(e).__name__}: {str(e)[:100]}", file=sys.stderr)
+        return None
+
+
+def build_report(analyses, ai_text, cfg):
+    ts = now_cn().strftime("%Y-%m-%d %H:%M")
+    exs = sorted({e for a in analyses for e in a["exchanges"]})
+    L = []
+    L.append(f"# CryptoRadar 加密盯盘日报 · {ts} (北京时间)")
+    L.append("")
+    L.append(f"- 数据源：{', '.join(exs)})" if False else f"- 数据源：{', '.join(exs)} (ccxt)")
+    L.append(f"- 标的：{', '.join(a['symbol'] for a in analyses)}")
+    L.append("- 模型：4h/1h/15m 三周期多因子打分（趋势25 + MACD15 + RSI15 + 布林15 + 量能15 + 资金费率15）")
+    L.append("")
+    L.append("## 一、盯盘总览")
+    L.append("")
+    L.append("| 币种 | 现价 | 24h% | 综合分 | 信号 | RSI(1h) | 策略 | 仓位建议 |")
+    L.append("|---|---|---|---|---|---|---|---|")
+    for a in analyses:
+        p = a["plan"]
+        pos = "-" if p["direction"] == "观望" else f"{p['position_pct']:.1f}%"
+        L.append(
+            f"| {a['symbol']} | {fmt_price(a['price'])} | {a['chg24h']:+.2f}% | {a['score']} | {a['label']} | {a['rsi']:.0f} | {p['direction']} | {pos} |"
+        )
+    L.append("")
+    if ai_text:
+        L.append("## 二、AI 解读")
+        L.append("")
+        L.append(ai_text)
+        L.append("")
+    L.append("## 三、逐币信号与交易计划")
+    L.append("")
+    for a in analyses:
+        p = a["plan"]
+        tf = a["timeframes"]
+        L.append(f"### {a['symbol']} —— {a['label']}（{a['score']} 分）")
+        L.append("")
+        L.append(
+            f"- 三周期得分：4h {tf['trend']['score']} / 1h {tf['main']['score']} / 15m {tf['entry']['score']}"
+        )
+        if a.get("funding"):
+            L.append(f"- 资金费率：{a['funding']['rate']*100:.4f}%（{a['funding']['exchange']} 永续）")
+        L.append(f"- RSI(1h)：{a['rsi']:.0f}；ATR(1h)：{a['atr']:.6g}；24h 涨跌：{a['chg24h']:+.2f}%")
+        L.append(f"- 关键位：近 10 根 1h 支撑 {a['support']:.6g} / 压力 {a['resistance']:.6g}")
+        if p["direction"] != "观望":
+            L.append(
+                f"- **计划：{p['direction']}** 参考入场 {p['entry']:.6g}｜止损 {p['stop']:.6g}｜止盈1 {p['tp1']:.6g}｜止盈2 {p['tp2']:.6g}"
+            )
+            L.append(
+                f"- 仓位（账户 {cfg['risk']['account_usdt']} USDT，单笔风险 {cfg['risk']['risk_per_trade_pct']}%）：约 {p['qty']:.6g} 个，约 {p['notional']:.1f} USDT（{p['position_pct']:.1f}%）"
+            )
+            L.append(f"- 提示：{p['note']}")
+        else:
+            L.append(f"- **计划：观望** —— {p['note']}")
+        L.append("- 因子明细：")
+        for part in tf["main"]["parts"]:
+            L.append(f"  - {part['name']} {part['pts']:g}/{part['max']:g}：{part['note']}")
+        L.append("")
+    L.append("---")
+    L.append("")
+    L.append("> ⚠️ 风险提示：以上分数、交易计划与 AI 点评均由公开行情数据自动计算生成，仅用于学习研究，**不构成任何投资建议**。加密货币波动剧烈，请自行控制仓位与风险。")
+    L.append("")
+    return "\n".join(L)
+
+
+def print_scan(analyses, ai_text, cfg):
+    ts = now_cn().strftime("%Y-%m-%d %H:%M")
+    print("=" * 100)
+    print(f" CryptoRadar 加密盯盘 | {ts} 北京时间 | 标的 {len(analyses)} 个 | 账户 {cfg['risk']['account_usdt']} USDT")
+    print("=" * 100)
+    header = (
+        pad("币种", 12)
+        + pad("现价", 12, "right")
+        + pad("24h%", 9, "right")
+        + pad("综合分", 9, "right")
+        + pad("信号", 12)
+        + pad("RSI", 6, "right")
+        + pad("策略", 18)
+        + pad("仓位", 8, "right")
+    )
+    print(header)
+    print("-" * 100)
+    for a in analyses:
+        p = a["plan"]
+        pos = "-" if p["direction"] == "观望" else f"{p['position_pct']:.1f}%"
+        print(
+            pad(a["symbol"], 12)
+            + pad(fmt_price(a["price"]), 12, "right")
+            + pad(f"{a['chg24h']:+.2f}%", 9, "right")
+            + pad(a["score"], 9, "right")
+            + pad(a["label"], 12)
+            + pad(f"{a['rsi']:.0f}", 6, "right")
+            + pad(p["direction"], 18)
+            + pad(pos, 8, "right")
+        )
+    print("-" * 100)
+    for a in analyses:
+        p = a["plan"]
+        if p["direction"] != "观望":
+            print(
+                f"  {pad(a['symbol'], 10)} {p['direction']}：入场 {fmt_price(p['entry'])}  止损 {fmt_price(p['stop'])}  "
+                f"止盈1 {fmt_price(p['tp1'])}  止盈2 {fmt_price(p['tp2'])}"
+            )
+    if ai_text:
+        print("\n" + "-" * 96)
+        print(" AI 解读：")
+        for line in ai_text.splitlines():
+            print("  " + line)
+    print("=" * 96)
+    print(" ⚠️ 仅供学习研究，不构成投资建议")
+
+
+def cmd_scan(md, cfg, args, symbols):
+    analyses = []
+    for sym in symbols:
+        try:
+            analyses.append(analyze_symbol(md, sym, cfg))
+        except Exception as e:
+            print(f"[error] {sym}: {e}", file=sys.stderr)
+    if not analyses:
+        print("没有拿到任何数据，请检查网络或配置。")
+        return 1
+    ai_text = None
+    if cfg.get("ai", {}).get("enabled", False) and not args.no_ai:
+        ai_text = make_ai_comment(cfg, analyses)
+    print_scan(analyses, ai_text, cfg)
+    reports = BASE / "reports"
+    reports.mkdir(exist_ok=True)
+    md_text = build_report(analyses, ai_text, cfg)
+    stamp = now_cn().strftime("%Y%m%d-%H%M")
+    rp = reports / f"radar-{stamp}.md"
+    rp.write_text(md_text, encoding="utf-8")
+    (reports / "latest.md").write_text(md_text, encoding="utf-8")
+    print(f"\n报告已保存: {rp}")
+    print(f"最新副本: {reports / 'latest.md'}")
+    return 0
+
+
+# ----------------------------------------------------------------------------
+# 钉钉推送（--notify / --notify-test）
+# ----------------------------------------------------------------------------
+def _dingtalk_url(cfg):
+    dt = cfg.get("notify", {}).get("dingtalk", {})
+    url = (dt.get("webhook") or os.environ.get(dt.get("webhook_env", "DINGTALK_WEBHOOK"), "")).strip()
+    return url
+
+
+def send_dingtalk(cfg, title, text, dry=False):
+    """发送钉钉 markdown 消息。返回 (ok, msg)"""
+    import requests
+
+    dt = cfg.get("notify", {}).get("dingtalk", {})
+    keyword = dt.get("keyword", "CryptoRadar")
+    if keyword and keyword not in text and keyword not in title:
+        text = f"【{keyword}】\n" + text
+    if dry:
+        print("[dry-run] 将发送钉钉消息：\n" + "-" * 60)
+        print("标题: " + title)
+        print(text)
+        print("-" * 60)
+        return True, "dry-run"
+    url = _dingtalk_url(cfg)
+    if not url:
+        return False, "未配置钉钉 Webhook：请设置环境变量 DINGTALK_WEBHOOK 或 config.json 的 notify.dingtalk.webhook"
+    secret = os.environ.get(dt.get("secret_env", "DINGTALK_SECRET"), "").strip()
+    if secret:
+        ts = str(round(time.time() * 1000))
+        string_to_sign = f"{ts}\n{secret}"
+        sign = base64.b64encode(
+            hmac.new(secret.encode("utf-8"), string_to_sign.encode("utf-8"), digestmod=hashlib.sha256).digest()
+        ).decode()
+        url += ("&" if "?" in url else "?") + "timestamp=" + ts + "&sign=" + urllib.parse.quote_plus(sign)
+    payload = {"msgtype": "markdown", "markdown": {"title": title, "text": text}}
+    try:
+        r = requests.post(url, json=payload, timeout=20, verify=_ssl_verify())
+        j = r.json()
+        if j.get("errcode") == 0:
+            return True, "ok"
+        return False, f"钉钉返回 errcode={j.get('errcode')} errmsg={j.get('errmsg')}"
+    except Exception as e:
+        return False, f"{type(e).__name__}: {str(e)[:160]}"
+
+
+def _high_winrate_tags(a):
+    """回测里被验证过、相对占优的形态（空头：分数≤30 且收盘<EMA50；多头：分数≥70 且站上 EMA50、RSI<70、量比>1）"""
+    tf = a["timeframes"]["main"]
+    df = tf["df"]
+    last = df.iloc[-1]
+    ema50 = _finite(last.get("ema50"), a["price"])
+    vr = _finite(tf.get("vol_ratio"), 1.0)
+    hits = []
+    if a["score"] <= 30 and a["price"] < ema50:
+        hits.append("回测占优·空头形态")
+    if a["score"] >= 70 and a["price"] > ema50 and a["rsi"] < 70 and vr > 1.0:
+        hits.append("回测占优·多头形态")
+    return hits
+
+
+def cmd_notify(md, cfg, args, symbols):
+    """跑一轮巡检，只在触发「强烈信号 / 预警 / 回测占优形态」时推钉钉；无触发不打扰"""
+    ncfg = cfg.get("notify", {})
+    rules = ncfg.get("rules", {})
+    reports = BASE / "reports"
+    reports.mkdir(exist_ok=True)
+    state_path = BASE / ncfg.get("state_file", "reports/notify_state.json")
+    prev = {}
+    if state_path.exists():
+        try:
+            prev = json.loads(state_path.read_text(encoding="utf-8"))
+        except Exception:
+            prev = {}
+    now = now_cn()
+    ts = now.strftime("%Y-%m-%d %H:%M")
+    log_path = reports / "notify.log"
+
+    def log(line):
+        with open(log_path, "a", encoding="utf-8") as f:
+            f.write(f"[{now.strftime('%Y-%m-%d %H:%M:%S')}] {line}\n")
+
+    if args.notify_test:
+        title = f"CryptoRadar 钉钉推送测试 {ts}"
+        text = (
+            f"### CryptoRadar 钉钉推送测试\n\n"
+            f"- 时间：{ts}（北京时间）\n"
+            f"- 状态：通道连接成功，之后每 30 分钟自动巡检一次\n"
+            f"- 推送条件：强烈看多/看空信号、异动预警（突破/量比/分数突变/RSI 极端）、回测占优形态\n"
+            f"- 没有触发时不会发消息，避免刷屏\n\n"
+            f"仅模型信号，不构成投资建议"
+        )
+        ok, msg = send_dingtalk(cfg, title, text)
+        print(f"[notify-test] {'发送成功' if ok else '发送失败'}: {msg}")
+        log(f"notify-test: {'ok' if ok else 'fail'} {msg}")
+        return 0 if ok else 1
+
+    events = []
+    new_state = {}
+    fail = 0
+    for sym in symbols:
+        try:
+            a = analyze_symbol(md, sym, cfg)
+        except Exception as e:
+            fail += 1
+            print(f"[notify] {sym} 拉取失败: {e}", file=sys.stderr)
+            continue
+        p = prev.get(sym) or {}
+        tf = a["timeframes"]["main"]
+        df = tf["df"]
+        hist = float(df["high"].iloc[-21:-1].max()) if len(df) > 21 else None
+        hist_l = float(df["low"].iloc[-21:-1].min()) if len(df) > 21 else None
+        price = a["price"]
+        rsi = a["rsi"]
+        cur = {
+            "score": a["score"],
+            "label": a["label"],
+            "price": price,
+            "rsi": rsi,
+            "breakout_up": bool(hist is not None and price > hist),
+            "breakout_down": bool(hist_l is not None and price < hist_l),
+            "ts": now.isoformat(),
+        }
+        new_state[sym] = cur
+
+        tags = []
+        # ① 强烈信号
+        if rules.get("strong_signals", True) and a["label"] in ("强烈看多", "强烈看空"):
+            tags.append(f"强烈信号·{a['label']}")
+        # ② 高胜率（回测占优形态）
+        if rules.get("high_winrate", True):
+            tags.extend(_high_winrate_tags(a))
+        # ③ 预警（相对上一次巡检的变化）
+        if rules.get("alerts", True):
+            if p:
+                if abs(a["score"] - p.get("score", a["score"])) >= rules.get("score_jump", 12):
+                    tags.append(f"分数突变 {p.get('score')}→{a['score']}")
+                if cur["breakout_up"] and not p.get("breakout_up"):
+                    tags.append(f"突破近20根1h高点 {hist:.5g}")
+                if cur["breakout_down"] and not p.get("breakout_down"):
+                    tags.append(f"跌破近20根1h低点 {hist_l:.5g}")
+                rhi, rlo = rules.get("rsi_high", 75), rules.get("rsi_low", 25)
+                if rsi >= rhi and p.get("rsi", 50) < rhi:
+                    tags.append(f"RSI 进入超买区 {rsi:.0f}")
+                if rsi <= rlo and p.get("rsi", 50) > rlo:
+                    tags.append(f"RSI 进入超卖区 {rsi:.0f}")
+            if _finite(tf.get("vol_ratio"), 1.0) >= rules.get("vol_spike", 3.0):
+                tags.append(f"成交量异常 量比 {tf['vol_ratio']:.1f}")
+        if tags:
+            events.append((sym, a, tags))
+
+    if not events:
+        if not args.dry_run:
+            try:
+                state_path.write_text(json.dumps(new_state, ensure_ascii=False, indent=2), encoding="utf-8")
+            except Exception as e:
+                print(f"[notify] 保存状态失败: {e}", file=sys.stderr)
+        msg = f"巡检 {len(new_state)} 币种，无触发，不推送" + ("（dry-run 未写状态）" if args.dry_run else "")
+        print(f"[notify] {ts} {msg}")
+        log(msg)
+        return 0
+
+    lines = [f"### CryptoRadar 盯盘推送 · {ts}", "> 触发：强烈信号 / 预警 / 回测占优形态 · 现价来自 Gate/HTX", ""]
+    for sym, a, tags in events:
+        p = a["plan"]
+        lines.append(f"**{sym}**  {'｜'.join(tags)}")
+        lines.append(f"{a['score']}分 {a['label']}｜现价 {fmt_price(a['price'])}（24h {a['chg24h']:+.2f}%）｜RSI {a['rsi']:.0f}")
+        if p["direction"] != "观望":
+            lines.append(
+                f"计划：{p['direction']}｜入场 {fmt_price(p['entry'])}｜止损 {fmt_price(p['stop'])}｜止盈1 {fmt_price(p['tp1'])}｜止盈2 {fmt_price(p['tp2'])}｜仓位 {p['position_pct']:.1f}%"
+            )
+        else:
+            lines.append(f"计划：观望（关键位 {fmt_price(a['support'])} ~ {fmt_price(a['resistance'])}）")
+        lines.append("")
+    lines.append("仅模型信号，不构成投资建议")
+    text = "\n\n".join(lines)
+    title = f"CryptoRadar 盯盘信号 {ts}"
+    ok, msg = send_dingtalk(cfg, title, text, dry=args.dry_run)
+    if args.dry_run:
+        print(f"[notify] {ts} 触发 {len(events)} 条（dry-run 未实际发送）")
+        return 0
+    print(f"[notify] {ts} 触发 {len(events)} 条，推送{'成功' if ok else '失败'}: {msg}")
+    if ok:
+        try:
+            state_path.write_text(json.dumps(new_state, ensure_ascii=False, indent=2), encoding="utf-8")
+        except Exception as e:
+            print(f"[notify] 保存状态失败: {e}", file=sys.stderr)
+    log(f"触发 {len(events)} 条: " + "; ".join(f"{s}({'/'.join(t)})" for s, _, t in events) + f" | push {'ok' if ok else 'fail ' + msg}")
+    return 0 if ok else 1
+
+
+# ----------------------------------------------------------------------------
+# 盯盘循环
+# ----------------------------------------------------------------------------
+def cmd_watch(md, cfg, args, symbols):
+    w = cfg.get("watch", {})
+    th = cfg["thresholds"]
+    reports = BASE / "reports"
+    reports.mkdir(exist_ok=True)
+    state_path = reports / "state.json"
+    prev = {}
+    if state_path.exists():
+        try:
+            prev = json.loads(state_path.read_text(encoding="utf-8"))
+        except Exception:
+            prev = {}
+    log_path = reports / "alerts.log"
+    interval = int(w.get("interval_sec", 60))
+
+    def beep():
+        if w.get("beep", True):
+            try:
+                import winsound
+
+                winsound.Beep(880, 250)
+            except Exception:
+                pass
+
+    print(f"[watch] 开始盯盘：{symbols}  每 {interval}s 巡检一次，Ctrl+C 退出")
+    print(f"[watch] 预警规则：新出现强烈信号 / 分数跳变≥{w.get('score_jump')} / 突破20根高低点 / RSI极端 / 量比≥{w.get('vol_spike')}")
+    print("[watch] 首次连接数据源可能需要 1~2 分钟预热，之后每次巡检只需几秒；新告警会写入 reports/alerts.log 并响铃")
+    try:
+        while True:
+            now = now_cn()
+            alerts = []
+            for sym in symbols:
+                try:
+                    a = analyze_symbol(md, sym, cfg)
+                except Exception as e:
+                    print(f"[{now.strftime('%H:%M:%S')}] {sym} 拉取失败: {e}", file=sys.stderr)
+                    continue
+                p = prev.get(sym) or {}
+                main = a["timeframes"]["main"]
+                hist = main["df"]["high"].iloc[-21:-1].max() if len(main["df"]) > 21 else None
+                hist_l = main["df"]["low"].iloc[-21:-1].min() if len(main["df"]) > 21 else None
+                close = a["price"]
+                cur = {
+                    "score": a["score"],
+                    "label": a["label"],
+                    "price": close,
+                    "rsi": a["rsi"],
+                    "ts": now.isoformat(),
+                    "breakout_up": bool(hist is not None and close > hist),
+                    "breakout_down": bool(hist_l is not None and close < hist_l),
+                }
+                if p:
+                    # 1) 新出现强烈信号
+                    if a["label"] in ("强烈看多", "强烈看空") and p.get("label") != a["label"]:
+                        alerts.append(f"{sym} 出现【{a['label']}】信号 (综合分 {a['score']}, 现价 {fmt_price(close)})")
+                    # 2) 分数跳变
+                    if abs(a["score"] - p.get("score", a["score"])) >= w.get("score_jump", 12):
+                        alerts.append(
+                            f"{sym} 分数突变: {p.get('score')} → {a['score']}（{a['label']}） 现价 {fmt_price(close)}"
+                        )
+                    # 3) 突破
+                    if cur["breakout_up"] and not p.get("breakout_up"):
+                        alerts.append(f"{sym} 突破近20根1h高点（{hist:.5g}），现价 {fmt_price(close)}")
+                    if cur["breakout_down"] and not p.get("breakout_down"):
+                        alerts.append(f"{sym} 跌破近20根1h低点（{hist_l:.5g}），现价 {fmt_price(close)}")
+                    # 4) RSI 极端
+                    rsi = a["rsi"]
+                    prsi = p.get("rsi", 50)
+                    if rsi >= w.get("rsi_high", 75) and prsi < w.get("rsi_high", 75):
+                        alerts.append(f"{sym} RSI 进入超买区 {rsi:.0f}")
+                    if rsi <= w.get("rsi_low", 25) and prsi > w.get("rsi_low", 25):
+                        alerts.append(f"{sym} RSI 进入超卖区 {rsi:.0f}")
+                # 5) 放量
+                if main["vol_ratio"] >= w.get("vol_spike", 3.0):
+                    alerts.append(f"{sym} 成交量异常放大 量比 {main['vol_ratio']:.1f}（{('上涨' if a['chg24h'] >= 0 else '波动')}），现价 {fmt_price(close)}")
+                # 6) 交易计划提示
+                plan = a["plan"]
+                if plan["direction"] != "观望" and p:
+                    if (p.get("score", 50) < th["bull"] <= a["score"]) or (p.get("score", 50) > th["bear"] >= a["score"]):
+                        alerts.append(
+                            f"{sym} 转为【{plan['direction']}】 入场 {fmt_price(plan['entry'])} 止损 {fmt_price(plan['stop'])} 止盈1 {fmt_price(plan['tp1'])}"
+                        )
+                prev[sym] = cur
+
+            ts = now.strftime("%Y-%m-%d %H:%M:%S")
+            line = f"[{ts}] 巡检完成: " + " ".join(
+                f"{s}:{prev[s]['score']}({prev[s]['label']})" for s in prev if s in symbols
+            )
+            print(line)
+            if alerts:
+                for al in alerts:
+                    msg = f"[{ts}] 🔔 {al}"
+                    print(msg)
+                    with open(log_path, "a", encoding="utf-8") as f:
+                        f.write(msg + "\n")
+                beep()
+            state_path.write_text(json.dumps(prev, ensure_ascii=False, indent=2), encoding="utf-8")
+            time.sleep(interval)
+    except KeyboardInterrupt:
+        print("\n[watch] 已停止。")
+        return 0
+
+
+# ----------------------------------------------------------------------------
+# 回测
+# ----------------------------------------------------------------------------
+def cmd_backtest(md, cfg, args, symbols):
+    bt = cfg["backtest"]
+    tf = bt.get("timeframe", "1h")
+    bars = int(bt.get("bars", 1000))
+    fee = float(bt.get("fee_pct", 0.1)) / 100
+    entry_long = bt.get("entry_score", 70)
+    entry_short = bt.get("short_entry_score", 30)
+    exit_long = bt.get("exit_score_long", 42)
+    exit_short = bt.get("exit_score_short", 58)
+    max_hold = int(bt.get("max_hold_bars", 48))
+    stop_atr = float(bt.get("stop_atr", 1.5))
+    tp_r = float(bt.get("tp_r", 2.5))
+    trend_filter = bool(bt.get("trend_filter", True))
+    long_vol_filter = bool(bt.get("long_vol_filter", True))
+    long_rsi_max = float(bt.get("long_rsi_max", 70))
+
+    all_rs = []
+    all_side = {"long": [], "short": []}
+    rows = []
+    lines = []
+    ts = now_cn().strftime("%Y-%m-%d %H:%M")
+    lines.append(f"# CryptoRadar 信号回测 · {ts} (北京时间)")
+    lines.append("")
+    lines.append(
+        f"- 周期：{tf}，每标的取最近 {bars} 根 K 线；做多：分数≥{entry_long} 且收盘>EMA50、RSI<{long_rsi_max:g}、放量(量比>1)；"
+        f"做空：分数≤{entry_short} 且收盘<EMA50；"
+    )
+    lines.append(
+        f"- 离场：止损 {stop_atr:g}×ATR / 止盈 {tp_r:g}R / 信号回落（多≤{exit_long}、空≥{exit_short}）/ 最长持有 {max_hold} 根；单边手续费 {bt.get('fee_pct')}%"
+    )
+    lines.append("")
+
+    for sym in symbols:
+        try:
+            df, exid = md.ohlcv(sym, tf, limit=bars)
+        except Exception as e:
+            print(f"[error] {sym}: {e}", file=sys.stderr)
+            continue
+        df = add_indicators(df)
+        df["score"] = df.apply(lambda r: score_row(r, None)[0], axis=1)
+        n = len(df)
+        trades = []
+        side_rs = {"long": [], "short": []}
+        i = 60
+        while i < n - 2:
+            s = float(df["score"].iat[i])
+            c_i = float(df["close"].iat[i])
+            e50 = float(df["ema50"].iat[i])
+            rsi_i = float(df["rsi"].iat[i])
+            vr_i = float(df["vol_ratio"].iat[i])
+            side = None
+            if s >= entry_long:
+                ok = (not trend_filter or c_i > e50) and (not long_vol_filter or vr_i > 1.0) and rsi_i < long_rsi_max
+                if ok:
+                    side = "long"
+            elif s <= entry_short:
+                if not trend_filter or c_i < e50:
+                    side = "short"
+            if side:
+                entry = float(df["open"].iat[i + 1])
+                atr = max(float(df["atr"].iat[i]), entry * 0.0005)
+                if side == "long":
+                    stop = entry - stop_atr * atr
+                else:
+                    stop = entry + stop_atr * atr
+                risk = abs(entry - stop)
+                if risk <= 0:
+                    i += 1
+                    continue
+                target = entry + tp_r * risk if side == "long" else entry - tp_r * risk
+                exit_price = None
+                exit_idx = None
+                for j in range(i + 1, min(i + 1 + max_hold, n)):
+                    hi = float(df["high"].iat[j])
+                    lo = float(df["low"].iat[j])
+                    sj = float(df["score"].iat[j])
+                    if side == "long":
+                        if lo <= stop:
+                            exit_price, exit_idx = stop, j
+                            break
+                        if hi >= target:
+                            exit_price, exit_idx = target, j
+                            break
+                        if sj <= exit_long:
+                            exit_price, exit_idx = float(df["close"].iat[j]), j
+                            break
+                    else:
+                        if hi >= stop:
+                            exit_price, exit_idx = stop, j
+                            break
+                        if lo <= target:
+                            exit_price, exit_idx = target, j
+                            break
+                        if sj >= exit_short:
+                            exit_price, exit_idx = float(df["close"].iat[j]), j
+                            break
+                if exit_price is None:
+                    exit_idx = min(i + max_hold, n - 1)
+                    exit_price = float(df["close"].iat[exit_idx])
+                gross = (exit_price - entry) if side == "long" else (entry - exit_price)
+                fees = (entry + exit_price) * fee
+                r = (gross - fees) / risk
+                trades.append(r)
+                side_rs[side].append(r)
+                i = exit_idx + 1
+            else:
+                i += 1
+
+        def max_dd(rs):
+            eq = 0.0
+            peak = 0.0
+            mdd = 0.0
+            for x in rs:
+                eq += x
+                peak = max(peak, eq)
+                mdd = min(mdd, eq - peak)
+            return mdd
+
+        if trades:
+            wins = sum(1 for r in trades if r > 0)
+            winrate = wins / len(trades) * 100
+            total_r = sum(trades)
+            avg_r = total_r / len(trades)
+            mdd = max_dd(trades)
+        else:
+            winrate = total_r = avg_r = mdd = 0.0
+        bh = (float(df["close"].iloc[-1]) / float(df["close"].iloc[60]) - 1) * 100 if n > 61 else 0.0
+        all_rs.extend(trades)
+        all_side["long"].extend(side_rs["long"])
+        all_side["short"].extend(side_rs["short"])
+        rows.append(
+            (
+                sym,
+                len(trades),
+                winrate,
+                total_r,
+                avg_r,
+                mdd,
+                len(side_rs["long"]),
+                sum(side_rs["long"]),
+                len(side_rs["short"]),
+                sum(side_rs["short"]),
+                bh,
+            )
+        )
+        lines.append(
+            f"- **{sym}**：{len(trades)} 笔，胜率 {winrate:.0f}%，累计 {total_r:+.2f}R，单笔均值 {avg_r:+.2f}R，最大回撤 {mdd:.2f}R；"
+            f"多头 {len(side_rs['long'])} 笔 {sum(side_rs['long']):+.1f}R，空头 {len(side_rs['short'])} 笔 {sum(side_rs['short']):+.1f}R；同期买入持有 {bh:+.1f}%"
+        )
+
+    print("=" * 108)
+    print(f" CryptoRadar 信号回测 | {ts} | {tf} × {bars} 根 | 手续费 {bt.get('fee_pct')}%/边 | 含趋势/量能过滤")
+    print("=" * 108)
+    print(
+        pad("币种", 10)
+        + pad("交易数", 7, "right")
+        + pad("胜率", 7, "right")
+        + pad("累计R", 8, "right")
+        + pad("单笔均R", 8, "right")
+        + pad("最大回撤R", 10, "right")
+        + pad("多头(笔/R)", 14, "right")
+        + pad("空头(笔/R)", 14, "right")
+        + pad("买入持有", 10, "right")
+    )
+    print("-" * 108)
+    for row in rows:
+        sym, cnt, wr, tr, ar, md_, ln, lr, sn, sr, bh_ = row
+        print(
+            pad(sym, 10)
+            + pad(cnt, 7, "right")
+            + pad(f"{wr:.0f}%", 7, "right")
+            + pad(f"{tr:+.2f}", 8, "right")
+            + pad(f"{ar:+.2f}", 8, "right")
+            + pad(f"{md_:.2f}", 10, "right")
+            + pad(f"{ln}笔 {lr:+.1f}R", 14, "right")
+            + pad(f"{sn}笔 {sr:+.1f}R", 14, "right")
+            + pad(f"{bh_:+.1f}%", 10, "right")
+        )
+    print("-" * 108)
+    if all_rs:
+        wins = sum(1 for r in all_rs if r > 0)
+        ln, lr = len(all_side["long"]), sum(all_side["long"])
+        sn, sr = len(all_side["short"]), sum(all_side["short"])
+        print(
+            f" 合计：{len(all_rs)} 笔，胜率 {wins / len(all_rs) * 100:.0f}%，累计 {sum(all_rs):+.2f}R，单笔均值 {sum(all_rs) / len(all_rs):+.2f}R | "
+            f"多头 {ln} 笔 {lr:+.1f}R | 空头 {sn} 笔 {sr:+.1f}R"
+        )
+        lines.append("")
+        lines.append(
+            f"**合计**：{len(all_rs)} 笔，胜率 {wins / len(all_rs) * 100:.0f}%，累计 {sum(all_rs):+.2f}R，单笔均值 {sum(all_rs) / len(all_rs):+.2f}R；"
+            f"多头 {ln} 笔 {lr:+.1f}R，空头 {sn} 笔 {sr:+.1f}R"
+        )
+    print("=" * 108)
+    print(" 注：R = 单笔盈亏 ÷ 初始风险(入场-止损)，仅历史统计，不代表未来收益。")
+    lines.append("")
+    lines.append("> 历史回测不代表未来表现，仅供学习研究，不构成投资建议。")
+    reports = BASE / "reports"
+    reports.mkdir(exist_ok=True)
+    rp = reports / f"backtest-{now_cn().strftime('%Y%m%d-%H%M')}.md"
+    rp.write_text("\n".join(lines), encoding="utf-8")
+    print(f" 回测报告已保存: {rp}")
+    return 0
+
+
+def build_site_html(analyses, cfg):
+    """生成手机端友好的盯盘看板（单文件、无外部依赖）"""
+    from html import escape
+
+    ts = now_cn().strftime("%Y-%m-%d %H:%M")
+    exs = sorted({e for a in analyses for e in a["exchanges"]})
+
+    def color_of(score):
+        if score >= 72:
+            return "#16c784"
+        if score >= 60:
+            return "#3ddc97"
+        if score > 40:
+            return "#9aa4b2"
+        if score > 28:
+            return "#ff9f6b"
+        return "#ea3943"
+
+    cards = []
+    for a in analyses:
+        p = a["plan"]
+        c = color_of(a["score"])
+        chg_c = "#16c784" if a["chg24h"] >= 0 else "#ea3943"
+        plan_html = ""
+        if p["direction"] != "观望":
+            plan_html = (
+                f'<div class="plan"><div class="dir">{escape(str(p["direction"]))} · 仓位 {p["position_pct"]:.1f}%</div>'
+                f'<div class="kv"><span>入场</span><b>{escape(fmt_price(p["entry"]))}</b></div>'
+                f'<div class="kv"><span>止损</span><b>{escape(fmt_price(p["stop"]))}</b></div>'
+                f'<div class="kv"><span>止盈1</span><b>{escape(fmt_price(p["tp1"]))}</b></div>'
+                f'<div class="kv"><span>止盈2</span><b>{escape(fmt_price(p["tp2"]))}</b></div></div>'
+            )
+        else:
+            plan_html = '<div class="plan"><div class="dir mute">观望</div><div class="note">等待关键位突破</div></div>'
+        fund = ""
+        if a.get("funding"):
+            fund = f'<span class="tag">费率 {a["funding"]["rate"]*100:.4f}%</span>'
+        tf = a["timeframes"]
+        cards.append(
+            f"""<section class="card" style="border-top:3px solid {c}">
+  <div class="top"><div class="sym">{escape(a['symbol'])}</div>
+    <div class="score" style="color:{c}">{a['score']}<small>分</small></div></div>
+  <div class="label" style="background:{c}22;color:{c}">{escape(a['label'])}</div>
+  <div class="price-row"><span class="price">{escape(fmt_price(a['price']))}</span><span style="color:{chg_c}">{a['chg24h']:+.2f}%</span></div>
+  <div class="tags"><span class="tag">RSI {a['rsi']:.0f}</span>{fund}<span class="tag">4h {tf['trend']['score']} / 1h {tf['main']['score']} / 15m {tf['entry']['score']}</span></div>
+  {plan_html}
+  <div class="levels">支撑 {escape(f"{a['support']:.6g}")} · 压力 {escape(f"{a['resistance']:.6g}")}</div>
+</section>"""
+        )
+
+    body = "\n".join(cards)
+    return f"""<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="refresh" content="300">
+<title>CryptoRadar 盯盘看板</title>
+<style>
+*{{box-sizing:border-box}}body{{margin:0;background:#0d1117;color:#e6edf3;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;padding:14px 12px 30px;max-width:720px;margin:0 auto}}
+h1{{font-size:19px;margin:0 0 4px}} .sub{{font-size:12px;color:#8b949e;margin-bottom:12px}}
+.grid{{display:grid;grid-template-columns:1fr;gap:10px}}@media(min-width:620px){{.grid{{grid-template-columns:1fr 1fr}}}}
+.card{{background:#161b22;border-radius:12px;padding:12px 13px;border:1px solid #21262d}}
+.top{{display:flex;justify-content:space-between;align-items:center}} .sym{{font-size:16px;font-weight:700}}
+.score{{font-size:26px;font-weight:800;line-height:1}} .score small{{font-size:11px;margin-left:2px;font-weight:500}}
+.label{{display:inline-block;font-size:12px;padding:2px 9px;border-radius:20px;margin-top:4px;font-weight:600}}
+.price-row{{display:flex;gap:8px;align-items:baseline;margin-top:8px;font-size:15px;font-weight:600}}
+.price{{font-size:19px}} .tags{{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}}
+.tag{{font-size:11px;color:#8b949e;background:#21262d;padding:2px 7px;border-radius:6px}}
+.plan{{margin-top:9px;background:#0d1117;border-radius:9px;padding:9px 10px}}
+.dir{{font-size:13px;font-weight:700;color:#58a6ff;margin-bottom:5px}} .dir.mute{{color:#8b949e}}
+.kv{{display:flex;justify-content:space-between;font-size:12.5px;padding:2px 0;color:#c9d1d9}} .kv span{{color:#8b949e}}
+.note{{font-size:12px;color:#8b949e}} .levels{{font-size:11px;color:#8b949e;margin-top:7px}}
+.legend{{font-size:11px;color:#8b949e;margin-top:14px;line-height:1.8}}
+.foot{{font-size:11px;color:#6e7681;margin-top:12px;border-top:1px solid #21262d;padding-top:10px}}
+</style></head><body>
+<h1>📡 CryptoRadar 盯盘看板</h1>
+<div class="sub">更新于 {ts}（北京时间）· 数据源 {escape(', '.join(exs))} · 每 5 分钟自动刷新</div>
+<div class="grid">
+{body}
+</div>
+<div class="legend">评分区间：≥72 强烈看多 · 60~72 看多 · 40~60 中性 · 28~40 看空 · ≤28 强烈看空<br>参考位来自近 10 根 1h K 线；计划按账户 {cfg['risk']['account_usdt']} USDT、单笔风险 {cfg['risk']['risk_per_trade_pct']}% 测算。</div>
+<div class="foot">⚠️ 以上分数与交易计划由公开行情数据自动计算，仅用于学习研究，不构成任何投资建议。加密货币波动剧烈，请自行控制仓位与风险。</div>
+</body></html>
+"""
+
+
+def cmd_site(md, cfg, args, symbols):
+    analyses = []
+    for sym in symbols:
+        try:
+            analyses.append(analyze_symbol(md, sym, cfg))
+        except Exception as e:
+            print(f"[error] {sym}: {e}", file=sys.stderr)
+    if not analyses:
+        print("没有拿到任何数据，请检查网络或配置。")
+        return 1
+    reports = BASE / "reports"
+    reports.mkdir(exist_ok=True)
+    (reports / "latest.md").write_text(build_report(analyses, None, cfg), encoding="utf-8")
+    docs = BASE / "docs"
+    docs.mkdir(exist_ok=True)
+    html_path = docs / "index.html"
+    html_path.write_text(build_site_html(analyses, cfg), encoding="utf-8")
+    print(f"[site] 看板已生成: {html_path}")
+    return 0
+
+
+def main():
+    ap = argparse.ArgumentParser(description="CryptoRadar 多因子加密盯盘助手")
+    ap.add_argument("--watch", action="store_true", help="循环盯盘 + 异动预警")
+    ap.add_argument("--backtest", action="store_true", help="历史回测信号")
+    ap.add_argument("--notify", action="store_true", help="巡检一轮，只在触发强烈信号/预警/回测占优形态时推钉钉")
+    ap.add_argument("--notify-test", action="store_true", help="发一条钉钉测试消息验证 Webhook")
+    ap.add_argument("--site", action="store_true", help="生成手机看板 docs/index.html 与 latest.md")
+    ap.add_argument("--dry-run", action="store_true", help="配合 --notify：只打印不发送")
+    ap.add_argument("--no-ai", action="store_true", help="本次不调用 AI 解读")
+    ap.add_argument("--symbols", default="", help="覆盖 config 里的币种，逗号分隔，如 BTC/USDT,ETH/USDT")
+    ap.add_argument("--config", default=None, help="config.json 路径")
+    args = ap.parse_args()
+    cfg = load_cfg(args.config)
+    symbols = [s.strip().upper() for s in args.symbols.split(",") if s.strip()] or cfg["symbols"]
+    md = MarketData(cfg)
+    if args.notify_test:
+        return cmd_notify(md, cfg, args, symbols)
+    if args.notify:
+        return cmd_notify(md, cfg, args, symbols)
+    if args.site:
+        return cmd_site(md, cfg, args, symbols)
+    if args.watch:
+        return cmd_watch(md, cfg, args, symbols)
+    if args.backtest:
+        return cmd_backtest(md, cfg, args, symbols)
+    return cmd_scan(md, cfg, args, symbols)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

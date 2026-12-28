@@ -1,0 +1,3 @@
+[2026-12-28 15:29:46] notify-test: fail 未配置钉钉 Webhook：请设置环境变量 DINGTALK_WEBHOOK 或 config.json 的 notify.dingtalk.webhook
+[2026-12-28 15:29:57] 巡检 1 币种，无触发，不推送
+[2026-12-28 15:39:06] 巡检 1 币种，无触发，不推送

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="refresh" content="300">
+<title>CryptoRadar 盯盘看板</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0d1117;color:#e6edf3;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;padding:14px 12px 30px;max-width:720px;margin:0 auto}
+h1{font-size:19px;margin:0 0 4px} .sub{font-size:12px;color:#8b949e;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:1fr;gap:10px}@media(min-width:620px){.grid{grid-template-columns:1fr 1fr}}
+.card{background:#161b22;border-radius:12px;padding:12px 13px;border:1px solid #21262d}
+.top{display:flex;justify-content:space-between;align-items:center} .sym{font-size:16px;font-weight:700}
+.score{font-size:26px;font-weight:800;line-height:1} .score small{font-size:11px;margin-left:2px;font-weight:500}
+.label{display:inline-block;font-size:12px;padding:2px 9px;border-radius:20px;margin-top:4px;font-weight:600}
+.price-row{display:flex;gap:8px;align-items:baseline;margin-top:8px;font-size:15px;font-weight:600}
+.price{font-size:19px} .tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.tag{font-size:11px;color:#8b949e;background:#21262d;padding:2px 7px;border-radius:6px}
+.plan{margin-top:9px;background:#0d1117;border-radius:9px;padding:9px 10px}
+.dir{font-size:13px;font-weight:700;color:#58a6ff;margin-bottom:5px} .dir.mute{color:#8b949e}
+.kv{display:flex;justify-content:space-between;font-size:12.5px;padding:2px 0;color:#c9d1d9} .kv span{color:#8b949e}
+.note{font-size:12px;color:#8b949e} .levels{font-size:11px;color:#8b949e;margin-top:7px}
+.legend{font-size:11px;color:#8b949e;margin-top:14px;line-height:1.8}
+.foot{font-size:11px;color:#6e7681;margin-top:12px;border-top:1px solid #21262d;padding-top:10px}
+</style></head><body>
+<h1>📡 CryptoRadar 盯盘看板</h1>
+<div class="sub">更新于 2026-12-28 16:10（北京时间）· 数据源 gate-rest · 每 5 分钟自动刷新</div>
+<div class="grid">
+<section class="card" style="border-top:3px solid #ff9f6b">
+  <div class="top"><div class="sym">BTC/USDT</div>
+    <div class="score" style="color:#ff9f6b">39.1<small>分</small></div></div>
+  <div class="label" style="background:#ff9f6b22;color:#ff9f6b">看空</div>
+  <div class="price-row"><span class="price">47,982.6</span><span style="color:#ea3943">-3.59%</span></div>
+  <div class="tags"><span class="tag">RSI 25</span><span class="tag">费率 -0.0085%</span><span class="tag">4h 41.0 / 1h 42.0 / 15m 32.0</span></div>
+  <div class="plan"><div class="dir">做空(合约) · 仓位 30.0%</div><div class="kv"><span>入场</span><b>47,982.6</b></div><div class="kv"><span>止损</span><b>48,934.7</b></div><div class="kv"><span>止盈1</span><b>46,554.5</b></div><div class="kv"><span>止盈2</span><b>45,602.5</b></div></div>
+  <div class="levels">支撑 47685.5 · 压力 49661.7</div>
+</section>
+<section class="card" style="border-top:3px solid #ff9f6b">
+  <div class="top"><div class="sym">ETH/USDT</div>
+    <div class="score" style="color:#ff9f6b">38.1<small>分</small></div></div>
+  <div class="label" style="background:#ff9f6b22;color:#ff9f6b">看空</div>
+  <div class="price-row"><span class="price">1,530.8</span><span style="color:#ea3943">-4.28%</span></div>
+  <div class="tags"><span class="tag">RSI 24</span><span class="tag">费率 -0.0097%</span><span class="tag">4h 41.0 / 1h 35.0 / 15m 39.0</span></div>
+  <div class="plan"><div class="dir">做空(合约) · 仓位 30.0%</div><div class="kv"><span>入场</span><b>1,530.8</b></div><div class="kv"><span>止损</span><b>1,564.4</b></div><div class="kv"><span>止盈1</span><b>1,480.4</b></div><div class="kv"><span>止盈2</span><b>1,446.7</b></div></div>
+  <div class="levels">支撑 1521.94 · 压力 1588.5</div>
+</section>
+</div>
+<div class="legend">评分区间：≥72 强烈看多 · 60~72 看多 · 40~60 中性 · 28~40 看空 · ≤28 强烈看空<br>参考位来自近 10 根 1h K 线；计划按账户 10000 USDT、单笔风险 1.0% 测算。</div>
+<div class="foot">⚠️ 以上分数与交易计划由公开行情数据自动计算，仅用于学习研究，不构成任何投资建议。加密货币波动剧烈，请自行控制仓位与风险。</div>
+</body></html>

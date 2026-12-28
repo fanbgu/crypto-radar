@@ -1,0 +1,67 @@
+{
+  "exchanges": ["gate", "htx"],
+  "prefer_gate_rest": true,
+  "symbols": ["BTC/USDT", "ETH/USDT", "SOL/USDT", "BNB/USDT", "XRP/USDT", "DOGE/USDT"],
+  "timeframes": {"trend": "4h", "main": "1h", "entry": "15m"},
+  "weights": {"trend": 0.35, "main": 0.40, "entry": 0.25},
+  "candles": 300,
+  "use_funding": true,
+  "thresholds": {"strong_bull": 72, "bull": 60, "bear": 40, "strong_bear": 28},
+  "risk": {
+    "account_usdt": 10000,
+    "risk_per_trade_pct": 1.0,
+    "max_position_pct": 30.0,
+    "atr_stop_mult": 1.2,
+    "tp1_r": 1.5,
+    "tp2_r": 2.5
+  },
+  "watch": {
+    "interval_sec": 60,
+    "score_jump": 12,
+    "vol_spike": 3.0,
+    "rsi_high": 75,
+    "rsi_low": 25,
+    "beep": true
+  },
+  "backtest": {
+    "timeframe": "1h",
+    "bars": 1000,
+    "entry_score": 70,
+    "short_entry_score": 30,
+    "exit_score_long": 42,
+    "exit_score_short": 58,
+    "fee_pct": 0.1,
+    "max_hold_bars": 48,
+    "stop_atr": 1.5,
+    "tp_r": 2.5,
+    "trend_filter": true,
+    "long_vol_filter": true,
+    "long_rsi_max": 70
+  },
+  "ai": {
+    "enabled": true,
+    "base_url": "https://wap.ruizhixiong.com/v1",
+    "model": "deepseek-v4.1-flash-1214",
+    "api_key_env": "CRYPTO_RADAR_KEY",
+    "timeout_sec": 180
+  },
+  "notify": {
+    "enabled": true,
+    "state_file": "reports/notify_state.json",
+    "dingtalk": {
+      "webhook": "",
+      "webhook_env": "DINGTALK_WEBHOOK",
+      "keyword": "CryptoRadar",
+      "secret_env": "DINGTALK_SECRET"
+    },
+    "rules": {
+      "strong_signals": true,
+      "alerts": true,
+      "high_winrate": true,
+      "score_jump": 12,
+      "vol_spike": 3.0,
+      "rsi_high": 75,
+      "rsi_low": 25
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "BTC/USDT": {
+    "score": 34.0,
+    "label": "看空",
+    "price": 47973.9,
+    "rsi": 24.578869250838494,
+    "breakout_up": false,
+    "breakout_down": true,
+    "ts": "2026-12-28T15:39:06.974010+08:00"
+  }
+}
