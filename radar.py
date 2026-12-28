@@ -1339,13 +1339,24 @@ h1{{font-size:19px;margin:0 0 4px}} .sub{{font-size:12px;color:#8b949e;margin-bo
 .btn{{flex:1;min-width:130px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 12px;border-radius:10px;font-size:13px;font-weight:600;text-decoration:none;border:1px solid #30363d;background:#21262d;color:#e6edf3;cursor:pointer}}
 .btn.primary{{background:#238636;border-color:#2ea043;color:#fff}}
 .btn:active{{opacity:.75}}
+.hint{{font-size:11.5px;color:#8b949e;margin:4px 0 2px;min-height:15px}}
 </style></head><body>
 <h1>📡 CryptoRadar 盯盘看板</h1>
 <div class="sub">更新于 {ts}（北京时间）· 数据源 {escape(', '.join(exs))} · 云端每 5 分钟跑一轮</div>
 <div class="btns">
-  <button class="btn" onclick="location.replace(location.pathname+'?t='+Date.now())">🔄 刷新页面</button>
+  <a class="btn" href="?t=1" onclick="this.href=location.pathname+'?t='+Date.now()">🔄 刷新页面</a>
   <a class="btn primary" href="https://github.com/fanbgu/crypto-radar/actions/workflows/monitor.yml" target="_blank" rel="noopener">▶ 立即运行一轮（GitHub）</a>
 </div>
+<div class="hint" id="hint">刷新=重载最新数据；立即运行=打开 GitHub Actions 页（需登录 GitHub 再点 Run workflow）</div>
+<script>
+(function(){{
+  var hint=document.getElementById('hint');
+  if(location.search.indexOf('t=')>=0){{
+    hint.textContent='✅ 页面已刷新 '+new Date().toLocaleTimeString('zh-CN',{{hour12:false}})+' · 云端数据更新于 {ts}';
+    hint.style.color='#3ddc97';
+  }}
+}})();
+</script>
 <div class="grid">
 {body}
 </div>
