@@ -1,0 +1,67 @@
+name: A股盯盘（交易时段）
+
+on:
+  schedule:
+    # 盘中每 5 分钟巡检（UTC 01:00-07:55 = 北京时间 09:00-15:55，脚本内部判断是否交易时段）
+    - cron: "*/5 1-7 * * 1-5"
+    # 收盘后总结 + 下一交易日预判（UTC 07:10 = 北京时间 15:10）
+    - cron: "10 7 * * 1-5"
+  workflow_dispatch: {}   # 手动触发：会先尝试盘中巡检，再生成收盘总结并推送
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: ashare-radar
+  cancel-in-progress: false
+
+jobs:
+  ashare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: 拉取代码
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: 安装 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 安装依赖
+        run: pip install -r requirements.txt
+
+      - name: 盘中巡检（仅强信号/异动时推钉钉）
+        if: github.event_name == 'workflow_dispatch' || github.event.schedule == '*/5 1-7 * * 1-5'
+        env:
+          DINGTALK_WEBHOOK: ${{ secrets.DINGTALK_WEBHOOK }}
+          DINGTALK_SECRET: ${{ secrets.DINGTALK_SECRET }}
+        run: python cnradar.py --notify
+
+      - name: 收盘总结 + 下一交易日预判
+        if: github.event_name == 'workflow_dispatch' || github.event.schedule == '10 7 * * 1-5'
+        env:
+          DINGTALK_WEBHOOK: ${{ secrets.DINGTALK_WEBHOOK }}
+          DINGTALK_SECRET: ${{ secrets.DINGTALK_SECRET }}
+        run: python cnradar.py --close
+
+      - name: 刷新手机看板
+        if: github.event_name == 'workflow_dispatch' || github.event.schedule == '10 7 * * 1-5'
+        run: python cnradar.py --site
+
+      - name: 提交数据与看板
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/ashare.html reports/cn-latest.md reports/cn-close.md reports/cn_state.json reports/cn_notify.log 2>/dev/null || true
+          if git diff --staged --quiet; then
+            echo "无变化"
+          else
+            git commit -m "chore: 更新A股盯盘数据 [skip ci] $(TZ=Asia/Shanghai date '+%Y-%m-%d %H:%M')"
+            git pull --rebase origin main || true
+            git push
+          fi

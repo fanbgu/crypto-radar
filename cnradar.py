@@ -1,0 +1,1173 @@
+#!/usr/bin/env python
+# -*- coding: utf-8 -*-
+"""
+CryptoRadar · A股模块（cnradar）
+数据源：东方财富公开行情接口（push2 / push2his / push2ex），仅用 requests，免 key。
+功能：
+  --notify   盘中巡检（交易时段内每分钟/每5分钟跑一次），只在异动/强信号时推钉钉
+  --close    收盘后总结 + 下一交易日预判（15:10 后跑），写报告并推钉钉
+  --site     生成手机看板 docs/ashare.html 与 reports/cn-latest.md
+  --watch    本地循环盯盘（默认每 15 秒，Ctrl+C 退出）
+
+⚠️ 所有输出均由公开行情自动计算，仅用于学习研究，不构成投资建议。
+"""
+import argparse
+import json
+import os
+import sys
+import time
+from datetime import datetime
+
+import requests
+
+from radar import BASE, load_env_file, now_cn, send_dingtalk
+
+CN_CFG_DEFAULT = {
+    "indices": [
+        {"secid": "1.000001", "name": "上证指数"},
+        {"secid": "0.399001", "name": "深证成指"},
+        {"secid": "0.399006", "name": "创业板指"},
+        {"secid": "1.000688", "name": "科创50"},
+    ],
+    "rules": {
+        "index_jump": 0.6,
+        "stock_chg_alert": 7.0,
+        "stock_inflow_top": 10,
+        "score_jump": 8.0,
+        "strong_board_top": 6,
+    },
+    "site_total_stocks": 10,
+    "site_top_boards": 8,
+    "watch_interval_sec": 15,
+    "watchlist": [],
+}
+
+UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)", "Referer": "https://quote.eastmoney.com/"}
+_SESSION = requests.Session()
+_SESSION.headers.update(UA)
+_LAST_CALL = [0.0]
+_MIN_INTERVAL = 0.25
+
+
+def _throttle():
+    dt = time.time() - _LAST_CALL[0]
+    if dt < _MIN_INTERVAL:
+        time.sleep(_MIN_INTERVAL - dt)
+    _LAST_CALL[0] = time.time()
+
+
+def load_cn_cfg():
+    p = BASE / "cn_config.json"
+    cfg = json.loads(json.dumps(CN_CFG_DEFAULT))
+    if p.exists():
+        try:
+            user = json.loads(p.read_text(encoding="utf-8"))
+            for k, v in user.items():
+                if isinstance(v, dict) and isinstance(cfg.get(k), dict):
+                    cfg[k].update(v)
+                else:
+                    cfg[k] = v
+        except Exception as e:
+            print(f"[warn] cn_config.json 读取失败: {e}", file=sys.stderr)
+    return cfg
+
+
+# ----------------------------------------------------------------------------
+# 东财数据接口
+# ----------------------------------------------------------------------------
+def _get_json(url, params, timeout=15, tries=3):
+    """带节流 + 重试（东财对短时高频请求会主动断开连接）"""
+    last = None
+    for i in range(tries):
+        try:
+            _throttle()
+            r = _SESSION.get(url, params=params, timeout=timeout, verify=True)
+            r.raise_for_status()
+            return r.json()
+        except Exception as e:  # noqa: PERF203
+            last = e
+            if i < tries - 1:
+                time.sleep(1.0 * (i + 1))
+    raise RuntimeError(f"{url} 请求失败: {last}")
+
+
+def _fnum(x, default=0.0):
+    try:
+        if x is None or x == "-" or x == "":
+            return default
+        return float(x)
+    except Exception:
+        return default
+
+
+def fetch_indices(cfg):
+    secids = ",".join(i["secid"] for i in cfg["indices"])
+    j = _get_json(
+        "https://push2.eastmoney.com/api/qt/ulist.np/get",
+        {"fltt": 2, "invt": 2, "fields": "f1,f2,f3,f4,f6,f12,f14,f104,f105", "secids": secids},
+    )
+    out = []
+    diff = (j.get("data") or {}).get("diff") or []
+    by_code = {str(d.get("f12")): d for d in diff}
+    for ic in cfg["indices"]:
+        code = ic["secid"].split(".")[-1]
+        d = by_code.get(code)
+        if not d:
+            continue
+        out.append(
+            {
+                "secid": ic["secid"],
+                "code": code,
+                "name": ic.get("name") or d.get("f14"),
+                "price": _fnum(d.get("f2")),
+                "chg": _fnum(d.get("f3")),
+                "chg_amt": _fnum(d.get("f4")),
+                "amount": _fnum(d.get("f6")),
+            }
+        )
+    return out
+
+
+def fetch_boards(kind="industry", po=1, fid="f62", pz=100, pn=1):
+    """kind: industry(行业) / concept(概念)"""
+    fs = "m:90+t:2" if kind == "industry" else "m:90+t:3"
+    j = _get_json(
+        "https://push2.eastmoney.com/api/qt/clist/get",
+        {
+            "pn": pn,
+            "pz": pz,
+            "po": po,
+            "np": 1,
+            "fltt": 2,
+            "invt": 2,
+            "fid": fid,
+            "fs": fs,
+            "fields": "f12,f14,f2,f3,f8,f62,f104,f105,f184",
+        },
+    )
+    data = j.get("data") or {}
+    diff = data.get("diff") or []
+    total = int(data.get("total") or 0)
+    rows = []
+    for d in diff:
+        rows.append(
+            {
+                "code": d.get("f12"),
+                "name": d.get("f14"),
+                "chg": _fnum(d.get("f3")),
+                "turnover": _fnum(d.get("f8")),
+                "main_net": _fnum(d.get("f62")),
+                "main_pct": _fnum(d.get("f184")),
+                "up": int(_fnum(d.get("f104"))),
+                "down": int(_fnum(d.get("f105"))),
+                "kind": kind,
+            }
+        )
+    return rows, total
+
+
+def fetch_all_boards(max_pages=6):
+    """取行业板块：盘中只取第 1 页（按主力净流入排序前 100），收盘取全部页"""
+    all_rows, pn, total = [], 1, None
+    while pn <= max_pages:
+        rows, t = fetch_boards("industry", po=1, fid="f62", pz=100, pn=pn)
+        total = t if total is None else total
+        all_rows.extend(rows)
+        if len(all_rows) >= total or not rows:
+            break
+        pn += 1
+    # 去重
+    seen, out = set(), []
+    for r in all_rows:
+        if r["code"] in seen:
+            continue
+        seen.add(r["code"])
+        out.append(r)
+    return out
+
+
+def fetch_stock_rank(fid="f62", pz=100, pn=1):
+    """沪深京 A 股（剔除北交所可自行筛）：按 fid 排序（f62 主力净流入 / f3 涨幅）"""
+    j = _get_json(
+        "https://push2.eastmoney.com/api/qt/clist/get",
+        {
+            "pn": pn,
+            "pz": pz,
+            "po": 1,
+            "np": 1,
+            "fltt": 2,
+            "invt": 2,
+            "fid": fid,
+            "fs": "m:0+t:6,m:0+t:80,m:1+t:2,m:1+t:23",
+            "fields": "f12,f13,f14,f2,f3,f6,f8,f10,f62,f184,f100",
+        },
+    )
+    diff = (j.get("data") or {}).get("diff") or []
+    rows = []
+    for d in diff:
+        rows.append(
+            {
+                "code": d.get("f12"),
+                "market": d.get("f13"),
+                "secid": f"{d.get('f13')}.{d.get('f12')}",
+                "name": d.get("f14"),
+                "price": _fnum(d.get("f2")),
+                "chg": _fnum(d.get("f3")),
+                "amount": _fnum(d.get("f6")),
+                "turnover": _fnum(d.get("f8")),
+                "vol_ratio": _fnum(d.get("f10")),
+                "main_net": _fnum(d.get("f62")),
+                "main_pct": _fnum(d.get("f184")),
+                "industry": d.get("f100") or "",
+            }
+        )
+    return rows
+
+
+def fetch_zt_pool(date_str=None):
+    """涨停/跌停池家数"""
+    d = date_str or now_cn().strftime("%Y%m%d")
+    out = {}
+    for name, url, sort in (
+        ("zt", "https://push2ex.eastmoney.com/getTopicZTPool", "fbt:asc"),
+        ("dt", "https://push2ex.eastmoney.com/getTopicDTPool", "fund:asc"),
+    ):
+        try:
+            j = _get_json(
+                url,
+                {
+                    "ut": "7eea3edcaed734bea9cbfc24409ed989",
+                    "dpt": "wz.ztzt",
+                    "Pageindex": 0,
+                    "pagesize": 1,
+                    "sort": sort,
+                    "date": d,
+                },
+                timeout=12,
+            )
+            out[name] = int((j.get("data") or {}).get("tc") or 0)
+        except Exception:
+            out[name] = None
+    return out
+
+
+def fetch_market_flow(lmt=1):
+    """大盘资金流：主力净流入（=超大单+大单）等，单位元。沪市 + 深市分别取再合并"""
+    total = {"main": 0.0, "super": 0.0, "big": 0.0, "mid": 0.0, "small": 0.0, "ok": False}
+    for secid in ("1.000001", "0.399001"):
+        try:
+            j = _get_json(
+                "https://push2.eastmoney.com/api/qt/stock/fflow/kline/get",
+                {
+                    "lmt": lmt,
+                    "klt": 101,
+                    "secid": secid,
+                    "fields1": "f1,f2,f3,f7",
+                    "fields2": "f51,f52,f53,f54,f55,f56",
+                },
+            )
+            kl = (j.get("data") or {}).get("klines") or []
+            if not kl:
+                continue
+            p = kl[-1].split(",")
+            # f51 日期, f52 主力净额, f53 小单, f54 中单, f55 大单, f56 超大单
+            total["main"] += _fnum(p[1])
+            total["small"] += _fnum(p[2])
+            total["mid"] += _fnum(p[3])
+            total["big"] += _fnum(p[4])
+            total["super"] += _fnum(p[5])
+            total["date"] = p[0]
+            total["ok"] = True
+        except Exception:
+            continue
+    return total
+
+
+def fetch_kline(secid, lmt=60):
+    j = _get_json(
+        "https://push2his.eastmoney.com/api/qt/stock/kline/get",
+        {
+            "secid": secid,
+            "klt": 101,
+            "fqt": 1,
+            "lmt": lmt,
+            "end": "20500101",
+            "fields1": "f1,f2,f3",
+            "fields2": "f51,f52,f53,f54,f55,f56,f57",
+        },
+        timeout=12,
+    )
+    kl = (j.get("data") or {}).get("klines") or []
+    rows = []
+    for s in kl:
+        p = s.split(",")
+        if len(p) < 7:
+            continue
+        rows.append(
+            {
+                "date": p[0],
+                "open": _fnum(p[1]),
+                "close": _fnum(p[2]),
+                "high": _fnum(p[3]),
+                "low": _fnum(p[4]),
+                "vol": _fnum(p[5]),
+                "amount": _fnum(p[6]),
+            }
+        )
+    return rows
+
+
+# ----------------------------------------------------------------------------
+# 指标 & 打分
+# ----------------------------------------------------------------------------
+def ema(vals, n):
+    if not vals:
+        return []
+    k = 2 / (n + 1)
+    out = [vals[0]]
+    for v in vals[1:]:
+        out.append(out[-1] + k * (v - out[-1]))
+    return out
+
+
+def rsi(vals, n=14):
+    if len(vals) <= n:
+        return 50.0
+    gains, losses = [], []
+    for i in range(1, len(vals)):
+        d = vals[i] - vals[i - 1]
+        gains.append(max(d, 0))
+        losses.append(max(-d, 0))
+    ag = sum(gains[-n:]) / n
+    al = sum(losses[-n:]) / n
+    if al == 0:
+        return 100.0
+    rs = ag / al
+    return 100 - 100 / (1 + rs)
+
+
+def limit_pct(code):
+    """涨跌停幅度（近似）：创业板30/科创板68→20%，主板10%（ST 这里不区分，ST 会被过滤）"""
+    c = str(code or "")
+    if c.startswith("30") or c.startswith("68"):
+        return 20.0
+    if c.startswith("8") or c.startswith("4") or c.startswith("92"):
+        return 30.0
+    return 10.0
+
+
+def _clip(x, lo, hi):
+    return max(lo, min(hi, x))
+
+
+def score_boards(boards):
+    """强势板块打分（0~100）：涨幅 + 主力净流入 + 主力净占比 + 上涨家数占比"""
+    if not boards:
+        return []
+    max_in = max((b["main_net"] for b in boards), default=1) or 1
+    max_in = max(max_in, 1e8)
+    out = []
+    for b in boards:
+        chg_pts = _clip((b["chg"] + 2) / 8.0, 0, 1) * 30
+        inflow_pts = _clip(b["main_net"] / max_in, 0, 1) * 25 if b["main_net"] > 0 else 0
+        ratio_pts = _clip(b["main_pct"] / 10.0, 0, 1) * 20 if b["main_pct"] > 0 else 0
+        tot = b["up"] + b["down"]
+        up_ratio = (b["up"] / tot) if tot else 0
+        breadth_pts = up_ratio * 15
+        # 换手适度加分（0.5%~8%区间内线性）
+        to = b.get("turnover", 0)
+        turn_pts = _clip((to - 0.3) / 5.0, 0, 1) * 10
+        score = round(_clip(chg_pts + inflow_pts + ratio_pts + breadth_pts + turn_pts, 0, 100), 1)
+        b2 = dict(b)
+        b2.update(
+            {
+                "score": score,
+                "up_ratio": round(up_ratio, 3),
+                "reason": f"涨{b['chg']:+.2f}%｜主力净流入{b['main_net']/1e8:+.1f}亿({b['main_pct']:+.1f}%)｜涨跌家数{b['up']}/{b['down']}",
+            }
+        )
+        out.append(b2)
+    out.sort(key=lambda x: -x["score"])
+    return out
+
+
+def technicals_of_stock(secid, snapshot):
+    """日线技术面：MA5/10/20、RSI14、20日新高、20日涨幅（含今日快照）"""
+    try:
+        kl = fetch_kline(secid, lmt=70)
+    except Exception:
+        kl = []
+    closes = [r["close"] for r in kl]
+    highs = [r["high"] for r in kl]
+    # 用实时快照补齐今日（盘中 K 线可能未收盘，但东财日线通常已带当日）
+    today = now_cn().strftime("%Y-%m-%d")
+    px = snapshot.get("price") or 0
+    if px > 0:
+        if not closes or kl[-1]["date"] != today:
+            closes.append(px)
+            highs.append(max(px, snapshot.get("high") or px))
+        else:
+            closes[-1] = px
+            highs[-1] = max(highs[-1], px)
+    if not closes:
+        return {"ok": False, "ma5": 0, "ma10": 0, "ma20": 0, "rsi": 50, "new_high": False, "chg20": 0, "klines": 0}
+    ma = lambda n: sum(closes[-n:]) / min(n, len(closes)) if closes else 0  # noqa: E731
+    ma5, ma10, ma20 = ma(5), ma(10), ma(20)
+    r = rsi(closes, 14)
+    prev_highs = highs[:-1] if len(highs) > 1 else highs
+    hh = max(prev_highs[-20:]) if prev_highs else 0
+    new_high = bool(hh and px and px >= hh * 0.999)
+    chg20 = ((closes[-1] / closes[-21] - 1) * 100) if len(closes) > 21 and closes[-21] else 0
+    return {
+        "ok": len(closes) >= 20,
+        "ma5": round(ma5, 3),
+        "ma10": round(ma10, 3),
+        "ma20": round(ma20, 3),
+        "rsi": round(r, 1),
+        "new_high": new_high,
+        "chg20": round(chg20, 2),
+        "klines": len(closes),
+    }
+
+
+def score_stocks(cands, strong_board_names, top_boards, topn=12):
+    """对候选个股（主力净流入榜 + 涨幅榜合并）打分并返回 Top N；对前若干名补技术面"""
+    prelim = []
+    for s in cands:
+        name = s.get("name", "")
+        if not name or "ST" in name.upper() or "退" in name:
+            continue
+        if s["price"] <= 0 or s["price"] != s["price"]:
+            continue
+        lim = limit_pct(s["code"])
+        chg = _clip(s["chg"], -lim, lim)
+        # 基础分（不依赖K线，满分 80）
+        s1 = _clip(s["main_pct"] / 15.0, 0, 1) * 20 if s["main_pct"] > 0 else 0
+        s2 = _clip(s["main_net"] / 4e8, 0, 1) * 15 if s["main_net"] > 0 else 0
+        s3 = _clip(chg / lim, 0, 1) * 20 if chg > 0 else 0
+        vr = s.get("vol_ratio") or 0
+        s4 = _clip((vr - 0.8) / 2.2, 0, 1) * 10
+        to = s.get("turnover") or 0
+        if 3 <= to <= 25:
+            s5 = 10
+        elif to > 0:
+            s5 = 4
+        else:
+            s5 = 0
+        s6 = 0
+        ind = s.get("industry") or ""
+        if ind in strong_board_names:
+            s6 = 18
+            if ind in top_boards[:3]:
+                s6 = 25
+        pre = s1 + s2 + s3 + s4 + s5 + s6
+        s2d = dict(s)
+        s2d["pre_score"] = round(pre, 1)
+        prelim.append(s2d)
+    prelim.sort(key=lambda x: -x["pre_score"])
+    # 只对前 14 名拉 K 线算技术面（控制请求数量，避免东财限频）
+    final = []
+    for s in prelim[:14]:
+        t = technicals_of_stock(s["secid"], s)
+        tech_pts, tags = 0.0, []
+        px = s["price"]
+        if t["ok"]:
+            if px > t["ma20"]:
+                tech_pts += 5
+                tags.append("站上MA20")
+            if t["ma5"] > t["ma10"] > t["ma20"]:
+                tech_pts += 5
+                tags.append("均线多头")
+            if t["new_high"]:
+                tech_pts += 5
+                tags.append("20日新高")
+            if 50 <= t["rsi"] <= 78:
+                tech_pts += 5
+                tags.append(f"RSI{t['rsi']:.0f}健康")
+            elif t["rsi"] > 85:
+                tech_pts -= 5
+                tags.append(f"RSI{t['rsi']:.0f}超买")
+        lim = limit_pct(s["code"])
+        if s["chg"] >= lim - 0.3:
+            tags.insert(0, "涨停")
+        elif s["chg"] >= lim * 0.7:
+            tags.insert(0, "大涨")
+        if s["main_pct"] >= 10:
+            tags.append("主力大幅流入")
+        if s.get("industry") in top_boards[:3]:
+            tags.append(f"主线:{s['industry']}")
+        score = round(_clip(s["pre_score"] + tech_pts, 0, 110), 1)
+        s3d = dict(s)
+        s3d.update({"score": score, "tech": t, "tags": tags})
+        final.append(s3d)
+    final.sort(key=lambda x: -x["score"])
+    return final[:topn]
+
+
+def assess_sentiment(indices, boards, zt, dt, flow):
+    """市场情绪分 0~100 与结论"""
+    idx = {i["code"]: i for i in indices}
+    sh = idx.get("000001", {"chg": 0})
+    cyb = idx.get("399006", {"chg": 0})
+    avg_chg = sum(i["chg"] for i in indices) / max(len(indices), 1)
+
+    p_idx = _clip((avg_chg + 1.5) / 3.0, 0, 1) * 30
+    net_yi = flow["main"] / 1e8 if flow.get("ok") else 0
+    p_flow = _clip((net_yi + 300) / 600.0, 0, 1) * 25
+    if zt is None or dt is None:
+        p_zt = 10.0
+    else:
+        denom = max(zt + dt, 1)
+        p_zt = (zt / denom) * 20 + _clip(zt / 80.0, 0, 1) * 5
+    tot = sum(b["up"] + b["down"] for b in boards) or 1
+    up_b = sum(b["up"] for b in boards) / tot
+    p_breadth = up_b * 15
+    p_cyb = _clip(((cyb.get("chg", 0) - sh.get("chg", 0)) + 1) / 2.0, 0, 1) * 5
+    score = round(_clip(p_idx + p_flow + p_zt + p_breadth + p_cyb, 0, 100), 1)
+
+    if score >= 70:
+        label, tone = "强势（偏多）", "多"
+    elif score >= 55:
+        label, tone = "震荡偏强", "偏多"
+    elif score >= 42:
+        label, tone = "震荡分化", "中性"
+    elif score >= 30:
+        label, tone = "震荡偏弱", "偏空"
+    else:
+        label, tone = "弱势（偏空）", "空"
+    return {
+        "score": score,
+        "label": label,
+        "tone": tone,
+        "parts": {
+            "指数表现": round(p_idx, 1),
+            "主力资金": round(p_flow, 1),
+            "涨停情绪": round(p_zt, 1),
+            "个股赚钱效应": round(p_breadth, 1),
+            "成长相对强度": round(p_cyb, 1),
+        },
+        "net_yi": round(net_yi, 1),
+        "up_breadth": round(up_b, 3),
+    }
+
+
+# ----------------------------------------------------------------------------
+# 组装快照
+# ----------------------------------------------------------------------------
+def collect_snapshot(cfg, with_stocks=True, stock_kline=True, board_pages=6):
+    indices = fetch_indices(cfg)
+    boards = fetch_all_boards(max_pages=board_pages)
+    board_scored = score_boards(boards)
+    zt = fetch_zt_pool()
+    flow = fetch_market_flow()
+    concept = []
+    try:
+        crows, _ = fetch_boards("concept", po=1, fid="f62", pz=15, pn=1)
+        concept = sorted(crows, key=lambda x: -x["main_net"])[:8]
+    except Exception:
+        pass
+    strong_boards = board_scored[: cfg["site_top_boards"]]
+    strong_names = {b["name"] for b in board_scored[:12]}
+    top3 = [b["name"] for b in board_scored[:3]]
+
+    snapshot = {
+        "ts": now_cn().strftime("%Y-%m-%d %H:%M:%S"),
+        "date": now_cn().strftime("%Y-%m-%d"),
+        "indices": indices,
+        "boards": board_scored,
+        "strong_boards": strong_boards,
+        "concept": concept,
+        "zt": zt,
+        "flow": flow,
+        "sentiment": assess_sentiment(indices, boards, zt.get("zt"), zt.get("dt"), flow),
+        "strong_stocks": [],
+    }
+    if with_stocks:
+        inflow = fetch_stock_rank("f62", 100, 1)
+        gainers = fetch_stock_rank("f3", 100, 1)
+        merged = {}
+        for s in inflow + gainers:
+            merged[s["code"]] = s
+        cands = list(merged.values())
+        snapshot["all_inflow_top"] = inflow[:20]
+        snapshot["all_gainers_top"] = gainers[:20]
+        snapshot["strong_stocks"] = score_stocks(
+            cands, strong_names, top3, topn=cfg.get("site_total_stocks", 10) + 4
+        )
+    return snapshot
+
+
+def is_trade_day(cfg):
+    """用上证指数日线最后一根日期判断今天是否交易日"""
+    try:
+        kl = fetch_kline("1.000001", lmt=5)
+        return bool(kl) and kl[-1]["date"] == now_cn().strftime("%Y-%m-%d")
+    except Exception:
+        return False
+
+
+def in_trading_hours(now=None):
+    now = now or now_cn()
+    if now.weekday() >= 5:
+        return False
+    hm = now.hour * 60 + now.minute
+    return (9 * 60 + 30 <= hm <= 11 * 60 + 30) or (13 * 60 <= hm <= 15 * 60)
+
+
+# ----------------------------------------------------------------------------
+# 推送
+# ----------------------------------------------------------------------------
+def push_dingtalk(cfg, title, markdown, dry=False):
+    """复用 radar.send_dingtalk"""
+    return send_dingtalk(cfg, title, markdown, dry=dry)
+
+
+def _fmt_yi(x):
+    return f"{x/1e8:+.2f}亿"
+
+
+def cmd_notify(cfg, args):
+    now = now_cn()
+    if not args.force and not in_trading_hours(now):
+        print(f"[cn-notify] {now:%m-%d %H:%M} 非交易时段，跳过")
+        return 0
+    if not args.force and not is_trade_day(cfg):
+        print(f"[cn-notify] {now:%m-%d %H:%M} 今日休市，跳过")
+        return 0
+
+    snap = collect_snapshot(cfg, board_pages=1)
+    state_path = BASE / "reports" / "cn_state.json"
+    state_path.parent.mkdir(exist_ok=True)
+    prev = {}
+    if state_path.exists():
+        try:
+            prev = json.loads(state_path.read_text(encoding="utf-8"))
+        except Exception:
+            prev = {}
+    same_day = prev.get("date") == snap["date"]
+    p_idx = prev.get("indices", {}) if same_day else {}
+    p_strong = set(prev.get("strong_boards", [])) if same_day else set()
+    p_alerted = prev.get("alerted", {}) if same_day else {}
+    p_score = prev.get("sentiment_score") if same_day else None
+
+    rules = cfg["rules"]
+    events = []
+
+    # 1) 指数急拉/急跌
+    for i in snap["indices"]:
+        code = i["code"]
+        if code not in p_idx:
+            continue
+        d = i["chg"] - p_idx[code]
+        thr = rules["index_jump"]
+        if abs(d) >= thr:
+            key = f"idx:{code}:{'up' if d > 0 else 'down'}:{round(i['chg'])}"
+            if key not in p_alerted:
+                events.append(
+                    (
+                        key,
+                        f"**指数异动 · {i['name']}** {'急拉' if d > 0 else '急跌'} {d:+.2f}%（现涨跌 {i['chg']:+.2f}%，报 {i['price']:.2f}）",
+                    )
+                )
+
+    # 2) 情绪分突变
+    sc = snap["sentiment"]["score"]
+    if p_score is not None and abs(sc - p_score) >= rules["score_jump"]:
+        key = f"sent:{round(sc)}"
+        if key not in p_alerted:
+            events.append(
+                (
+                    key,
+                    f"**市场情绪突变** {p_score}→{sc}（{snap['sentiment']['label']}）",
+                )
+            )
+
+    # 3) 新晋强势板块 Top
+    cur_top = [b["name"] for b in snap["strong_boards"][: rules["strong_board_top"]]]
+    if same_day and p_strong:
+        for idx, b in enumerate(snap["strong_boards"][: rules["strong_board_top"]]):
+            if b["name"] not in p_strong and b["score"] >= 55:
+                key = f"board:{b['name']}"
+                if key not in p_alerted:
+                    events.append(
+                        (
+                            key,
+                            f"**板块新晋强势 Top{idx+1} · {b['name']}** 评分{b['score']}｜{b['reason']}",
+                        )
+                    )
+                    break  # 一轮最多报一个新板块，避免刷屏
+
+    # 4) 个股异动（强势候选里涨幅过大 / 主力净流入新进前列）
+    inflow_top = snap.get("all_inflow_top", [])[: rules["stock_inflow_top"]]
+    watch = set(cfg.get("watchlist") or [])
+    for s in snap["strong_stocks"]:
+        if s["code"] in watch or True:
+            lim = limit_pct(s["code"])
+            if s["chg"] >= rules["stock_chg_alert"] and s["chg"] < lim - 0.3:
+                key = f"stk_chg:{s['code']}"
+                if key not in p_alerted:
+                    events.append(
+                        (
+                            key,
+                            f"**个股异动 · {s['name']}({s['code']})** 涨{s['chg']:+.2f}%，现价{s['price']:.2f}，主力净流入{_fmt_yi(s['main_net'])}，评分{s['score']}｜{'/'.join(s['tags'][:3])}",
+                        )
+                    )
+            elif s["chg"] >= lim - 0.3:
+                key = f"stk_zt:{s['code']}"
+                if key not in p_alerted:
+                    events.append(
+                        (
+                            key,
+                            f"**涨停 · {s['name']}({s['code']})** 封板 {s['chg']:+.2f}%，主力净流入{_fmt_yi(s['main_net'])}，所属{s['industry']}",
+                        )
+                    )
+    for s in inflow_top:
+        pr = (prev.get("inflow_top_codes") or []) if same_day else []
+        if pr and s["code"] not in pr and not any(s["code"] in e[1] for e in events):
+            # 只推主力净流入新进前10 且涨幅为正的
+            if s["chg"] > 0:
+                key = f"stk_flow:{s['code']}"
+                if key not in p_alerted:
+                    events.append(
+                        (
+                            key,
+                            f"**大资金关注 · {s['name']}({s['code']})** 主力净流入{_fmt_yi(s['main_net'])}（占{s['main_pct']:+.1f}%），涨{s['chg']:+.2f}%，所属{s['industry']}",
+                        )
+                    )
+                    break
+
+    new_state = {
+        "date": snap["date"],
+        "ts": snap["ts"],
+        "indices": {i["code"]: i["chg"] for i in snap["indices"]},
+        "sentiment_score": sc,
+        "sentiment_label": snap["sentiment"]["label"],
+        "strong_boards": cur_top,
+        "inflow_top_codes": [s["code"] for s in inflow_top],
+        "alerted": p_alerted,
+    }
+
+    if not events:
+        if not args.dry_run:
+            try:
+                state_path.write_text(json.dumps(new_state, ensure_ascii=False, indent=2), encoding="utf-8")
+            except Exception as e:
+                print(f"[cn-notify] 保存状态失败: {e}", file=sys.stderr)
+        msg = f"[cn-notify] {snap['ts'][11:16]} 巡检完成，无触发"
+        print(msg)
+        _log(msg)
+        return 0
+
+    lines = [
+        f"### CryptoRadar·A股盘中异动 · {snap['ts'][5:16]}",
+        f"> 情绪分 {sc}｜{snap['sentiment']['label']}｜两市主力净流入 {snap['sentiment']['net_yi']:+.1f}亿｜涨停{snap['zt'].get('zt')} 跌停{snap['zt'].get('dt')}",
+        "",
+    ]
+    for key, text in events:
+        lines.append(text)
+        lines.append("")
+    lines.append("仅模型信号，不构成投资建议")
+    title = f"CryptoRadar A股异动 {snap['ts'][5:16]}"
+    text = "\n\n".join(lines)
+
+    if args.dry_run:
+        print("[dry-run] 将发送钉钉消息：\n" + "-" * 60)
+        print(text)
+        print("-" * 60)
+        print(f"[cn-notify] 触发 {len(events)} 条（dry-run）")
+        return 0
+
+    ok, msg = push_dingtalk(cfg, title, text)
+    print(f"[cn-notify] 触发 {len(events)} 条，推送{'成功' if ok else '失败'}: {msg}")
+    if ok:
+        for key, _ in events:
+            new_state["alerted"][key] = snap["ts"]
+        try:
+            state_path.write_text(json.dumps(new_state, ensure_ascii=False, indent=2), encoding="utf-8")
+        except Exception as e:
+            print(f"[cn-notify] 保存状态失败: {e}", file=sys.stderr)
+    _log(f"{snap['ts']} 触发{len(events)}条 push={'ok' if ok else 'fail '+msg}")
+    return 0 if ok else 1
+
+
+def _log(msg):
+    p = BASE / "reports" / "cn_notify.log"
+    try:
+        p.parent.mkdir(exist_ok=True)
+        with open(p, "a", encoding="utf-8") as f:
+            f.write(f"[{now_cn():%Y-%m-%d %H:%M:%S}] {msg}\n")
+    except Exception:
+        pass
+
+
+# ----------------------------------------------------------------------------
+# 收盘总结 + 下一交易日预判
+# ----------------------------------------------------------------------------
+def build_forecast(snap):
+    """规则化生成下一交易日预判（情景概率 + 关键点位 + 关注方向）"""
+    s = snap["sentiment"]
+    sc = s["score"]
+    idx = {i["code"]: i for i in snap["indices"]}
+    sh = idx.get("000001")
+    cyb = idx.get("399006")
+    # 上证关键位：MA10 / MA20 / 20日高
+    key_levels = {}
+    if sh:
+        try:
+            kl = fetch_kline("1.000001", lmt=40)
+            closes = [k["close"] for k in kl]
+            highs = [k["high"] for k in kl]
+            lows = [k["low"] for k in kl]
+            ma10 = sum(closes[-10:]) / min(10, len(closes))
+            ma20 = sum(closes[-20:]) / min(20, len(closes))
+            key_levels = {
+                "support1": round(min(ma10, sh["price"] * 0.995), 2),
+                "support2": round(ma20, 2),
+                "resistance1": round(max(highs[-20:]), 2),
+                "resistance2": round(max(highs[-20:]) * 1.02, 2),
+                "ma10": round(ma10, 2),
+                "ma20": round(ma20, 2),
+            }
+        except Exception:
+            key_levels = {}
+    # 情景概率（按情绪分映射，并做平滑）
+    if sc >= 70:
+        probs = {"偏多": 60, "震荡": 28, "偏空": 12}
+    elif sc >= 55:
+        probs = {"偏多": 45, "震荡": 40, "偏空": 15}
+    elif sc >= 42:
+        probs = {"偏多": 30, "震荡": 45, "偏空": 25}
+    elif sc >= 30:
+        probs = {"偏多": 20, "震荡": 40, "偏空": 40}
+    else:
+        probs = {"偏多": 12, "震荡": 30, "偏空": 58}
+    # 连续强势板块 -> 持续性判断
+    strong = snap["strong_boards"][:5]
+    top_names = "、".join(b["name"] for b in strong[:3]) or "暂无"
+    cyb_txt = f"创业板指 {cyb['chg']:+.2f}%（相对上证 {cyb['chg'] - sh['chg']:+.2f}pct）" if cyb and sh else ""
+    flow_txt = f"两市主力净流入 {s['net_yi']:+.1f} 亿"
+    # 结论
+    if s["tone"] == "多":
+        concl = "资金与情绪共振偏强，下一交易日大概率延续强势，但注意高位股分歧。"
+        plan = "轻指数重个股：沿强势板块主线（{}）低吸回踩不破 MA5 的趋势股，不追高位加速板。".format(top_names)
+    elif s["tone"] == "偏多":
+        concl = "情绪偏暖但资金尚未全面流入，下一交易日偏震荡上行，结构行情为主。"
+        plan = "只做主线（{}）里的龙头或前排，回踩 MA10 不破可低吸；避免跟风杂毛。".format(top_names)
+    elif s["tone"] == "中性":
+        concl = "多空力量均衡、板块分化，下一交易日大概率延续震荡轮动。"
+        plan = "控制仓位、不追高：等待强势板块（{}）分歧后的低吸机会，跌破关键支撑则防守。".format(top_names)
+    elif s["tone"] == "偏空":
+        concl = "资金流出、赚钱效应偏弱，下一交易日偏弱震荡，反弹力度有限。"
+        plan = "以防守为主：降低仓位，不接飞刀；只关注强势板块（{}）的逆势龙头，其余观望。".format(top_names)
+    else:
+        concl = "情绪与资金明显转弱，下一交易日继续调整概率大，防补跌。"
+        plan = "以空仓/轻仓防守为主：等待缩量企稳与主力回流信号，不轻易抄底。"
+    return {"probs": probs, "concl": concl, "plan": plan, "key_levels": key_levels, "strong": strong,
+            "cyb_txt": cyb_txt, "flow_txt": flow_txt}
+
+
+def build_close_markdown(snap, fc):
+    s = snap["sentiment"]
+    L = []
+    L.append(f"# CryptoRadar · A股收盘总结与次日预判 · {snap['date']}")
+    L.append("")
+    L.append(f"- 生成时间：{snap['ts']}（北京时间）")
+    L.append(f"- 数据源：东方财富公开行情（指数 / 板块资金 / 个股主力净流入 / 涨跌停池）")
+    L.append("")
+    L.append("## 一、大盘与情绪总览")
+    L.append("")
+    L.append("| 指数 | 收盘 | 涨跌幅 |")
+    L.append("|---|---|---|")
+    for i in snap["indices"]:
+        L.append(f"| {i['name']} | {i['price']:.2f} | {i['chg']:+.2f}% |")
+    L.append("")
+    zt, dt = snap["zt"].get("zt"), snap["zt"].get("dt")
+    L.append(f"- **市场情绪分：{s['score']} / 100 —— {s['label']}**（{', '.join(f'{k}{v}' for k, v in s['parts'].items())}）")
+    L.append(f"- 涨停 {zt if zt is not None else '—'} 家 / 跌停 {dt if dt is not None else '—'} 家；个股上涨占比约 {s['up_breadth']*100:.0f}%")
+    if snap["flow"].get("ok"):
+        f = snap["flow"]
+        L.append(
+            f"- 两市主力净流入 **{f['main']/1e8:+.1f} 亿**（超大单 {f['super']/1e8:+.1f} 亿 / 大单 {f['big']/1e8:+.1f} 亿 / 中单 {f['mid']/1e8:+.1f} 亿 / 小单 {f['small']/1e8:+.1f} 亿）"
+        )
+    L.append("")
+    L.append("## 二、大资金动向")
+    L.append("")
+    L.append("### 2.1 行业板块主力净流入 / 净流出 Top5")
+    L.append("")
+    by_in = sorted(snap["boards"], key=lambda x: -x["main_net"])
+    L.append("| 方向 | 板块 | 涨跌幅 | 主力净流入 | 主力净占比 | 涨/跌家数 |")
+    L.append("|---|---|---|---|---|---|")
+    for b in by_in[:5]:
+        L.append(f"| 流入 | {b['name']} | {b['chg']:+.2f}% | {b['main_net']/1e8:+.2f}亿 | {b['main_pct']:+.1f}% | {b['up']}/{b['down']} |")
+    for b in by_in[-5:][::-1]:
+        L.append(f"| 流出 | {b['name']} | {b['chg']:+.2f}% | {b['main_net']/1e8:+.2f}亿 | {b['main_pct']:+.1f}% | {b['up']}/{b['down']} |")
+    L.append("")
+    if snap.get("concept"):
+        L.append("### 2.2 概念题材主力净流入 Top5")
+        L.append("")
+        L.append("| 概念 | 涨跌幅 | 主力净流入 | 主力净占比 |")
+        L.append("|---|---|---|---|")
+        for b in snap["concept"][:5]:
+            if b["main_net"] > 0:
+                L.append(f"| {b['name']} | {b['chg']:+.2f}% | {b['main_net']/1e8:+.2f}亿 | {b['main_pct']:+.1f}% |")
+        L.append("")
+    L.append("### 2.3 个股主力净流入 Top12（全市场）")
+    L.append("")
+    L.append("| 代码 | 名称 | 现价 | 涨跌幅 | 主力净流入 | 净占比 | 换手 | 所属行业 |")
+    L.append("|---|---|---|---|---|---|---|---|")
+    for x in snap.get("all_inflow_top", [])[:12]:
+        L.append(
+            f"| {x['code']} | {x['name']} | {x['price']:.2f} | {x['chg']:+.2f}% | {x['main_net']/1e8:+.2f}亿 | {x['main_pct']:+.1f}% | {x['turnover']:.1f}% | {x['industry']} |"
+        )
+    L.append("")
+    L.append("## 三、强势板块评估 Top8")
+    L.append("")
+    L.append("| 排名 | 板块 | 评分 | 涨跌幅 | 主力净流入 | 主力净占比 | 涨/跌家数 |")
+    L.append("|---|---|---|---|---|---|---|")
+    for i, b in enumerate(snap["strong_boards"][:8], 1):
+        L.append(
+            f"| {i} | {b['name']} | {b['score']} | {b['chg']:+.2f}% | {b['main_net']/1e8:+.2f}亿 | {b['main_pct']:+.1f}% | {b['up']}/{b['down']} |"
+        )
+    L.append("")
+    L.append("## 四、强势个股 Top10")
+    L.append("")
+    L.append("| 排名 | 代码 | 名称 | 评分 | 现价 | 涨跌幅 | 主力净流入 | 净占比 | 量比 | 行业 | 标签 |")
+    L.append("|---|---|---|---|---|---|---|---|---|---|---|")
+    for i, x in enumerate(snap["strong_stocks"][:10], 1):
+        L.append(
+            f"| {i} | {x['code']} | {x['name']} | {x['score']} | {x['price']:.2f} | {x['chg']:+.2f}% | {x['main_net']/1e8:+.2f}亿 | {x['main_pct']:+.1f}% | {x['vol_ratio']:.1f} | {x['industry']} | {'/'.join(x['tags'][:3])} |"
+        )
+    L.append("")
+    L.append("## 五、下一交易日预判")
+    L.append("")
+    L.append(f"- **情绪面结论**：{fc['concl']}")
+    probs = fc["probs"]
+    L.append(f"- **情景概率（规则模型，非保证）**：偏多 {probs['偏多']}% ｜ 震荡 {probs['震荡']}% ｜ 偏空 {probs['偏空']}%")
+    if fc["key_levels"] and snap["indices"]:
+        kl = fc["key_levels"]
+        sh = next((i for i in snap["indices"] if i["code"] == "000001"), None)
+        if sh:
+            L.append(
+                f"- **上证关键位**：支撑 {kl['support1']:.0f}（MA10 {kl['ma10']:.0f}）/ {kl['support2']:.0f}（MA20），压力 {kl['resistance1']:.0f}（20日高）/ {kl['resistance2']:.0f}"
+            )
+    if fc["cyb_txt"]:
+        L.append(f"- **结构**：{fc['cyb_txt']}；{fc['flow_txt']}")
+    L.append(f"- **重点方向**：{ '、'.join(b['name'] for b in fc['strong'][:5]) }")
+    L.append(f"- **操作思路（量化模板）**：{fc['plan']}")
+    L.append("")
+    L.append("---")
+    L.append("")
+    L.append("> ⚠️ 以上全部内容由公开行情数据自动计算与规则模板生成，仅用于学习研究，**不构成任何投资建议**。股市有风险，决策需独立判断。")
+    L.append("")
+    return "\n".join(L)
+
+
+def _close_push_text(snap, fc):
+    s = snap["sentiment"]
+    idx_line = "｜".join(f"{i['name']} {i['chg']:+.2f}%" for i in snap["indices"])
+    probs = fc["probs"]
+    strong = "、".join(f"{b['name']}({b['score']})" for b in fc["strong"][:5])
+    tops = "、".join(f"{x['name']}({x['code']})" for x in snap["strong_stocks"][:6])
+    lines = [
+        f"### CryptoRadar·A股收盘总结 · {snap['date']}",
+        f"> {idx_line}",
+        f"> 情绪分 **{s['score']}**｜{s['label']}｜两市主力净流入 **{s['net_yi']:+.1f}亿**｜涨停{snap['zt'].get('zt')} / 跌停{snap['zt'].get('dt')}",
+        "",
+        f"**强势板块**：{strong}",
+        f"**强势个股**：{tops}",
+        "",
+        f"**明日预判**：{fc['concl']}",
+        f"**情景概率**：偏多 {probs['偏多']}%｜震荡 {probs['震荡']}%｜偏空 {probs['偏空']}%",
+    ]
+    if fc["key_levels"]:
+        kl = fc["key_levels"]
+        lines.append(
+            f"**上证关键位**：支撑 {kl['support1']:.0f} / {kl['support2']:.0f}，压力 {kl['resistance1']:.0f} / {kl['resistance2']:.0f}"
+        )
+    lines.append(f"**操作思路**：{fc['plan']}")
+    lines.append("")
+    lines.append("完整报告见仓库 reports/cn-close.md；仅模型信号，不构成投资建议")
+    return "\n\n".join(lines)
+
+
+def cmd_close(cfg, args):
+    now = now_cn()
+    if not args.force and not is_trade_day(cfg):
+        print(f"[cn-close] {now:%m-%d %H:%M} 今日休市，跳过收盘总结")
+        return 0
+    snap = collect_snapshot(cfg)
+    fc = build_forecast(snap)
+    md = build_close_markdown(snap, fc)
+    reports = BASE / "reports"
+    reports.mkdir(exist_ok=True)
+    (reports / "cn-close.md").write_text(md, encoding="utf-8")
+    (reports / "cn-latest.md").write_text(md, encoding="utf-8")
+    (BASE / "docs").mkdir(exist_ok=True)
+    (BASE / "docs" / "ashare.html").write_text(build_site_html(snap, fc), encoding="utf-8")
+    print(f"[cn-close] 已生成 reports/cn-close.md 与 docs/ashare.html")
+    title = f"CryptoRadar A股收盘总结 {snap['date']}"
+    text = _close_push_text(snap, fc)
+    if args.dry_run:
+        print("[dry-run] 收盘推送预览：\n" + "-" * 60)
+        print(text)
+        print("-" * 60)
+        return 0
+    ok, msg = push_dingtalk(cfg, title, text)
+    print(f"[cn-close] 钉钉推送{'成功' if ok else '失败'}: {msg}")
+    _log(f"{snap['ts']} 收盘总结 push={'ok' if ok else 'fail '+msg}")
+    return 0 if ok else 1
+
+
+def cmd_site(cfg, args):
+    snap = collect_snapshot(cfg)
+    fc = build_forecast(snap)
+    (BASE / "reports").mkdir(exist_ok=True)
+    (BASE / "docs").mkdir(exist_ok=True)
+    (BASE / "reports" / "cn-latest.md").write_text(build_close_markdown(snap, fc), encoding="utf-8")
+    (BASE / "docs" / "ashare.html").write_text(build_site_html(snap, fc), encoding="utf-8")
+    print(f"[cn-site] 已生成 docs/ashare.html")
+    return 0
+
+
+# ----------------------------------------------------------------------------
+# 手机看板 HTML
+# ----------------------------------------------------------------------------
+def build_site_html(snap, fc=None):
+    from html import escape
+
+    s = snap["sentiment"]
+    tone_c = {"多": "#16c784", "偏多": "#3ddc97", "中性": "#9aa4b2", "偏空": "#ff9f6b", "空": "#ea3943"}.get(s["tone"], "#9aa4b2")
+
+    idx_cards = []
+    for i in snap["indices"]:
+        c = "#ea3943" if i["chg"] >= 0 else "#16c784"  # A股习惯：红涨绿跌
+        idx_cards.append(
+            f'<div class="idx"><div class="n">{escape(i["name"])}</div><div class="p">{i["price"]:.2f}</div><div class="c" style="color:{c}">{i["chg"]:+.2f}%</div></div>'
+        )
+
+    board_rows = []
+    for i, b in enumerate(snap["strong_boards"][:8], 1):
+        c = "#ea3943" if b["chg"] >= 0 else "#16c784"
+        board_rows.append(
+            f'<div class="row"><div class="rk">{i}</div><div class="mid"><div class="nm">{escape(b["name"])}</div>'
+            f'<div class="sm">主力 {b["main_net"]/1e8:+.1f}亿 · 占比 {b["main_pct"]:+.1f}% · {b["up"]}/{b["down"]}家</div></div>'
+            f'<div class="right"><div style="color:{c};font-weight:700">{b["chg"]:+.2f}%</div><div class="sc">{b["score"]}分</div></div></div>'
+        )
+
+    stock_rows = []
+    for i, x in enumerate(snap["strong_stocks"][:10], 1):
+        c = "#ea3943" if x["chg"] >= 0 else "#16c784"
+        tags = "".join(f'<span class="tg">{escape(t)}</span>' for t in x["tags"][:4])
+        stock_rows.append(
+            f'<div class="card2"><div class="top"><div><b>{escape(x["name"])}</b> <span class="code">{escape(x["code"])}</span>'
+            f'<div class="sm">{escape(x["industry"])}｜主力 {x["main_net"]/1e8:+.2f}亿｜量比 {x["vol_ratio"]:.1f}｜换手 {x["turnover"]:.1f}%</div></div>'
+            f'<div class="right"><div style="color:{c};font-weight:700;font-size:15px">{x["chg"]:+.2f}%</div>'
+            f'<div class="sm">{x["price"]:.2f} · {x["score"]}分</div></div></div><div class="tgs">{tags}</div></div>'
+        )
+
+    flow = snap.get("flow", {})
+    flow_html = ""
+    if flow.get("ok"):
+        flow_html = (
+            f'<div class="flowline">两市主力 <b style="color:{"#ea3943" if flow["main"]>=0 else "#16c784"}">{flow["main"]/1e8:+.1f}亿</b>'
+            f'　超大单 {flow["super"]/1e8:+.1f}亿　大单 {flow["big"]/1e8:+.1f}亿</div>'
+        )
+    fc_html = ""
+    if fc:
+        p = fc["probs"]
+        fc_html = f"""
+<div class="panel"><h2>📈 下一交易日预判（规则模型）</h2>
+<p class="txt">{escape(fc['concl'])}</p>
+<div class="probs"><div class="pb up">偏多 {p['偏多']}%</div><div class="pb mid">震荡 {p['震荡']}%</div><div class="pb dn">偏空 {p['偏空']}%</div></div>
+<p class="txt sm2">关键位：{escape('支撑 ' + str(fc['key_levels'].get('support1','-')) + ' / ' + str(fc['key_levels'].get('support2','-')) + '，压力 ' + str(fc['key_levels'].get('resistance1','-')) if fc.get('key_levels') else '—')}</p>
+<p class="txt sm2">操作思路：{escape(fc['plan'])}</p></div>"""
+    else:
+        fc_html = f"""
+<div class="panel"><h2>📈 盘面判断</h2><p class="txt">{escape(fc['concl']) if fc else ''}</p></div>"""
+
+    return f"""<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="refresh" content="60">
+<title>CryptoRadar · A股盯盘看板</title>
+<style>
+*{{box-sizing:border-box}}body{{margin:0;background:#0d1117;color:#e6edf3;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;padding:14px 12px 30px;max-width:720px;margin:0 auto}}
+h1{{font-size:18px;margin:0 0 4px}} h2{{font-size:15px;margin:0 0 10px}} .sub{{font-size:12px;color:#8b949e;margin-bottom:12px}}
+.panel{{background:#161b22;border:1px solid #21262d;border-radius:12px;padding:12px 13px;margin-top:10px}}
+.sent{{display:flex;align-items:center;gap:14px}} .big{{font-size:38px;font-weight:800;line-height:1}} .lbl{{font-size:15px;font-weight:700}}
+.idxgrid{{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}}@media(min-width:600px){{.idxgrid{{grid-template-columns:repeat(4,1fr)}}}}
+.idx{{background:#0d1117;border-radius:9px;padding:8px 10px}} .idx .n{{font-size:12px;color:#8b949e}} .idx .p{{font-size:16px;font-weight:700}} .idx .c{{font-size:12px}}
+.flowline{{font-size:12.5px;color:#c9d1d9;margin-top:9px}} .txt{{font-size:13px;line-height:1.7;margin:6px 0}} .sm2{{font-size:12px;color:#8b949e}}
+.row{{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid #21262d}} .row:last-child{{border-bottom:0}}
+.rk{{width:20px;color:#8b949e;font-size:12px;text-align:center}} .mid{{flex:1;min-width:0}} .nm{{font-size:14px;font-weight:600}}
+.sm{{font-size:11px;color:#8b949e;margin-top:2px}} .right{{text-align:right}} .sc{{font-size:11px;color:#8b949e}}
+.card2{{background:#0d1117;border-radius:9px;padding:9px 10px;margin-bottom:8px}} .top{{display:flex;justify-content:space-between;gap:8px}}
+.code{{font-size:11px;color:#8b949e}} .tgs{{margin-top:6px;display:flex;flex-wrap:wrap;gap:4px}}
+.tg{{font-size:10.5px;background:#21262d;color:#c9d1d9;padding:1px 6px;border-radius:5px}}
+.probs{{display:flex;gap:6px;margin:8px 0}} .pb{{flex:1;text-align:center;font-size:12px;padding:7px 0;border-radius:8px;font-weight:600}}
+.up{{background:#3a1d1d;color:#ff8a80}} .mid{{background:#21262d;color:#c9d1d9}} .dn{{background:#163326;color:#4ade80}}
+.foot{{font-size:11px;color:#6e7681;margin-top:12px;border-top:1px solid #21262d;padding-top:10px}}
+</style></head><body>
+<h1>🇨🇳 CryptoRadar · A股盯盘看板</h1>
+<div class="sub">更新于 {snap['ts']}（北京时间）· 数据源 东方财富 · 盘中每 1 分钟自动刷新 / 每 5 分钟云端巡检</div>
+
+<div class="panel">
+  <div class="sent"><div class="big" style="color:{tone_c}">{s['score']}</div>
+  <div><div class="lbl" style="color:{tone_c}">{escape(s['label'])}</div>
+  <div class="sm">情绪分 0~100 · 涨停 {snap['zt'].get('zt') if snap['zt'].get('zt') is not None else '—'} / 跌停 {snap['zt'].get('dt') if snap['zt'].get('dt') is not None else '—'} · 个股上涨占比 {s['up_breadth']*100:.0f}%</div></div></div>
+  <div class="idxgrid">{''.join(idx_cards)}</div>
+  {flow_html}
+</div>
+
+<div class="panel"><h2>💰 强势板块 Top8</h2>
+{''.join(board_rows) or '<div class="sm">暂无数据</div>'}
+</div>
+
+<div class="panel"><h2>🔥 强势个股 Top10</h2>
+{''.join(stock_rows) or '<div class="sm">暂无数据</div>'}
+</div>
+{fc_html}
+<div class="foot">⚠️ 以上分数、交易计划与预判均由公开行情数据自动计算，仅用于学习研究，不构成任何投资建议。股市有风险，决策需独立判断。<br>模型说明：情绪分 = 指数表现30 + 主力资金25 + 涨停情绪25 + 赚钱效应15 + 成长相对强度5；强势板块 = 涨幅30 + 资金流入25 + 净占比20 + 涨跌家数15 + 换手10；强势个股 = 主力净占比20 + 主力净额15 + 涨幅20 + 量比10 + 换手10 + 主线25 + 技术面20。</div>
+</body></html>
+"""
+
+
+def cmd_watch(cfg, args):
+    print(f"[cn-watch] 本地循环盯盘，每 {cfg['watch_interval_sec']} 秒一次，Ctrl+C 退出")
+    args.force = True
+    while True:
+        try:
+            cmd_notify(cfg, args)
+        except KeyboardInterrupt:
+            print("退出")
+            return 0
+        except Exception as e:
+            print(f"[cn-watch] 出错: {e}", file=sys.stderr)
+        time.sleep(max(5, int(cfg.get("watch_interval_sec", 15))))
+
+
+def main():
+    ap = argparse.ArgumentParser(description="CryptoRadar A股盯盘模块")
+    ap.add_argument("--notify", action="store_true", help="盘中巡检，触发才推钉钉")
+    ap.add_argument("--close", action="store_true", help="收盘总结 + 下一交易日预判")
+    ap.add_argument("--site", action="store_true", help="生成看板 docs/ashare.html")
+    ap.add_argument("--watch", action="store_true", help="本地循环盯盘")
+    ap.add_argument("--dry-run", action="store_true", help="配合 --notify/--close：只打印不发送")
+    ap.add_argument("--force", action="store_true", help="忽略交易时段/交易日检查")
+    args = ap.parse_args()
+    load_env_file()
+    cfg = load_cn_cfg()
+    if args.notify:
+        return cmd_notify(cfg, args)
+    if args.close:
+        return cmd_close(cfg, args)
+    if args.site:
+        return cmd_site(cfg, args)
+    if args.watch:
+        return cmd_watch(cfg, args)
+    ap.print_help()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

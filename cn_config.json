@@ -1,0 +1,19 @@
+{
+  "indices": [
+    { "secid": "1.000001", "name": "上证指数" },
+    { "secid": "0.399001", "name": "深证成指" },
+    { "secid": "0.399006", "name": "创业板指" },
+    { "secid": "1.000688", "name": "科创50" }
+  ],
+  "rules": {
+    "index_jump": 0.6,
+    "stock_chg_alert": 7.0,
+    "stock_inflow_top": 10,
+    "score_jump": 8.0,
+    "strong_board_top": 6
+  },
+  "site_total_stocks": 10,
+  "site_top_boards": 8,
+  "watch_interval_sec": 15,
+  "watchlist": []
+}

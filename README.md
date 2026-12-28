@@ -1,41 +1,43 @@
-# CryptoRadar — 加密盯盘 + 钉钉强信号推送
+# CryptoRadar — 加密 + A股 盯盘与钉钉强信号推送
 
-> 多因子打分（4h/1h/15m 三周期：趋势 25 + MACD 15 + RSI 15 + 布林 15 + 量能 15 + 资金费率 15），自动给出交易计划（入场/止损/止盈/仓位），只在出现**强烈信号 / 异动预警 / 回测占优形态**时推钉钉。
+> 两个模块互不影响，共用同一个钉钉机器人 Webhook（Secrets 里的 `DINGTALK_WEBHOOK`）。
 
-## 云端自动运行（GitHub Actions，电脑关机也跑）
+## 一、加密盯盘（radar.py）
 
-- 每 30 分钟自动跑一次 `.github/workflows/monitor.yml`：`radar.py --notify`（触发才推钉钉）→ `radar.py --site`（生成手机看板）
-- 看板地址（开启 Pages 后）：`https://fanbgu.github.io/crypto-radar/`
-- 需要先在仓库 Settings → Secrets and variables → Actions 添加 Secret：`DINGTALK_WEBHOOK`（值为钉钉机器人 Webhook；如用加签再添加 `DINGTALK_SECRET`）
-- 开启看板：Settings → Pages → Build and deployment → Source 选 `Deploy from a branch`，分支 `main`，目录 `/docs`，保存
-- 手动跑一次：Actions → CryptoRadar 盯盘（每30分钟）→ Run workflow
+多因子打分（4h/1h/15m 三周期：趋势25+MACD15+RSI15+布林15+量能15+资金费率15），给交易计划，只在出现**强烈信号 / 异动预警 / 回测占优形态**时推钉钉。
 
-## 推送触发条件（config.json → notify.rules）
+- 云端：`.github/workflows/monitor.yml`，每 30 分钟自动 `radar.py --notify` → `radar.py --site`
+- 手机看板：`https://fanbgu.github.io/crypto-radar/`
+- 本地：`.\.venv\Scripts\python.exe radar.py`（扫描）/ `--site` / `--notify` / `--watch` / `--backtest`
 
-| 类型 | 条件 |
-|---|---|
-| 强烈信号 | 综合分 ≥72 强烈看多 或 ≤28 强烈看空 |
-| 高胜率形态 | 空头：分数≤30 且收盘<EMA50；多头：分数≥70 且站上 EMA50、RSI<70、量比>1 |
-| 分数突变 | 与上一轮（30 分钟前）比分数变化 ≥12 |
-| 突破/跌破 | 刚突破近 20 根 1h 高点 / 跌破近 20 根 1h 低点 |
-| RSI 极端 | 刚进入 RSI ≥75 或 ≤25 |
-| 放量 | 量比 ≥3 |
+## 二、A股盯盘（cnradar.py）
 
-没触发时不发任何消息，只在 `reports/notify.log` 记一行。
+数据源：东方财富公开行情接口（指数 / 行业与概念板块资金流 / 个股主力净流入榜 / 涨停跌停池 / 日K），免费免 key。
 
-## 本地使用
+### 盯什么
+1. **大盘与情绪**：上证/深证/创业板/科创50 + 规则化情绪分 0~100（指数表现30 + 两市主力净流入25 + 涨停情绪25 + 赚钱效应15 + 成长相对强度5）
+2. **大资金动向**：行业板块主力净流入/净流出 Top5、概念题材主力净流入 Top5、全市场个股主力净流入 Top12（含超大单/大单/中单/小单合计）
+3. **强势板块**：涨幅30 + 资金流入25 + 主力净占比20 + 涨跌家数15 + 换手10 → Top8
+4. **强势个股**：主力净占比20 + 主力净额15 + 涨幅20 + 量比10 + 换手10 + 主线所属板块25 + 日线技术面20（站上MA20/均线多头/20日新高/RSI健康）→ Top10
+5. **每日收盘总结 + 下一交易日预判**：情绪分、大资金、板块、个股、明日情景概率（偏多/震荡/偏空）、上证关键支撑压力、重点方向与操作思路（规则模板，非投资建议）
 
-```powershell
-cd C:\Users\86130\Doubao\chats\2026-12-27\new-chat-3\crypto-radar
-.\.venv\Scripts\python.exe radar.py              # 扫描并生成 reports/latest.md
-.\.venv\Scripts\python.exe radar.py --site       # 生成 docs/index.html 看板
-.\.venv\Scripts\python.exe radar.py --notify     # 巡检一轮（触发才推钉钉）
-.\.venv\Scripts\python.exe radar.py --watch      # 本地循环盯盘+告警
-.\.venv\Scripts\python.exe radar.py --backtest   # 历史回测
-```
+### 运行方式
+| 场景 | 命令 | 频率 |
+|---|---|---|
+| 盘中巡检（云端，免开机） | `.github/workflows/ashare.yml` → `cnradar.py --notify` | 交易时段每 5 分钟（GitHub cron 最小粒度） |
+| 盘后总结+预判（云端） | `ashare.yml` 15:10 那次 → `cnradar.py --close` | 交易日 15:10 左右 |
+| 本地秒级盯盘 | `.\.venv\Scripts\python.exe cnradar.py --watch` | 默认每 15 秒（`cn_config.json → watch_interval_sec`） |
+| 手动生成看板/报告 | `cnradar.py --site` / `cnradar.py --close --dry-run --force` | 随时 |
 
-本地触发推送需要在 `.env` 写一行 `DINGTALK_WEBHOOK=https://oapi.dingtalk.com/robot/send?access_token=xxx`（不要提交到仓库）。
+- A股手机看板：`https://fanbgu.github.io/crypto-radar/ashare.html`
+- 盘中推送触发：指数 ±0.6%/轮急拉急跌、情绪分突变 ≥8、新晋强势板块 Top6、强势个股涨 ≥7% 或涨停、大资金新进主力净流入 Top10；同一事件当日只推一次
+- 可在 `cn_config.json` 调整阈值和 `watchlist` 自选股
+- 仅在交易日/交易时段运行（脚本自查：用上证指数日线确认交易日、9:30-11:30/13:00-15:00 为盘中）
+
+### 已知限制
+- 东方财富对短时高频请求会断开连接：脚本已加 0.25s 节流 + 3 次重试；云端 runner 与家庭宽带出口不同，实际可用性以 Actions 日志为准
+- 云主机（VM）出口无法访问东方财富接口，故 1 分钟级巡检不走云主机；需要更高频请本地 `--watch` 或后续换可访问东财的服务器
 
 ## 风险提示
 
-本工具输出均由公开行情数据自动计算，仅用于学习研究，不构成任何投资建议。
+本工具输出均由公开行情数据自动计算，仅用于学习研究，**不构成任何投资建议**。
