@@ -20,7 +20,7 @@ from datetime import datetime
 
 import requests
 
-from radar import BASE, load_env_file, now_cn, send_dingtalk
+from radar import BASE, load_env_file, now_cn, send_dingtalk, RUN_UI_CSS, run_ui_html
 
 CN_CFG_DEFAULT = {
     "indices": [
@@ -1150,23 +1150,11 @@ h1{{font-size:18px;margin:0 0 4px}} h2{{font-size:15px;margin:0 0 10px}} .sub{{f
 .btn.primary{{background:#238636;border-color:#2ea043;color:#fff}}
 .btn:active{{opacity:.75}}
 .hint{{font-size:11.5px;color:#8b949e;margin:4px 0 2px;min-height:15px}}
+{RUN_UI_CSS}
 </style></head><body>
 <h1>🇨🇳 CryptoRadar · A股盯盘看板</h1>
 <div class="sub">更新于 {snap['ts']}（北京时间）· 数据源 东方财富 · 交易时段云端每 5 分钟巡检</div>
-<div class="btns">
-  <a class="btn" href="?t=1" onclick="this.href=location.pathname+'?t='+Date.now()">🔄 刷新页面</a>
-  <a class="btn primary" href="https://github.com/fanbgu/crypto-radar/actions/workflows/ashare.yml" target="_blank" rel="noopener">▶ 立即运行一轮（GitHub）</a>
-</div>
-<div class="hint" id="hint">刷新=重载最新数据；立即运行=打开 GitHub Actions 页（需登录 GitHub 再点 Run workflow）</div>
-<script>
-(function(){{
-  var hint=document.getElementById('hint');
-  if(location.search.indexOf('t=')>=0){{
-    hint.textContent='✅ 页面已刷新 '+new Date().toLocaleTimeString('zh-CN',{{hour12:false}})+' · 云端数据更新于 {snap['ts']}';
-    hint.style.color='#3ddc97';
-  }}
-}})();
-</script>
+{run_ui_html('ashare', snap['ts'])}
 
 <div class="panel">
   <div class="sent"><div class="big" style="color:{tone_c}">{s['score']}</div>

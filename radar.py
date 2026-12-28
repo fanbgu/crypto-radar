@@ -35,6 +35,98 @@ except Exception:
 BASE = Path(__file__).resolve().parent
 cn = timezone(timedelta(hours=8))
 
+# ---------- 手机看板：刷新 + 一键运行（带进度条）UI ----------
+RUN_UI_CSS = """
+.prog{margin:8px 0 2px;background:#161b22;border:1px solid #21262d;border-radius:10px;padding:9px 11px}
+.ptop{display:flex;justify-content:space-between;font-size:12px;color:#c9d1d9;margin-bottom:6px;gap:8px}
+.pbar{height:8px;border-radius:6px;background:#21262d;overflow:hidden}
+.pfill{height:100%;width:0;background:#58a6ff;border-radius:6px;transition:width .4s ease}
+"""
+
+RUN_UI_JS = r"""
+(function(){
+  var WF='__WF__', TS='__TS__';
+  var RUN_API_KEY='crypto_radar_run_api';
+  var RUN_API='';  /* 中转地址，可留空：首次点击时会弹窗让你粘贴 */
+  var hint=document.getElementById('hint');
+  if(location.search.indexOf('t=')>=0){
+    hint.textContent='\u2705 页面已刷新 '+new Date().toLocaleTimeString('zh-CN',{hour12:false})+' \u00b7 云端数据更新于 '+TS;
+    hint.style.color='#3ddc97';
+  }
+  function api(){ try{ return RUN_API || localStorage.getItem(RUN_API_KEY) || ''; }catch(e){ return RUN_API || ''; } }
+  function ask_api(){
+    var v=prompt('\u9996\u6b21\u4f7f\u7528\u9700\u586b\u5199\u8fd0\u884c\u4e2d\u8f6c\u5730\u5740\uff08Cloudflare Worker \u7684 https://xxx.workers.dev\uff09:', api()||'https://');
+    if(v && /^https?:\/\/.+/.test(v)){ v=v.replace(/\/+$/,''); try{ localStorage.setItem(RUN_API_KEY,v); }catch(e){} return v; }
+    return '';
+  }
+  var btn=document.getElementById('runBtn'), prog=document.getElementById('prog'),
+      pstep=document.getElementById('pstep'), ppct=document.getElementById('ppct'), pfill=document.getElementById('pfill');
+  var busy=false, pollTimer=null, failedCount=0;
+  function show(pct,txt,color){
+    prog.style.display='block';
+    pfill.style.width=Math.max(0,Math.min(100,pct))+'%';
+    if(color) pfill.style.background=color;
+    ppct.textContent=Math.round(pct)+'%';
+    pstep.textContent=txt;
+  }
+  function finish(ok,msg){
+    busy=false; btn.disabled=false; btn.textContent='\u25b6 \u7acb\u5373\u8fd0\u884c\u4e00\u8f6e';
+    if(pollTimer){ clearTimeout(pollTimer); pollTimer=null; }
+    if(ok){ show(100,'\u2705 '+msg,'#3ddc97'); setTimeout(function(){ location.replace(location.pathname+'?t='+Date.now()); }, 1800); }
+    else { show(0,'\u274c '+msg,'#f85149'); }
+  }
+  function poll(base, startedAt, runId, tries){
+    var url=base+'/status?wf='+WF+'&after='+Math.floor(startedAt/1000);
+    if(runId) url+='&run_id='+runId;
+    fetch(url,{cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){
+      if(j && j.ok===false){ if(tries>6){ finish(false,j.error||'\u67e5\u8be2\u8fdb\u5ea6\u5931\u8d25'); return; } }
+      if(j && j.status){
+        if(j.status==='completed'){
+          if(j.conclusion==='success') finish(true,'\u672c\u8f6e\u5de1\u68c0\u5b8c\u6210\uff0c\u6b63\u5728\u5237\u65b0\u770b\u677f\u2026');
+          else finish(false,'\u672c\u8f6e\u7ed3\u675f\u4f46\u5931\u8d25\uff08'+j.conclusion+'\uff09\uff0c\u53ef\u91cd\u8bd5');
+          return;
+        }
+        var pct=(j.percent!=null)?j.percent:(j.status==='in_progress'?15:5);
+        var txt=(j.step||(j.status==='queued'?'\u6392\u961f\u7b49\u5f85 runner\u2026':'\u8fd0\u884c\u4e2d\u2026'));
+        if(j.steps_total){ txt+=' ('+j.steps_done+'/'+j.steps_total+')'; }
+        show(pct, txt);
+        failedCount=0;
+      } else if(tries>25){ finish(false,'\u672a\u68c0\u6d4b\u5230\u65b0\u7684\u8fd0\u884c\uff0c\u8bf7\u7a0d\u540e\u70b9\u5237\u65b0'); return; }
+      pollTimer=setTimeout(function(){ poll(base, startedAt, runId, tries+1); }, 2500);
+    }).catch(function(e){
+      failedCount++;
+      if(failedCount>8){ finish(false,'\u67e5\u8be2\u8fdb\u5ea6\u5931\u8d25\uff1a'+e.message); return; }
+      pollTimer=setTimeout(function(){ poll(base, startedAt, runId, tries+1); }, 3000);
+    });
+  }
+  btn.addEventListener('click', function(){
+    if(busy) return;
+    var base=api(); if(!base) base=ask_api();
+    if(!base){ hint.textContent='\u672a\u586b\u5199\u4e2d\u8f6c\u5730\u5740\uff0c\u65e0\u6cd5\u76f4\u63a5\u8fd0\u884c'; hint.style.color='#f85149'; return; }
+    busy=true; failedCount=0; btn.disabled=true; btn.textContent='\u23f3 \u89e6\u53d1\u4e2d\u2026';
+    show(3,'\u6b63\u5728\u89e6\u53d1\u4e91\u7aef\u5de1\u68c0\u2026');
+    var t0=Date.now();
+    fetch(base+'/run?wf='+WF,{method:'POST'}).then(function(r){ return r.json().then(function(j){ return {ok:r.ok,j:j}; }); }).then(function(x){
+      if(!x.ok || !x.j || !x.j.ok){ finish(false,(x.j&&x.j.error)||'\u89e6\u53d1\u5931\u8d25'); return; }
+      show(8,'\u5df2\u89e6\u53d1\uff0c\u7b49\u5f85 GitHub runner\u2026');
+      poll(base, t0, x.j.run_id||null, 0);
+    }).catch(function(e){ finish(false,'\u65e0\u6cd5\u8fde\u63a5\u4e2d\u8f6c\uff1a'+e.message); });
+  });
+})();
+"""
+
+def run_ui_html(wf, ts):
+    return ('<div class="btns">\n'
+            '  <a class="btn" href="?t=1" onclick="this.href=location.pathname+\'?t=\'+Date.now()">🔄 刷新页面</a>\n'
+            '  <button class="btn primary" id="runBtn" type="button">▶ 立即运行一轮</button>\n'
+            '</div>\n'
+            '<div class="hint" id="hint">点「立即运行一轮」直接触发云端巡检，下方实时显示进度；刷新=重载最新数据</div>\n'
+            '<div class="prog" id="prog" style="display:none">\n'
+            '  <div class="ptop"><span id="pstep">准备触发…</span><span id="ppct">0%</span></div>\n'
+            '  <div class="pbar"><div class="pfill" id="pfill"></div></div>\n'
+            '</div>\n'
+            '<script>' + RUN_UI_JS.replace('__WF__', wf).replace('__TS__', ts) + '</script>\n')
+
 
 def now_cn():
     return datetime.now(cn)
@@ -1340,23 +1432,11 @@ h1{{font-size:19px;margin:0 0 4px}} .sub{{font-size:12px;color:#8b949e;margin-bo
 .btn.primary{{background:#238636;border-color:#2ea043;color:#fff}}
 .btn:active{{opacity:.75}}
 .hint{{font-size:11.5px;color:#8b949e;margin:4px 0 2px;min-height:15px}}
+{RUN_UI_CSS}
 </style></head><body>
 <h1>📡 CryptoRadar 盯盘看板</h1>
 <div class="sub">更新于 {ts}（北京时间）· 数据源 {escape(', '.join(exs))} · 云端每 5 分钟跑一轮</div>
-<div class="btns">
-  <a class="btn" href="?t=1" onclick="this.href=location.pathname+'?t='+Date.now()">🔄 刷新页面</a>
-  <a class="btn primary" href="https://github.com/fanbgu/crypto-radar/actions/workflows/monitor.yml" target="_blank" rel="noopener">▶ 立即运行一轮（GitHub）</a>
-</div>
-<div class="hint" id="hint">刷新=重载最新数据；立即运行=打开 GitHub Actions 页（需登录 GitHub 再点 Run workflow）</div>
-<script>
-(function(){{
-  var hint=document.getElementById('hint');
-  if(location.search.indexOf('t=')>=0){{
-    hint.textContent='✅ 页面已刷新 '+new Date().toLocaleTimeString('zh-CN',{{hour12:false}})+' · 云端数据更新于 {ts}';
-    hint.style.color='#3ddc97';
-  }}
-}})();
-</script>
+{run_ui_html('monitor', ts)}
 <div class="grid">
 {body}
 </div>
