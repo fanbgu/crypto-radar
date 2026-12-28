@@ -229,7 +229,7 @@ def fetch_stock_rank(fid="f62", pz=100, pn=1):
 
 
 def fetch_zt_pool(date_str=None):
-    """涨停/跌停池家数"""
+    """涨停/跌停池家数（附带 qdate：该数据对应的交易日，可用于判断今天是否交易日）"""
     d = date_str or now_cn().strftime("%Y%m%d")
     out = {}
     for name, url, sort in (
@@ -249,7 +249,10 @@ def fetch_zt_pool(date_str=None):
                 },
                 timeout=12,
             )
-            out[name] = int((j.get("data") or {}).get("tc") or 0)
+            data = j.get("data") or {}
+            out[name] = int(data.get("tc") or 0) if data else 0
+            if data.get("qdate"):
+                out["qdate"] = str(data.get("qdate"))
         except Exception:
             out[name] = None
     return out
@@ -613,12 +616,28 @@ def collect_snapshot(cfg, with_stocks=True, stock_kline=True, board_pages=6):
 
 
 def is_trade_day(cfg):
-    """用上证指数日线最后一根日期判断今天是否交易日"""
+    """判断今天是否 A 股交易日：优先看上证日线最后一根日期；拿不到时用涨停池的 qdate；再不行按工作日兜底"""
+    today = now_cn().strftime("%Y-%m-%d")
     try:
         kl = fetch_kline("1.000001", lmt=5)
-        return bool(kl) and kl[-1]["date"] == now_cn().strftime("%Y-%m-%d")
+        if kl and kl[-1]["date"] == today:
+            return True
     except Exception:
-        return False
+        pass
+    try:
+        d = now_cn().strftime("%Y%m%d")
+        j = _get_json(
+            "https://push2ex.eastmoney.com/getTopicZTPool",
+            {"ut": "7eea3edcaed734bea9cbfc24409ed989", "dpt": "wz.ztzt", "Pageindex": 0, "pagesize": 1, "sort": "fbt:asc", "date": d},
+            timeout=12,
+        )
+        data = j.get("data") or {}
+        qd = str(data.get("qdate") or "")
+        if qd:
+            return qd == d
+    except Exception:
+        pass
+    return now_cn().weekday() < 5
 
 
 def in_trading_hours(now=None):
