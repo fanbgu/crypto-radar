@@ -75,8 +75,8 @@ def load_cn_cfg():
 # ----------------------------------------------------------------------------
 # 东财数据接口
 # ----------------------------------------------------------------------------
-def _get_json(url, params, timeout=15, tries=3):
-    """带节流 + 重试（东财对短时高频请求会主动断开连接）"""
+def _get_json(url, params, timeout=15, tries=4):
+    """带节流 + 重试（东财对短时高频请求会断开连接 / 偶发 502）"""
     last = None
     for i in range(tries):
         try:
@@ -87,7 +87,7 @@ def _get_json(url, params, timeout=15, tries=3):
         except Exception as e:  # noqa: PERF203
             last = e
             if i < tries - 1:
-                time.sleep(1.0 * (i + 1))
+                time.sleep(1.2 * (i + 1))
     raise RuntimeError(f"{url} 请求失败: {last}")
 
 
@@ -170,7 +170,11 @@ def fetch_all_boards(max_pages=6):
     """取行业板块：盘中只取第 1 页（按主力净流入排序前 100），收盘取全部页"""
     all_rows, pn, total = [], 1, None
     while pn <= max_pages:
-        rows, t = fetch_boards("industry", po=1, fid="f62", pz=100, pn=pn)
+        try:
+            rows, t = fetch_boards("industry", po=1, fid="f62", pz=100, pn=pn)
+        except Exception as e:
+            print(f"[warn] 板块第{pn}页获取失败，用已取到的{len(all_rows)}个继续: {e}", file=sys.stderr)
+            break
         total = t if total is None else total
         all_rows.extend(rows)
         if len(all_rows) >= total or not rows:
@@ -583,8 +587,15 @@ def collect_snapshot(cfg, with_stocks=True, stock_kline=True, board_pages=6):
         "strong_stocks": [],
     }
     if with_stocks:
-        inflow = fetch_stock_rank("f62", 100, 1)
-        gainers = fetch_stock_rank("f3", 100, 1)
+        inflow, gainers = [], []
+        try:
+            inflow = fetch_stock_rank("f62", 100, 1)
+        except Exception as e:
+            print(f"[warn] 主力净流入榜获取失败: {e}", file=sys.stderr)
+        try:
+            gainers = fetch_stock_rank("f3", 50, 1)
+        except Exception as e:
+            print(f"[warn] 涨幅榜获取失败（用主力榜继续）: {e}", file=sys.stderr)
         merged = {}
         for s in inflow + gainers:
             merged[s["code"]] = s
