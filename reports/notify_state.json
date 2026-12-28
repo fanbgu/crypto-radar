@@ -1,56 +1,56 @@
 {
   "BTC/USDT": {
-    "score": 64.2,
-    "label": "看多",
-    "price": 48783.5,
-    "rsi": 51.571772959233414,
-    "breakout_up": false,
+    "score": 72.6,
+    "label": "强烈看多",
+    "price": 48989.7,
+    "rsi": 56.8721294288453,
+    "breakout_up": true,
     "breakout_down": false,
-    "ts": "2026-12-29T07:19:38.462432+08:00"
+    "ts": "2026-12-29T07:56:36.989986+08:00"
   },
   "ETH/USDT": {
-    "score": 69.3,
-    "label": "看多",
-    "price": 1564.12,
-    "rsi": 56.53478796586084,
-    "breakout_up": false,
+    "score": 74.0,
+    "label": "强烈看多",
+    "price": 1573.31,
+    "rsi": 61.654526554006424,
+    "breakout_up": true,
     "breakout_down": false,
-    "ts": "2026-12-29T07:19:38.462432+08:00"
+    "ts": "2026-12-29T07:56:36.989986+08:00"
   },
   "SOL/USDT": {
-    "score": 66.5,
-    "label": "看多",
-    "price": 59.67,
-    "rsi": 57.22926083848765,
-    "breakout_up": false,
+    "score": 72.8,
+    "label": "强烈看多",
+    "price": 60.04,
+    "rsi": 62.95959177072998,
+    "breakout_up": true,
     "breakout_down": false,
-    "ts": "2026-12-29T07:19:38.462432+08:00"
+    "ts": "2026-12-29T07:56:36.989986+08:00"
   },
   "BNB/USDT": {
-    "score": 62.8,
+    "score": 69.6,
     "label": "看多",
-    "price": 461.5,
-    "rsi": 53.932708088509,
-    "breakout_up": false,
+    "price": 462.6,
+    "rsi": 57.43979628327315,
+    "breakout_up": true,
     "breakout_down": false,
-    "ts": "2026-12-29T07:19:38.462432+08:00"
+    "ts": "2026-12-29T07:56:36.989986+08:00"
   },
   "XRP/USDT": {
-    "score": 53.4,
+    "score": 57.8,
     "label": "中性",
-    "price": 0.7706,
-    "rsi": 44.595250081246,
+    "price": 0.7726,
+    "rsi": 48.104181436856386,
     "breakout_up": false,
     "breakout_down": false,
-    "ts": "2026-12-29T07:19:38.462432+08:00"
+    "ts": "2026-12-29T07:56:36.989986+08:00"
   },
   "DOGE/USDT": {
-    "score": 50.5,
+    "score": 53.6,
     "label": "中性",
-    "price": 0.04724,
-    "rsi": 44.6437776714966,
+    "price": 0.04751,
+    "rsi": 51.41130666050588,
     "breakout_up": false,
     "breakout_down": false,
-    "ts": "2026-12-29T07:19:38.462432+08:00"
+    "ts": "2026-12-29T07:56:36.989986+08:00"
   }
 }
