@@ -1335,9 +1335,17 @@ h1{{font-size:19px;margin:0 0 4px}} .sub{{font-size:12px;color:#8b949e;margin-bo
 .note{{font-size:12px;color:#8b949e}} .levels{{font-size:11px;color:#8b949e;margin-top:7px}}
 .legend{{font-size:11px;color:#8b949e;margin-top:14px;line-height:1.8}}
 .foot{{font-size:11px;color:#6e7681;margin-top:12px;border-top:1px solid #21262d;padding-top:10px}}
+.btns{{display:flex;gap:8px;margin:10px 0 4px;flex-wrap:wrap}}
+.btn{{flex:1;min-width:130px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 12px;border-radius:10px;font-size:13px;font-weight:600;text-decoration:none;border:1px solid #30363d;background:#21262d;color:#e6edf3;cursor:pointer}}
+.btn.primary{{background:#238636;border-color:#2ea043;color:#fff}}
+.btn:active{{opacity:.75}}
 </style></head><body>
 <h1>📡 CryptoRadar 盯盘看板</h1>
-<div class="sub">更新于 {ts}（北京时间）· 数据源 {escape(', '.join(exs))} · 每 5 分钟自动刷新</div>
+<div class="sub">更新于 {ts}（北京时间）· 数据源 {escape(', '.join(exs))} · 云端每 5 分钟跑一轮</div>
+<div class="btns">
+  <button class="btn" onclick="location.replace(location.pathname+'?t='+Date.now())">🔄 刷新页面</button>
+  <a class="btn primary" href="https://github.com/fanbgu/crypto-radar/actions/workflows/monitor.yml" target="_blank" rel="noopener">▶ 立即运行一轮（GitHub）</a>
+</div>
 <div class="grid">
 {body}
 </div>

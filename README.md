@@ -6,8 +6,8 @@
 
 多因子打分（4h/1h/15m 三周期：趋势25+MACD15+RSI15+布林15+量能15+资金费率15），给交易计划，只在出现**强烈信号 / 异动预警 / 回测占优形态**时推钉钉。
 
-- 云端：`.github/workflows/monitor.yml`，每 30 分钟自动 `radar.py --notify` → `radar.py --site`
-- 手机看板：`https://fanbgu.github.io/crypto-radar/`
+- 云端：`.github/workflows/monitor.yml`，每 5 分钟自动 `radar.py --notify` → `radar.py --site`（钉钉触发阈值不变，只是巡检更勤）
+- 手机看板：`https://fanbgu.github.io/crypto-radar/`（页面带「🔄 刷新页面」和「▶ 立即运行一轮（GitHub）」按钮）
 - 本地：`.\.venv\Scripts\python.exe radar.py`（扫描）/ `--site` / `--notify` / `--watch` / `--backtest`
 
 ## 二、A股盯盘（cnradar.py）
@@ -29,8 +29,9 @@
 | 本地秒级盯盘 | `.\.venv\Scripts\python.exe cnradar.py --watch` | 默认每 15 秒（`cn_config.json → watch_interval_sec`） |
 | 手动生成看板/报告 | `cnradar.py --site` / `cnradar.py --close --dry-run --force` | 随时 |
 
-- A股手机看板：`https://fanbgu.github.io/crypto-radar/ashare.html`
+- A股手机看板：`https://fanbgu.github.io/crypto-radar/ashare.html`（同样带刷新与立即运行按钮）
 - 盘中推送触发：指数 ±0.6%/轮急拉急跌、情绪分突变 ≥8、新晋强势板块 Top6、强势个股涨 ≥7% 或涨停、大资金新进主力净流入 Top10；同一事件当日只推一次
+- 说明：网页按钮不能越过 GitHub 安全限制去「直接执行」云端任务；「立即运行一轮」会打开该工作流在 GitHub 的页面，登录后点一次 Run workflow 即可手动触发；你也可以直接对豆包说「跑一轮」由我来触发
 - 可在 `cn_config.json` 调整阈值和 `watchlist` 自选股
 - 仅在交易日/交易时段运行（脚本自查：用上证指数日线确认交易日、9:30-11:30/13:00-15:00 为盘中）
 

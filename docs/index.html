@@ -20,62 +20,70 @@ h1{font-size:19px;margin:0 0 4px} .sub{font-size:12px;color:#8b949e;margin-botto
 .note{font-size:12px;color:#8b949e} .levels{font-size:11px;color:#8b949e;margin-top:7px}
 .legend{font-size:11px;color:#8b949e;margin-top:14px;line-height:1.8}
 .foot{font-size:11px;color:#6e7681;margin-top:12px;border-top:1px solid #21262d;padding-top:10px}
+.btns{display:flex;gap:8px;margin:10px 0 4px;flex-wrap:wrap}
+.btn{flex:1;min-width:130px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 12px;border-radius:10px;font-size:13px;font-weight:600;text-decoration:none;border:1px solid #30363d;background:#21262d;color:#e6edf3;cursor:pointer}
+.btn.primary{background:#238636;border-color:#2ea043;color:#fff}
+.btn:active{opacity:.75}
 </style></head><body>
 <h1>📡 CryptoRadar 盯盘看板</h1>
-<div class="sub">更新于 2026-12-28 16:21（北京时间）· 数据源 gate-rest · 每 5 分钟自动刷新</div>
+<div class="sub">更新于 2026-12-28 16:54（北京时间）· 数据源 gate-rest · 云端每 5 分钟跑一轮</div>
+<div class="btns">
+  <button class="btn" onclick="location.replace(location.pathname+'?t='+Date.now())">🔄 刷新页面</button>
+  <a class="btn primary" href="https://github.com/fanbgu/crypto-radar/actions/workflows/monitor.yml" target="_blank" rel="noopener">▶ 立即运行一轮（GitHub）</a>
+</div>
 <div class="grid">
 <section class="card" style="border-top:3px solid #9aa4b2">
   <div class="top"><div class="sym">BTC/USDT</div>
-    <div class="score" style="color:#9aa4b2">40.7<small>分</small></div></div>
+    <div class="score" style="color:#9aa4b2">43.5<small>分</small></div></div>
   <div class="label" style="background:#9aa4b222;color:#9aa4b2">中性</div>
-  <div class="price-row"><span class="price">48,092.8</span><span style="color:#ea3943">-3.37%</span></div>
-  <div class="tags"><span class="tag">RSI 28</span><span class="tag">费率 -0.0000%</span><span class="tag">4h 40.0 / 1h 38.0 / 15m 46.0</span></div>
+  <div class="price-row"><span class="price">48,243.2</span><span style="color:#ea3943">-3.06%</span></div>
+  <div class="tags"><span class="tag">RSI 32</span><span class="tag">费率 -0.0097%</span><span class="tag">4h 40.0 / 1h 38.0 / 15m 57.0</span></div>
   <div class="plan"><div class="dir mute">观望</div><div class="note">等待关键位突破</div></div>
   <div class="levels">支撑 47685.5 · 压力 49661.7</div>
 </section>
 <section class="card" style="border-top:3px solid #ff9f6b">
   <div class="top"><div class="sym">ETH/USDT</div>
-    <div class="score" style="color:#ff9f6b">36.1<small>分</small></div></div>
+    <div class="score" style="color:#ff9f6b">39.2<small>分</small></div></div>
   <div class="label" style="background:#ff9f6b22;color:#ff9f6b">看空</div>
-  <div class="price-row"><span class="price">1,532.7</span><span style="color:#ea3943">-4.16%</span></div>
-  <div class="tags"><span class="tag">RSI 26</span><span class="tag">费率 -0.0068%</span><span class="tag">4h 40.0 / 1h 34.0 / 15m 34.0</span></div>
-  <div class="plan"><div class="dir">做空(合约) · 仓位 30.0%</div><div class="kv"><span>入场</span><b>1,532.7</b></div><div class="kv"><span>止损</span><b>1,566.6</b></div><div class="kv"><span>止盈1</span><b>1,481.9</b></div><div class="kv"><span>止盈2</span><b>1,448.1</b></div></div>
+  <div class="price-row"><span class="price">1,533.7</span><span style="color:#ea3943">-4.10%</span></div>
+  <div class="tags"><span class="tag">RSI 27</span><span class="tag">费率 -0.0106%</span><span class="tag">4h 40.0 / 1h 41.0 / 15m 35.0</span></div>
+  <div class="plan"><div class="dir">做空(合约) · 仓位 30.0%</div><div class="kv"><span>入场</span><b>1,533.7</b></div><div class="kv"><span>止损</span><b>1,568.7</b></div><div class="kv"><span>止盈1</span><b>1,481.2</b></div><div class="kv"><span>止盈2</span><b>1,446.2</b></div></div>
   <div class="levels">支撑 1521.94 · 压力 1588.5</div>
 </section>
-<section class="card" style="border-top:3px solid #ff9f6b">
+<section class="card" style="border-top:3px solid #9aa4b2">
   <div class="top"><div class="sym">SOL/USDT</div>
-    <div class="score" style="color:#ff9f6b">36.1<small>分</small></div></div>
-  <div class="label" style="background:#ff9f6b22;color:#ff9f6b">看空</div>
-  <div class="price-row"><span class="price">58.520</span><span style="color:#ea3943">-3.27%</span></div>
-  <div class="tags"><span class="tag">RSI 28</span><span class="tag">费率 -0.0063%</span><span class="tag">4h 40.0 / 1h 34.0 / 15m 34.0</span></div>
-  <div class="plan"><div class="dir">做空(合约) · 仓位 30.0%</div><div class="kv"><span>入场</span><b>58.520</b></div><div class="kv"><span>止损</span><b>59.794</b></div><div class="kv"><span>止盈1</span><b>56.608</b></div><div class="kv"><span>止盈2</span><b>55.334</b></div></div>
+    <div class="score" style="color:#9aa4b2">41.0<small>分</small></div></div>
+  <div class="label" style="background:#9aa4b222;color:#9aa4b2">中性</div>
+  <div class="price-row"><span class="price">58.640</span><span style="color:#ea3943">-3.07%</span></div>
+  <div class="tags"><span class="tag">RSI 31</span><span class="tag">费率 -0.0088%</span><span class="tag">4h 40.0 / 1h 38.0 / 15m 47.0</span></div>
+  <div class="plan"><div class="dir mute">观望</div><div class="note">等待关键位突破</div></div>
   <div class="levels">支撑 58.05 · 压力 60.27</div>
 </section>
-<section class="card" style="border-top:3px solid #ff9f6b">
+<section class="card" style="border-top:3px solid #9aa4b2">
   <div class="top"><div class="sym">BNB/USDT</div>
-    <div class="score" style="color:#ff9f6b">36.1<small>分</small></div></div>
-  <div class="label" style="background:#ff9f6b22;color:#ff9f6b">看空</div>
-  <div class="price-row"><span class="price">454.000</span><span style="color:#ea3943">-3.45%</span></div>
-  <div class="tags"><span class="tag">RSI 20</span><span class="tag">费率 0.0100%</span><span class="tag">4h 40.0 / 1h 34.0 / 15m 34.0</span></div>
-  <div class="plan"><div class="dir">做空(合约) · 仓位 30.0%</div><div class="kv"><span>入场</span><b>454.000</b></div><div class="kv"><span>止损</span><b>461.642</b></div><div class="kv"><span>止盈1</span><b>442.537</b></div><div class="kv"><span>止盈2</span><b>434.895</b></div></div>
+    <div class="score" style="color:#9aa4b2">41.0<small>分</small></div></div>
+  <div class="label" style="background:#9aa4b222;color:#9aa4b2">中性</div>
+  <div class="price-row"><span class="price">454.700</span><span style="color:#ea3943">-3.30%</span></div>
+  <div class="tags"><span class="tag">RSI 23</span><span class="tag">费率 0.0100%</span><span class="tag">4h 40.0 / 1h 45.0 / 15m 36.0</span></div>
+  <div class="plan"><div class="dir mute">观望</div><div class="note">等待关键位突破</div></div>
   <div class="levels">支撑 451.4 · 压力 467.4</div>
 </section>
 <section class="card" style="border-top:3px solid #ff9f6b">
   <div class="top"><div class="sym">XRP/USDT</div>
-    <div class="score" style="color:#ff9f6b">36.9<small>分</small></div></div>
+    <div class="score" style="color:#ff9f6b">36.4<small>分</small></div></div>
   <div class="label" style="background:#ff9f6b22;color:#ff9f6b">看空</div>
-  <div class="price-row"><span class="price">0.76740</span><span style="color:#ea3943">-4.99%</span></div>
-  <div class="tags"><span class="tag">RSI 21</span><span class="tag">费率 -0.0001%</span><span class="tag">4h 41.0 / 1h 35.0 / 15m 34.0</span></div>
-  <div class="plan"><div class="dir">做空(合约) · 仓位 30.0%</div><div class="kv"><span>入场</span><b>0.76740</b></div><div class="kv"><span>止损</span><b>0.78386</b></div><div class="kv"><span>止盈1</span><b>0.74270</b></div><div class="kv"><span>止盈2</span><b>0.72624</b></div></div>
+  <div class="price-row"><span class="price">0.76920</span><span style="color:#ea3943">-4.77%</span></div>
+  <div class="tags"><span class="tag">RSI 23</span><span class="tag">费率 -0.0048%</span><span class="tag">4h 40.0 / 1h 34.0 / 15m 35.0</span></div>
+  <div class="plan"><div class="dir">做空(合约) · 仓位 30.0%</div><div class="kv"><span>入场</span><b>0.76920</b></div><div class="kv"><span>止损</span><b>0.78616</b></div><div class="kv"><span>止盈1</span><b>0.74375</b></div><div class="kv"><span>止盈2</span><b>0.72679</b></div></div>
   <div class="levels">支撑 0.7637 · 压力 0.7988</div>
 </section>
 <section class="card" style="border-top:3px solid #ff9f6b">
   <div class="top"><div class="sym">DOGE/USDT</div>
-    <div class="score" style="color:#ff9f6b">33.6<small>分</small></div></div>
+    <div class="score" style="color:#ff9f6b">32.4<small>分</small></div></div>
   <div class="label" style="background:#ff9f6b22;color:#ff9f6b">看空</div>
-  <div class="price-row"><span class="price">0.04690</span><span style="color:#ea3943">-4.13%</span></div>
-  <div class="tags"><span class="tag">RSI 27</span><span class="tag">费率 0.0006%</span><span class="tag">4h 31.0 / 1h 35.0 / 15m 35.0</span></div>
-  <div class="plan"><div class="dir">做空(合约) · 仓位 30.0%</div><div class="kv"><span>入场</span><b>0.04690</b></div><div class="kv"><span>止损</span><b>0.04802</b></div><div class="kv"><span>止盈1</span><b>0.04522</b></div><div class="kv"><span>止盈2</span><b>0.04410</b></div></div>
+  <div class="price-row"><span class="price">0.04686</span><span style="color:#ea3943">-4.21%</span></div>
+  <div class="tags"><span class="tag">RSI 27</span><span class="tag">费率 0.0100%</span><span class="tag">4h 31.0 / 1h 32.0 / 15m 35.0</span></div>
+  <div class="plan"><div class="dir">做空(合约) · 仓位 30.0%</div><div class="kv"><span>入场</span><b>0.04686</b></div><div class="kv"><span>止损</span><b>0.04800</b></div><div class="kv"><span>止盈1</span><b>0.04515</b></div><div class="kv"><span>止盈2</span><b>0.04401</b></div></div>
   <div class="levels">支撑 0.0467 · 压力 0.04849</div>
 </section>
 </div>

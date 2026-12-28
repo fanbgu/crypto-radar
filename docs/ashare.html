@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="refresh" content="60">
+<meta http-equiv="refresh" content="180">
 <title>CryptoRadar · A股盯盘看板</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#0d1117;color:#e6edf3;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;padding:14px 12px 30px;max-width:720px;margin:0 auto}
@@ -20,9 +20,17 @@ h1{font-size:18px;margin:0 0 4px} h2{font-size:15px;margin:0 0 10px} .sub{font-s
 .probs{display:flex;gap:6px;margin:8px 0} .pb{flex:1;text-align:center;font-size:12px;padding:7px 0;border-radius:8px;font-weight:600}
 .up{background:#3a1d1d;color:#ff8a80} .mid{background:#21262d;color:#c9d1d9} .dn{background:#163326;color:#4ade80}
 .foot{font-size:11px;color:#6e7681;margin-top:12px;border-top:1px solid #21262d;padding-top:10px}
+.btns{display:flex;gap:8px;margin:10px 0 4px;flex-wrap:wrap}
+.btn{flex:1;min-width:130px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 12px;border-radius:10px;font-size:13px;font-weight:600;text-decoration:none;border:1px solid #30363d;background:#21262d;color:#e6edf3;cursor:pointer}
+.btn.primary{background:#238636;border-color:#2ea043;color:#fff}
+.btn:active{opacity:.75}
 </style></head><body>
 <h1>🇨🇳 CryptoRadar · A股盯盘看板</h1>
 <div class="sub">更新于 2026-12-28 16:33:53（北京时间）· 数据源 东方财富 · 盘中每 1 分钟自动刷新 / 每 5 分钟云端巡检</div>
+<div class="btns">
+  <button class="btn" onclick="location.replace(location.pathname+'?t='+Date.now())">🔄 刷新页面</button>
+  <a class="btn primary" href="https://github.com/fanbgu/crypto-radar/actions/workflows/ashare.yml" target="_blank" rel="noopener">▶ 立即运行一轮（GitHub）</a>
+</div>
 
 <div class="panel">
   <div class="sent"><div class="big" style="color:#ff9f6b">38.1</div>

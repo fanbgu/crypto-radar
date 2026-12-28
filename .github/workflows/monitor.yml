@@ -1,9 +1,9 @@
-name: CryptoRadar 盯盘（每30分钟）
+name: CryptoRadar 加密盯盘（每5分钟）
 
 on:
   schedule:
-    # GitHub Actions 的 cron 用 UTC：*/30 * * * * 表示每 30 分钟（:00 与 :30）
-    - cron: "*/30 * * * *"
+    # 每 5 分钟跑一轮（GitHub Actions 定时最小粒度；UTC 与北京时间无时差影响）
+    - cron: "*/5 * * * *"
   workflow_dispatch: {}   # 支持在 Actions 页面手动点 Run workflow
 
 permissions:
