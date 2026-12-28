@@ -75,7 +75,7 @@ def load_cn_cfg():
 # ----------------------------------------------------------------------------
 # 东财数据接口
 # ----------------------------------------------------------------------------
-def _get_json(url, params, timeout=15, tries=4):
+def _get_json(url, params, timeout=15, tries=5):
     """带节流 + 重试（东财对短时高频请求会断开连接 / 偶发 502）"""
     last = None
     for i in range(tries):
@@ -560,7 +560,11 @@ def assess_sentiment(indices, boards, zt, dt, flow):
 # ----------------------------------------------------------------------------
 def collect_snapshot(cfg, with_stocks=True, stock_kline=True, board_pages=6):
     indices = fetch_indices(cfg)
+    if not indices:
+        raise RuntimeError("指数行情获取失败")
     boards = fetch_all_boards(max_pages=board_pages)
+    if not boards:
+        raise RuntimeError("板块资金数据获取失败（东财接口可能临时限频）")
     board_scored = score_boards(boards)
     zt = fetch_zt_pool()
     flow = fetch_market_flow()
@@ -1007,6 +1011,8 @@ def cmd_close(cfg, args):
         print(f"[cn-close] {now:%m-%d %H:%M} 今日休市，跳过收盘总结")
         return 0
     snap = collect_snapshot(cfg)
+    if not snap.get("strong_stocks"):
+        raise RuntimeError("个股资金数据获取失败（东财接口可能临时限频），保留上次看板不变")
     fc = build_forecast(snap)
     md = build_close_markdown(snap, fc)
     reports = BASE / "reports"
@@ -1031,6 +1037,8 @@ def cmd_close(cfg, args):
 
 def cmd_site(cfg, args):
     snap = collect_snapshot(cfg)
+    if not snap.get("strong_stocks"):
+        raise RuntimeError("个股资金数据获取失败（东财接口可能临时限频），保留上次看板不变")
     fc = build_forecast(snap)
     (BASE / "reports").mkdir(exist_ok=True)
     (BASE / "docs").mkdir(exist_ok=True)

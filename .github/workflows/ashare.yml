@@ -49,10 +49,6 @@ jobs:
           DINGTALK_SECRET: ${{ secrets.DINGTALK_SECRET }}
         run: python cnradar.py --close
 
-      - name: 刷新手机看板
-        if: github.event_name == 'workflow_dispatch' || github.event.schedule == '10 7 * * 1-5'
-        run: python cnradar.py --site
-
       - name: 提交数据与看板
         run: |
           git config user.name "github-actions[bot]"
