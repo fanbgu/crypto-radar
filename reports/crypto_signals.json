@@ -362,6 +362,138 @@
       "risks": [
         "暂无极端风险因子"
       ]
+    },
+    {
+      "id": "crypto-20261229232256-BTC/USDT",
+      "market": "crypto",
+      "ts": "2026-12-29T23:22:56.428052+08:00",
+      "symbol": "BTC/USDT",
+      "name": "BTC/USDT",
+      "secid": null,
+      "direction": -1,
+      "direction_label": "做空/看空",
+      "price": 47983.4,
+      "score": 38.7,
+      "level": "P2",
+      "confidence": 82.4,
+      "tags": [
+        "跌破近20根1h低点 48120"
+      ],
+      "checks": {
+        "1h": {
+          "hours": 1,
+          "ret": null,
+          "done": false
+        },
+        "4h": {
+          "hours": 4,
+          "ret": null,
+          "done": false
+        },
+        "1d": {
+          "hours": 24,
+          "ret": null,
+          "done": false
+        }
+      },
+      "horizon": "4小时~2个交易日",
+      "reasons": [
+        "LightGBM 未来24小时上涨概率 55%",
+        "资金费率：资金费率中性",
+        "量能：缩量回调",
+        "布林：触及下轨，超卖区"
+      ],
+      "risks": [
+        "暂无极端风险因子"
+      ]
+    },
+    {
+      "id": "crypto-20261229232256-ETH/USDT",
+      "market": "crypto",
+      "ts": "2026-12-29T23:22:56.428052+08:00",
+      "symbol": "ETH/USDT",
+      "name": "ETH/USDT",
+      "secid": null,
+      "direction": -1,
+      "direction_label": "做空/看空",
+      "price": 1537.55,
+      "score": 34.0,
+      "level": "P2",
+      "confidence": 89.7,
+      "tags": [
+        "跌破近20根1h低点 1540"
+      ],
+      "checks": {
+        "1h": {
+          "hours": 1,
+          "ret": null,
+          "done": false
+        },
+        "4h": {
+          "hours": 4,
+          "ret": null,
+          "done": false
+        },
+        "1d": {
+          "hours": 24,
+          "ret": null,
+          "done": false
+        }
+      },
+      "horizon": "4小时~2个交易日",
+      "reasons": [
+        "LightGBM 未来24小时上涨概率 39%",
+        "资金费率：资金费率中性",
+        "量能：缩量回调",
+        "布林：触及下轨，超卖区"
+      ],
+      "risks": [
+        "暂无极端风险因子"
+      ]
+    },
+    {
+      "id": "crypto-20261229232256-BNB/USDT",
+      "market": "crypto",
+      "ts": "2026-12-29T23:22:56.428052+08:00",
+      "symbol": "BNB/USDT",
+      "name": "BNB/USDT",
+      "secid": null,
+      "direction": -1,
+      "direction_label": "做空/看空",
+      "price": 457.3,
+      "score": 31.4,
+      "level": "P2",
+      "confidence": 97.2,
+      "tags": [
+        "跌破近20根1h低点 457.6"
+      ],
+      "checks": {
+        "1h": {
+          "hours": 1,
+          "ret": null,
+          "done": false
+        },
+        "4h": {
+          "hours": 4,
+          "ret": null,
+          "done": false
+        },
+        "1d": {
+          "hours": 24,
+          "ret": null,
+          "done": false
+        }
+      },
+      "horizon": "4小时~2个交易日",
+      "reasons": [
+        "LightGBM 未来24小时上涨概率 28%",
+        "资金费率：资金费率中性",
+        "量能：缩量回调",
+        "布林：触及下轨，超卖区"
+      ],
+      "risks": [
+        "暂无极端风险因子"
+      ]
     }
   ]
 }

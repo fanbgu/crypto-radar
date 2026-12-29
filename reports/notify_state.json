@@ -1,64 +1,64 @@
 {
   "BTC/USDT": {
-    "score": 36.2,
+    "score": 38.7,
     "label": "看空",
-    "price": 48220.2,
-    "rsi": 38.515112051878525,
+    "price": 47983.4,
+    "rsi": 34.291402339933114,
     "breakout_up": false,
-    "breakout_down": false,
-    "ts": "2026-12-29T23:21:09.782868+08:00"
+    "breakout_down": true,
+    "ts": "2026-12-29T23:22:56.428052+08:00"
   },
   "ETH/USDT": {
-    "score": 35.7,
+    "score": 34.0,
     "label": "看空",
-    "price": 1545.66,
-    "rsi": 40.404002991331026,
+    "price": 1537.55,
+    "rsi": 36.157226582456296,
     "breakout_up": false,
-    "breakout_down": false,
-    "ts": "2026-12-29T23:21:09.782868+08:00"
+    "breakout_down": true,
+    "ts": "2026-12-29T23:22:56.428052+08:00"
   },
   "SOL/USDT": {
-    "score": 49.8,
-    "label": "中性",
-    "price": 59.53,
-    "rsi": 47.65074967382811,
+    "score": 38.3,
+    "label": "看空",
+    "price": 59.25,
+    "rsi": 43.18166809198401,
     "breakout_up": false,
     "breakout_down": false,
-    "ts": "2026-12-29T23:21:09.782868+08:00"
+    "ts": "2026-12-29T23:22:56.428052+08:00"
   },
   "BNB/USDT": {
-    "score": 38.2,
+    "score": 31.4,
     "label": "看空",
-    "price": 459.0,
-    "rsi": 42.819344732089824,
+    "price": 457.3,
+    "rsi": 38.093247180560496,
     "breakout_up": false,
-    "breakout_down": false,
-    "ts": "2026-12-29T23:21:09.782868+08:00"
+    "breakout_down": true,
+    "ts": "2026-12-29T23:22:56.428052+08:00"
   },
   "XRP/USDT": {
-    "score": 40.4,
+    "score": 42.7,
     "label": "中性",
-    "price": 0.7508,
-    "rsi": 30.52202249078357,
+    "price": 0.7485,
+    "rsi": 28.69577962874726,
     "breakout_up": false,
-    "breakout_down": false,
-    "ts": "2026-12-29T23:21:09.782868+08:00"
+    "breakout_down": true,
+    "ts": "2026-12-29T23:22:56.428052+08:00"
   },
   "DOGE/USDT": {
-    "score": 33.7,
+    "score": 32.9,
     "label": "看空",
-    "price": 0.04609,
-    "rsi": 32.90766956112445,
+    "price": 0.04598,
+    "rsi": 31.66785923137226,
     "breakout_up": false,
     "breakout_down": false,
-    "ts": "2026-12-29T23:21:09.782868+08:00"
+    "ts": "2026-12-29T23:22:56.428052+08:00"
   },
   "_cooldown": {
-    "BTC/USDT:alert": "2026-12-29T21:40:57.137477+08:00",
+    "BTC/USDT:alert": "2026-12-29T23:22:56.428052+08:00",
     "SOL/USDT:strong": "2026-12-29T17:18:55.293330+08:00",
     "BNB/USDT:strong": "2026-12-29T17:18:55.293330+08:00",
     "DOGE/USDT:alert": "2026-12-29T19:01:48.200299+08:00",
-    "ETH/USDT:alert": "2026-12-29T22:38:01.089251+08:00",
-    "BNB/USDT:alert": "2026-12-29T22:38:01.089251+08:00"
+    "ETH/USDT:alert": "2026-12-29T23:22:56.428052+08:00",
+    "BNB/USDT:alert": "2026-12-29T23:22:56.428052+08:00"
   }
 }
