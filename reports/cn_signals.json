@@ -45,6 +45,50 @@
         "均线多头/站上MA20",
         "20日新高"
       ]
+    },
+    {
+      "id": "cn-20261229143118-002850",
+      "market": "cn",
+      "ts": "2026-12-29T14:31:18.023775+08:00",
+      "symbol": "002850",
+      "name": "科达利",
+      "secid": "0.002850",
+      "direction": 1,
+      "direction_label": "做多/看多",
+      "price": 168.63,
+      "score": 65.4,
+      "level": "P2",
+      "confidence": 70.2,
+      "tags": [
+        "大涨",
+        "站上MA20",
+        "均线多头",
+        "RSI63健康",
+        "主力大幅流入",
+        "资金雷达观察池"
+      ],
+      "checks": {
+        "1d": {
+          "hours": 24,
+          "ret": null,
+          "done": false
+        },
+        "3d": {
+          "hours": 72,
+          "ret": null,
+          "done": false
+        },
+        "5d": {
+          "hours": 120,
+          "ret": null,
+          "done": false
+        }
+      },
+      "category": "digest",
+      "reasons": [
+        "主力净占比 +27.4%",
+        "均线多头/站上MA20"
+      ]
     }
   ]
 }
