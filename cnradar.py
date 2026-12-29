@@ -82,12 +82,21 @@ def load_cn_cfg():
 # 东财数据接口
 # ----------------------------------------------------------------------------
 def _get_json(url, params, timeout=15, tries=5):
-    """带节流 + 重试（东财对短时高频请求会断开连接 / 偶发 502）"""
+    """带节流 + 重试 + 备用域名（东财对短时高频请求会断开连接 / 个别节点偶发 502）"""
     last = None
+    urls = [url]
+    for base_host in ("https://push2.eastmoney.com",):
+        if url.startswith(base_host):
+            suffix = url[len(base_host):]
+            urls += [
+                "https://80.push2.eastmoney.com" + suffix,
+                "https://push2delay.eastmoney.com" + suffix,
+            ]
     for i in range(tries):
+        target = urls[min(i, len(urls) - 1)] if len(urls) > 1 else url
         try:
             _throttle()
-            r = _SESSION.get(url, params=params, timeout=timeout, verify=True)
+            r = _SESSION.get(target, params=params, timeout=timeout, verify=True)
             r.raise_for_status()
             return r.json()
         except Exception as e:  # noqa: PERF203
@@ -95,6 +104,30 @@ def _get_json(url, params, timeout=15, tries=5):
             if i < tries - 1:
                 time.sleep(1.2 * (i + 1))
     raise RuntimeError(f"{url} 请求失败: {last}")
+
+
+def _cached_indices(cfg):
+    """东财指数接口全部节点都失败时，回退到上一次巡检写入的状态，避免整轮巡检直接失败。"""
+    try:
+        p = BASE / "reports" / "cn_state.json"
+        if not p.exists():
+            return []
+        st = json.loads(p.read_text(encoding="utf-8"))
+        chg_map = st.get("indices") or {}
+        price_map = st.get("index_prices") or {}
+        out = []
+        for ic in cfg["indices"]:
+            code = ic["secid"].split(".")[-1]
+            if code not in chg_map:
+                continue
+            out.append({
+                "secid": ic["secid"], "code": code, "name": ic.get("name") or code,
+                "price": _fnum(price_map.get(code)), "chg": _fnum(chg_map.get(code)),
+                "chg_amt": 0.0, "amount": 0.0, "cached": True,
+            })
+        return out
+    except Exception:
+        return []
 
 
 def _fnum(x, default=0.0):
@@ -108,10 +141,17 @@ def _fnum(x, default=0.0):
 
 def fetch_indices(cfg):
     secids = ",".join(i["secid"] for i in cfg["indices"])
-    j = _get_json(
-        "https://push2.eastmoney.com/api/qt/ulist.np/get",
-        {"fltt": 2, "invt": 2, "fields": "f1,f2,f3,f4,f6,f12,f14,f104,f105", "secids": secids},
-    )
+    try:
+        j = _get_json(
+            "https://push2.eastmoney.com/api/qt/ulist.np/get",
+            {"fltt": 2, "invt": 2, "fields": "f1,f2,f3,f4,f6,f12,f14,f104,f105", "secids": secids},
+        )
+    except Exception as e:
+        cached = _cached_indices(cfg)
+        if cached:
+            print(f"[warn] 指数接口失败，使用上次缓存: {e}", file=sys.stderr)
+            return cached
+        raise
     out = []
     diff = (j.get("data") or {}).get("diff") or []
     by_code = {str(d.get("f12")): d for d in diff}
@@ -949,6 +989,7 @@ def cmd_notify(cfg, args):
         "date": snap["date"],
         "ts": snap["ts"],
         "indices": {i["code"]: i["chg"] for i in snap["indices"]},
+        "index_prices": {i["code"]: i.get("price", 0) for i in snap["indices"]},
         "sentiment_score": sc,
         "sentiment_label": snap["sentiment"]["label"],
         "strong_boards": cur_top,
