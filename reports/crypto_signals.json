@@ -496,6 +496,50 @@
       "risks": [
         "暂无极端风险因子"
       ]
+    },
+    {
+      "id": "crypto-20261229235700-XRP/USDT",
+      "market": "crypto",
+      "ts": "2026-12-29T23:57:00.025198+08:00",
+      "symbol": "XRP/USDT",
+      "name": "XRP/USDT",
+      "secid": null,
+      "direction": -1,
+      "direction_label": "做空/看空",
+      "price": 0.75,
+      "score": 39.6,
+      "level": "P2",
+      "confidence": 66.1,
+      "tags": [
+        "跌破近20根1h低点 0.7504"
+      ],
+      "checks": {
+        "1h": {
+          "hours": 1,
+          "ret": null,
+          "done": false
+        },
+        "4h": {
+          "hours": 4,
+          "ret": null,
+          "done": false
+        },
+        "1d": {
+          "hours": 24,
+          "ret": null,
+          "done": false
+        }
+      },
+      "horizon": "4小时~2个交易日",
+      "reasons": [
+        "LightGBM 未来24小时上涨概率 74%",
+        "资金费率：资金费率中性",
+        "RSI：RSI 30 超卖，或有反弹",
+        "布林：触及下轨，超卖区"
+      ],
+      "risks": [
+        "LightGBM 上涨概率 74%（与做空方向冲突）"
+      ]
     }
   ]
 }
