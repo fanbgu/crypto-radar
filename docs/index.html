@@ -34,7 +34,7 @@ h1{font-size:19px;margin:0 0 4px} h2{font-size:15px;margin:0 0 8px} .sub{font-si
 
 </style></head><body>
 <h1>📡 CryptoRadar 盯盘看板</h1>
-<div class="sub">更新于 2026-12-29 17:52（北京时间）· 数据源 gate-rest · 云端每 5 分钟跑一轮</div>
+<div class="sub">更新于 2026-12-29 17:54（北京时间）· 数据源 gate-rest · 云端每 5 分钟跑一轮</div>
 <div class="btns">
   <a class="btn" href="?t=1" onclick="this.href=location.pathname+'?t='+Date.now()">🔄 刷新页面</a>
   <button class="btn primary" id="runBtn" type="button">▶ 立即运行一轮</button>
@@ -46,7 +46,7 @@ h1{font-size:19px;margin:0 0 4px} h2{font-size:15px;margin:0 0 8px} .sub{font-si
 </div>
 <script>
 (function(){
-  var WF='monitor', TS='2026-12-29 17:52', REPO='fanbgu/crypto-radar';
+  var WF='monitor', TS='2026-12-29 17:54', REPO='fanbgu/crypto-radar';
   var TOKEN_KEY='crypto_radar_gh_token';
   var API='https://api.github.com/repos/'+REPO;
   var hint=document.getElementById('hint');
@@ -164,7 +164,7 @@ h1{font-size:19px;margin:0 0 4px} h2{font-size:15px;margin:0 0 8px} .sub{font-si
 </script>
 
 <div class="panel"><h2>🌐 加密大盘状态</h2><div class="note">当前：<b>震荡/分化</b>｜BTC 综合分 45.3｜1h 波动率 中</div><div class="sm2">状态决定信号权重：风险偏好上行偏多、下行偏空、震荡分化要求多周期共振；信号等级 P1 强信号 / P2 预警关注 / P3 观察。</div></div>
-<div class="panel"><h2>🛡️ 风险面板 · 因子模型（第二阶段）</h2><div class="tags"><span class="tag" style="color:#16c784">风险等级 低｜建议总仓位 ≤65%</span><span class="tag">24h 上涨占比 67%</span><span class="tag">平均资金费率 0.0018%</span><span class="tag">平均拥挤度 66（中性）</span></div><div class="note" style="margin-top:7px">当前生效因子权重（IC 自适应）：trend 23% / macd 14% / rsi 19% / boll 14% / volume 14% / funding 15%</div><div class="tags" style="margin-top:8px"><span class="tag" style="color:#ea3943">trend IC -0.007</span><span class="tag" style="color:#ea3943">macd IC -0.004</span><span class="tag" style="color:#16c784">rsi IC +0.032</span><span class="tag" style="color:#ea3943">boll IC -0.005</span><span class="tag" style="color:#ea3943">volume IC -0.037</span></div><div class="note" style="margin-top:5px">回测：309 笔｜胜率 33.0%｜累计 -0.77R｜单笔均值 -0.0R｜最大回撤 -19.94R（2026-12-29 17:00，1h·未来4根）</div><div class="note" style="margin-top:5px;color:#16c784">🤖 LightGBM 因子组合已启用：样本外 AUC 0.6171｜Rank IC -0.0068｜融合权重 25%（2026-12-29 17:00:09）</div><div class="sm2" style="margin-top:6px">风险等级综合波动率、大盘状态、上涨广度与衍生品拥挤度；拥挤度≥68 追多会降置信，≤32 空头拥挤会提示轧空风险。</div></div>
+<div class="panel"><h2>🛡️ 风险面板 · 因子模型（第二阶段）</h2><div class="tags"><span class="tag" style="color:#16c784">风险等级 低｜建议总仓位 ≤65%</span><span class="tag">24h 上涨占比 67%</span><span class="tag">平均资金费率 0.0019%</span><span class="tag">平均拥挤度 64（中性）</span></div><div class="note" style="margin-top:7px">当前生效因子权重（IC 自适应）：trend 23% / macd 14% / rsi 19% / boll 14% / volume 14% / funding 15%</div><div class="tags" style="margin-top:8px"><span class="tag" style="color:#ea3943">trend IC -0.007</span><span class="tag" style="color:#ea3943">macd IC -0.004</span><span class="tag" style="color:#16c784">rsi IC +0.032</span><span class="tag" style="color:#ea3943">boll IC -0.005</span><span class="tag" style="color:#ea3943">volume IC -0.037</span></div><div class="note" style="margin-top:5px">回测：309 笔｜胜率 33.0%｜累计 -0.77R｜单笔均值 -0.0R｜最大回撤 -19.94R（2026-12-29 17:00，1h·未来4根）</div><div class="note" style="margin-top:5px;color:#16c784">🤖 LightGBM 因子组合已启用：样本外 AUC 0.6171｜Rank IC -0.0068｜融合权重 25%（2026-12-29 17:00:09）</div><div class="sm2" style="margin-top:6px">风险等级综合波动率、大盘状态、上涨广度与衍生品拥挤度；拥挤度≥68 追多会降置信，≤32 空头拥挤会提示轧空风险。</div></div>
 <div class="panel"><h2>🧠 加密每日 AI 复盘</h2><div class="note" style="line-height:1.8">一、市场与信号：BTC 49188.1（+1.75%）综合73.1、P1强信号、置信96.9、RSI61、ML 69%，是唯一可执行多头；ETH 1582.11、SOL 60.24、BNB 464.4 均P2看多，置信82.3–92.7，但BNB ML仅47%，信号背离；XRP 0.7717（-1.06%）、DOGE 0.04772 为P3中性，观望。纪律：仅BTC按P1分批，其余等升级；RSI 61–64未超买但偏高，不追涨，单币仓位设上限，24h涨幅回吐过半即减。<br><br>二、新闻摘要：Aave提案加速4.77亿美元杠杆ETH平仓，并批准最高6300万美元和解Kelp漏洞债务——标题层面指向ETH去杠杆与潜在抛压，影响ETH及L2（推断）；HPP关闭主网迁移Base——L2收缩，影响ETH生态情绪；Strategy暂停BTC购买、回购2.43亿美元STRC——机构买盘节奏放缓，影响BTC情绪（标题层面）；Bitget Wallet否认被黑，影响有限。注：标题称BTC近48.5K，与表内49188.1不一致，以表内为准。<br><br>三、观察清单：1）Aave治理投票与ETH去杠杆执行节奏；2）BTC能否守住48.5K标题口径并放量；3）BNB ML概率47%与置信度背离，观察补涨或转弱。<br><br>以上仅为模型信号与新闻标题解读，不构成投资建议。</div><div class="sm2" style="margin-top:6px">生成于 2026-12-29 12:08:33 · 来源：大模型 · 仅基于模型信号与新闻标题，不构成投资建议</div></div>
 <div class="panel"><h2>📋 加密信号成绩单</h2><div class="sm2">累计记录 4 条（P1/P2 提醒自动追踪，后续会按到期时间更新）</div><div class="sm2">1h 胜率 50% · 2条 · 均值 +0.04%</div><div class="sm2">4h 胜率 0% · 2条 · 均值 -0.66%</div><div class="sm2">1d 暂无到期样本</div></div>
 <div class="grid">
@@ -173,9 +173,9 @@ h1{font-size:19px;margin:0 0 4px} h2{font-size:15px;margin:0 0 8px} .sub{font-si
     <div class="score" style="color:#9aa4b2">45.3<small>分</small></div></div>
   <div class="label" style="background:#9aa4b222;color:#9aa4b2">中性</div>
   <div class="tags"><span class="tag" style="color:#8b949e;border:1px solid #8b949e">P3 观察</span>
-    <span class="tag">置信度 50.0（低）</span><span class="tag">周期 4小时~2个交易日</span><span class="tag" style="color:#8b949e">拥挤度 44（中性）</span><span class="tag" style="color:#16c784">ML 上涨概率 54%</span><span class="tag">规则分 42.6</span></div>
-  <div class="price-row"><span class="price">48,668.3</span><span style="color:#16c784">+0.69%</span></div>
-  <div class="tags"><span class="tag">RSI 46</span><span class="tag">费率 -0.0091%</span><span class="tag">基差 -0.054%</span><span class="tag">持仓24h -0.6%</span><span class="tag">4h 53.5 / 1h 38.4 / 15m 33.9</span></div>
+    <span class="tag">置信度 50.0（低）</span><span class="tag">周期 4小时~2个交易日</span><span class="tag" style="color:#8b949e">拥挤度 43（中性）</span><span class="tag" style="color:#16c784">ML 上涨概率 54%</span><span class="tag">规则分 42.6</span></div>
+  <div class="price-row"><span class="price">48,678.7</span><span style="color:#16c784">+0.72%</span></div>
+  <div class="tags"><span class="tag">RSI 46</span><span class="tag">费率 -0.0090%</span><span class="tag">基差 -0.057%</span><span class="tag">持仓24h -0.6%</span><span class="tag">4h 53.5 / 1h 38.4 / 15m 33.9</span></div>
   <div class="note" style="margin-top:7px">理由：LightGBM 未来24小时上涨概率 54%；资金费率：资金费率中性</div>
   <div class="note" style="color:#ff9f6b">风险：暂无极端风险因子</div>
   <div class="plan"><div class="dir mute">观望</div><div class="note">等待关键位突破：观望：突破 49,300.0 再考虑转多，跌破 48,203.6 转空</div></div>
@@ -186,9 +186,9 @@ h1{font-size:19px;margin:0 0 4px} h2{font-size:15px;margin:0 0 8px} .sub{font-si
     <div class="score" style="color:#9aa4b2">52.2<small>分</small></div></div>
   <div class="label" style="background:#9aa4b222;color:#9aa4b2">中性</div>
   <div class="tags"><span class="tag" style="color:#8b949e;border:1px solid #8b949e">P3 观察</span>
-    <span class="tag">置信度 50.0（低）</span><span class="tag">周期 4小时~2个交易日</span><span class="tag" style="color:#8b949e">拥挤度 60（中性）</span><span class="tag" style="color:#16c784">ML 上涨概率 74%</span><span class="tag">规则分 44.9</span></div>
-  <div class="price-row"><span class="price">1,558.8</span><span style="color:#16c784">+1.45%</span></div>
-  <div class="tags"><span class="tag">RSI 47</span><span class="tag">费率 -0.0016%</span><span class="tag">基差 -0.039%</span><span class="tag">持仓24h +3.2%</span><span class="tag">4h 60.1 / 1h 38.4 / 15m 33.9</span></div>
+    <span class="tag">置信度 50.0（低）</span><span class="tag">周期 4小时~2个交易日</span><span class="tag" style="color:#8b949e">拥挤度 58（中性）</span><span class="tag" style="color:#16c784">ML 上涨概率 74%</span><span class="tag">规则分 44.9</span></div>
+  <div class="price-row"><span class="price">1,558.9</span><span style="color:#16c784">+1.46%</span></div>
+  <div class="tags"><span class="tag">RSI 47</span><span class="tag">费率 -0.0014%</span><span class="tag">基差 -0.047%</span><span class="tag">持仓24h +3.2%</span><span class="tag">4h 60.1 / 1h 38.4 / 15m 33.9</span></div>
   <div class="note" style="margin-top:7px">理由：LightGBM 未来24小时上涨概率 74%；资金费率：资金费率中性</div>
   <div class="note" style="color:#ff9f6b">风险：暂无极端风险因子</div>
   <div class="plan"><div class="dir mute">观望</div><div class="note">等待关键位突破：观望：突破 1,587.3 再考虑转多，跌破 1,532.5 转空</div></div>
@@ -196,52 +196,52 @@ h1{font-size:19px;margin:0 0 4px} h2{font-size:15px;margin:0 0 8px} .sub{font-si
 </section>
 <section class="card" style="border-top:3px solid #3ddc97">
   <div class="top"><div class="sym">SOL/USDT</div>
-    <div class="score" style="color:#3ddc97">67.8<small>分</small></div></div>
+    <div class="score" style="color:#3ddc97">69.0<small>分</small></div></div>
   <div class="label" style="background:#3ddc9722;color:#3ddc97">看多</div>
   <div class="tags"><span class="tag" style="color:#58a6ff;border:1px solid #58a6ff">P2 预警/关注</span>
-    <span class="tag">置信度 80.8（高）</span><span class="tag">周期 4小时~2个交易日</span><span class="tag" style="color:#ea3943">拥挤度 76（多头拥挤）</span><span class="tag" style="color:#16c784">ML 上涨概率 81%</span><span class="tag">规则分 63.3</span></div>
-  <div class="price-row"><span class="price">59.850</span><span style="color:#16c784">+1.89%</span></div>
-  <div class="tags"><span class="tag">RSI 53</span><span class="tag">费率 0.0100%</span><span class="tag">基差 -0.050%</span><span class="tag">持仓24h +2.7%</span><span class="tag">4h 67.6 / 1h 65.7 / 15m 53.5</span></div>
-  <div class="note" style="margin-top:7px">理由：LightGBM 未来24小时上涨概率 81%；布林：运行于中轨上方</div>
-  <div class="note" style="color:#ff9f6b">风险：多头拥挤（拥挤度 76）：追多性价比低</div>
-  <div class="plan"><div class="dir">做多 · 仓位 30.0%</div><div class="kv"><span>入场</span><b>59.850</b></div><div class="kv"><span>止损</span><b>59.292</b></div><div class="kv"><span>止盈1</span><b>60.687</b></div><div class="kv"><span>止盈2</span><b>61.244</b></div><div class="kv"><span>盈亏比</span><b>1.5R</b></div><div class="note">失效条件：收盘跌破止损 59.292，或 1h 收盘跌破 EMA20（约 59.733）</div></div>
+    <span class="tag">置信度 81.5（高）</span><span class="tag">周期 4小时~2个交易日</span><span class="tag" style="color:#ea3943">拥挤度 77（多头拥挤）</span><span class="tag" style="color:#16c784">ML 上涨概率 80%</span><span class="tag">规则分 65.3</span></div>
+  <div class="price-row"><span class="price">59.860</span><span style="color:#16c784">+1.91%</span></div>
+  <div class="tags"><span class="tag">RSI 53</span><span class="tag">费率 0.0100%</span><span class="tag">基差 -0.047%</span><span class="tag">持仓24h +2.7%</span><span class="tag">4h 73.2 / 1h 65.7 / 15m 53.5</span></div>
+  <div class="note" style="margin-top:7px">理由：LightGBM 未来24小时上涨概率 80%；布林：运行于中轨上方</div>
+  <div class="note" style="color:#ff9f6b">风险：多头拥挤（拥挤度 77）：追多性价比低</div>
+  <div class="plan"><div class="dir">做多 · 仓位 30.0%</div><div class="kv"><span>入场</span><b>59.860</b></div><div class="kv"><span>止损</span><b>59.302</b></div><div class="kv"><span>止盈1</span><b>60.697</b></div><div class="kv"><span>止盈2</span><b>61.254</b></div><div class="kv"><span>盈亏比</span><b>1.5R</b></div><div class="note">失效条件：收盘跌破止损 59.302，或 1h 收盘跌破 EMA20（约 59.734）</div></div>
   <div class="levels">支撑 59.39 · 压力 60.47</div>
 </section>
 <section class="card" style="border-top:3px solid #3ddc97">
   <div class="top"><div class="sym">BNB/USDT</div>
-    <div class="score" style="color:#3ddc97">70.5<small>分</small></div></div>
+    <div class="score" style="color:#3ddc97">70.3<small>分</small></div></div>
   <div class="label" style="background:#3ddc9722;color:#3ddc97">看多</div>
   <div class="tags"><span class="tag" style="color:#58a6ff;border:1px solid #58a6ff">P2 预警/关注</span>
-    <span class="tag">置信度 80.9（高）</span><span class="tag">周期 4小时~2个交易日</span><span class="tag" style="color:#ea3943">拥挤度 81（多头拥挤）</span><span class="tag" style="color:#16c784">ML 上涨概率 73%</span><span class="tag">规则分 69.8</span></div>
+    <span class="tag">置信度 80.4（高）</span><span class="tag">周期 4小时~2个交易日</span><span class="tag" style="color:#ea3943">拥挤度 78（多头拥挤）</span><span class="tag" style="color:#16c784">ML 上涨概率 72%</span><span class="tag">规则分 69.8</span></div>
   <div class="price-row"><span class="price">462.700</span><span style="color:#16c784">+1.58%</span></div>
-  <div class="tags"><span class="tag">RSI 54</span><span class="tag">费率 0.0100%</span><span class="tag">基差 +0.012%</span><span class="tag">持仓24h +2.0%</span><span class="tag">4h 67.6 / 1h 64.8 / 15m 80.7</span></div>
-  <div class="note" style="margin-top:7px">理由：LightGBM 未来24小时上涨概率 73%；布林：运行于中轨上方</div>
-  <div class="note" style="color:#ff9f6b">风险：多头拥挤（拥挤度 81）：追多性价比低</div>
+  <div class="tags"><span class="tag">RSI 54</span><span class="tag">费率 0.0100%</span><span class="tag">基差 -0.006%</span><span class="tag">持仓24h +2.0%</span><span class="tag">4h 67.6 / 1h 64.8 / 15m 80.7</span></div>
+  <div class="note" style="margin-top:7px">理由：LightGBM 未来24小时上涨概率 72%；布林：运行于中轨上方</div>
+  <div class="note" style="color:#ff9f6b">风险：多头拥挤（拥挤度 78）：追多性价比低</div>
   <div class="plan"><div class="dir">做多 · 仓位 30.0%</div><div class="kv"><span>入场</span><b>462.700</b></div><div class="kv"><span>止损</span><b>458.900</b></div><div class="kv"><span>止盈1</span><b>468.400</b></div><div class="kv"><span>止盈2</span><b>472.200</b></div><div class="kv"><span>盈亏比</span><b>1.5R</b></div><div class="note">失效条件：收盘跌破止损 458.900，或 1h 收盘跌破 EMA20（约 461.550）</div></div>
   <div class="levels">支撑 458.9 · 压力 464.8</div>
 </section>
 <section class="card" style="border-top:3px solid #9aa4b2">
   <div class="top"><div class="sym">XRP/USDT</div>
-    <div class="score" style="color:#9aa4b2">45.0<small>分</small></div></div>
+    <div class="score" style="color:#9aa4b2">45.3<small>分</small></div></div>
   <div class="label" style="background:#9aa4b222;color:#9aa4b2">中性</div>
   <div class="tags"><span class="tag" style="color:#8b949e;border:1px solid #8b949e">P3 观察</span>
-    <span class="tag">置信度 50.0（低）</span><span class="tag">周期 4小时~2个交易日</span><span class="tag" style="color:#ea3943">拥挤度 70（多头拥挤）</span><span class="tag" style="color:#16c784">ML 上涨概率 76%</span><span class="tag">规则分 34.7</span></div>
-  <div class="price-row"><span class="price">0.76140</span><span style="color:#ea3943">-1.10%</span></div>
-  <div class="tags"><span class="tag">RSI 37</span><span class="tag">费率 0.0024%</span><span class="tag">基差 -0.013%</span><span class="tag">持仓24h -0.1%</span><span class="tag">4h 33.9 / 1h 35.8 / 15m 33.9</span></div>
-  <div class="note" style="margin-top:7px">理由：LightGBM 未来24小时上涨概率 76%；资金费率：资金费率中性</div>
+    <span class="tag">置信度 50.0（低）</span><span class="tag">周期 4小时~2个交易日</span><span class="tag" style="color:#8b949e">拥挤度 64（中性）</span><span class="tag" style="color:#16c784">ML 上涨概率 77%</span><span class="tag">规则分 34.7</span></div>
+  <div class="price-row"><span class="price">0.76090</span><span style="color:#ea3943">-1.17%</span></div>
+  <div class="tags"><span class="tag">RSI 37</span><span class="tag">费率 0.0027%</span><span class="tag">基差 -0.053%</span><span class="tag">持仓24h -0.1%</span><span class="tag">4h 33.9 / 1h 35.8 / 15m 33.9</span></div>
+  <div class="note" style="margin-top:7px">理由：LightGBM 未来24小时上涨概率 77%；资金费率：资金费率中性</div>
   <div class="note" style="color:#ff9f6b">风险：暂无极端风险因子</div>
   <div class="plan"><div class="dir mute">观望</div><div class="note">等待关键位突破：观望：突破 0.77520 再考虑转多，跌破 0.75570 转空</div></div>
   <div class="levels">支撑 0.7567 · 压力 0.7746</div>
 </section>
 <section class="card" style="border-top:3px solid #9aa4b2">
   <div class="top"><div class="sym">DOGE/USDT</div>
-    <div class="score" style="color:#9aa4b2">46.2<small>分</small></div></div>
+    <div class="score" style="color:#9aa4b2">46.0<small>分</small></div></div>
   <div class="label" style="background:#9aa4b222;color:#9aa4b2">中性</div>
   <div class="tags"><span class="tag" style="color:#8b949e;border:1px solid #8b949e">P3 观察</span>
-    <span class="tag">置信度 50.0（低）</span><span class="tag">周期 4小时~2个交易日</span><span class="tag" style="color:#ea3943">拥挤度 68（多头拥挤）</span><span class="tag" style="color:#16c784">ML 上涨概率 81%</span><span class="tag">规则分 34.7</span></div>
-  <div class="price-row"><span class="price">0.04696</span><span style="color:#ea3943">-0.21%</span></div>
-  <div class="tags"><span class="tag">RSI 41</span><span class="tag">费率 -0.0009%</span><span class="tag">基差 -0.068%</span><span class="tag">持仓24h -2.9%</span><span class="tag">4h 33.9 / 1h 35.8 / 15m 33.9</span></div>
-  <div class="note" style="margin-top:7px">理由：LightGBM 未来24小时上涨概率 81%；资金费率：资金费率中性</div>
+    <span class="tag">置信度 50.0（低）</span><span class="tag">周期 4小时~2个交易日</span><span class="tag" style="color:#8b949e">拥挤度 66（中性）</span><span class="tag" style="color:#16c784">ML 上涨概率 80%</span><span class="tag">规则分 34.7</span></div>
+  <div class="price-row"><span class="price">0.04693</span><span style="color:#ea3943">-0.28%</span></div>
+  <div class="tags"><span class="tag">RSI 40</span><span class="tag">费率 -0.0006%</span><span class="tag">基差 -0.085%</span><span class="tag">持仓24h -2.9%</span><span class="tag">4h 33.9 / 1h 35.8 / 15m 33.9</span></div>
+  <div class="note" style="margin-top:7px">理由：LightGBM 未来24小时上涨概率 80%；资金费率：资金费率中性</div>
   <div class="note" style="color:#ff9f6b">风险：暂无极端风险因子</div>
   <div class="plan"><div class="dir mute">观望</div><div class="note">等待关键位突破：观望：突破 0.04789 再考虑转多，跌破 0.04660 转空</div></div>
   <div class="levels">支撑 0.0466 · 压力 0.04789</div>
