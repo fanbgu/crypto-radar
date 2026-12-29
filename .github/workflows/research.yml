@@ -1,0 +1,62 @@
+name: CryptoRadar 研究回测（因子IC/权重）
+
+on:
+  schedule:
+    # 每个交易日收盘后跑一次：UTC 08:15 = 北京时间 16:15
+    - cron: "15 8 * * 1-5"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: radar-research
+  cancel-in-progress: false
+
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: 拉取代码
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: 安装 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 安装依赖
+        run: pip install -r requirements.txt
+
+      - name: 加密回测 + 因子 IC
+        run: python radar.py --backtest
+
+      - name: A股指数择时回测 + 因子 IC
+        run: python cnradar.py --backtest
+
+      - name: 提交研究报告
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reports/crypto_factor_ic.json reports/cn_factor_ic.json reports/backtest-latest.md reports/cn-backtest-latest.md 2>/dev/null || true
+          if git diff --staged --quiet; then
+            echo "无变化"
+          else
+            git commit -m "chore: 更新因子IC与回测 [skip ci] $(TZ=Asia/Shanghai date '+%Y-%m-%d %H:%M')"
+            for i in 1 2 3; do
+              git fetch origin main
+              if ! git rebase -X theirs origin/main; then
+                git rebase --abort 2>/dev/null || true
+                sleep 2
+                continue
+              fi
+              if git push origin HEAD:main; then
+                echo "pushed"
+                break
+              fi
+              sleep 3
+            done
+          fi

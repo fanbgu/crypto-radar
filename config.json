@@ -53,6 +53,15 @@
     "max_push_events": 4,
     "history_max": 300
   },
+  "phase2": {
+    "enabled": true,
+    "factor_weights": {"trend": 25, "macd": 15, "rsi": 15, "boll": 15, "volume": 15, "funding": 15},
+    "auto_weight": true,
+    "ic_blend": 0.35,
+    "min_ic_samples": 200,
+    "ic_horizon_bars": 4,
+    "max_weight_mult": 1.8
+  },
   "notify": {
     "enabled": true,
     "state_file": "reports/notify_state.json",

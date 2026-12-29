@@ -182,6 +182,148 @@ def phase1_cfg(cfg):
     return d
 
 
+# ----------------------------------------------------------------------------
+# 第二阶段：多因子权重重构 / 加密衍生品拥挤度 / 因子 IC / 风险面板
+# ----------------------------------------------------------------------------
+P2_DEFAULTS = {
+    "enabled": True,
+    "factor_weights": {"trend": 25, "macd": 15, "rsi": 15, "boll": 15, "volume": 15, "funding": 15},
+    "auto_weight": True,
+    "ic_blend": 0.35,
+    "min_ic_samples": 200,
+    "ic_horizon_bars": 4,
+    "max_weight_mult": 1.8,
+    "report_max_age_days": 30,
+}
+FACTOR_KEYS = ("trend", "macd", "rsi", "boll", "volume", "funding")
+FACTOR_NAMES = {"趋势": "trend", "MACD": "macd", "RSI": "rsi", "布林": "boll", "量能": "volume", "资金费率": "funding"}
+
+
+def phase2_cfg(cfg):
+    d = json.loads(json.dumps(P2_DEFAULTS))
+    u = (cfg or {}).get("phase2") or {}
+    if isinstance(u, dict):
+        for k, v in u.items():
+            if isinstance(v, dict) and isinstance(d.get(k), dict):
+                d[k].update(v)
+            else:
+                d[k] = v
+    return d
+
+
+def factor_ic_file(market):
+    return BASE / "reports" / ("crypto_factor_ic.json" if market == "crypto" else "cn_factor_ic.json")
+
+
+def load_factor_ic(market):
+    p = factor_ic_file(market)
+    if not p.exists():
+        return {}
+    try:
+        j = json.loads(p.read_text(encoding="utf-8"))
+        return j if isinstance(j, dict) else {}
+    except Exception:
+        return {}
+
+
+def save_factor_ic(market, data):
+    p = factor_ic_file(market)
+    p.parent.mkdir(exist_ok=True)
+    p.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+def _normalize_factor_weights(w):
+    clean = {k: max(0.0, float((w or {}).get(k, P2_DEFAULTS["factor_weights"].get(k, 0)))) for k in FACTOR_KEYS}
+    total = sum(clean.values()) or 1.0
+    return {k: clean[k] / total * 100.0 for k in FACTOR_KEYS}
+
+
+def _blend_factor_weights(base, suggested, blend):
+    base = _normalize_factor_weights(base)
+    suggested = _normalize_factor_weights(suggested)
+    b = max(0.0, min(1.0, float(blend)))
+    return _normalize_factor_weights({k: base[k] * (1 - b) + suggested[k] * b for k in FACTOR_KEYS})
+
+
+def _ic_suggested_weights(base, ic_map, max_mult=1.8, min_mult=0.5):
+    """按因子 IC 提议权重：只把有 IC 的因子基础权重总额重新分配，并限制单因子在 [0.5x, max_mult x] 基础权重内，避免小样本 IC 造成巨幅漂移。"""
+    base = _normalize_factor_weights(base)
+    pos = {k: max(0.0, float(ic_map.get(k, 0.0))) for k in FACTOR_KEYS if k in ic_map}
+    if not pos or sum(pos.values()) <= 1e-9:
+        return dict(base)
+    base_sum = sum(base[k] for k in pos)
+    pos_sum = sum(pos.values())
+    raw = {k: base[k] for k in FACTOR_KEYS}
+    for k in pos:
+        raw[k] = base_sum * pos[k] / pos_sum
+    # 以基础权重的倍数表示，迭代裁剪并重新分配，保持有 IC 因子的总额不变
+    ratios = {k: (raw[k] / base[k] if base[k] > 0 else 1.0) for k in pos}
+    for _ in range(6):
+        for k in pos:
+            ratios[k] = min(max(ratios[k], min_mult), max_mult)
+        tot = sum(base[k] * ratios[k] for k in pos)
+        if tot <= 1e-9:
+            return dict(base)
+        scale = base_sum / tot
+        for k in pos:
+            ratios[k] *= scale
+    out = dict(base)
+    for k in pos:
+        out[k] = base[k] * ratios[k]
+    return _normalize_factor_weights(out)
+
+
+def active_factor_weights(market, cfg):
+    """返回 (weights, meta)。默认用配置权重；若已有因子IC报告且启用自动调权，用 IC 建议权重按比例融合。"""
+    p2 = phase2_cfg(cfg)
+    base = _normalize_factor_weights(p2.get("factor_weights"))
+    meta = {"source": "base", "ic": {}}
+    if not p2.get("enabled", True) or not p2.get("auto_weight", True):
+        return base, meta
+    rep = load_factor_ic(market)
+    ic_map = {}
+    for k, v in (rep.get("factor_ic") or {}).items():
+        if not isinstance(v, dict) or k not in FACTOR_KEYS:
+            continue
+        if float(v.get("samples") or 0) < float(p2.get("min_ic_samples", 200)):
+            continue
+        try:
+            ic_map[k] = float(v["ic"])
+        except Exception:
+            continue
+    if not ic_map:
+        return base, meta
+    pos = {k: max(0.0, ic) for k, ic in ic_map.items()}
+    if sum(pos.values()) <= 1e-9:
+        return base, {"source": "base(IC<=0)", "ic": ic_map, "ic_ts": rep.get("ts")}
+    target = _ic_suggested_weights(base, pos, p2.get("max_weight_mult", 1.8))
+    blend = float(p2.get("ic_blend", 0.35))
+    weights = _blend_factor_weights(base, target, blend)
+    return weights, {"source": "base+IC", "ic": ic_map, "ic_ts": rep.get("ts"), "suggested": target, "blend": blend}
+
+
+def _spearman_ic(x, y):
+    """Spearman 秩相关（不依赖 scipy），返回 (ic, n)。"""
+    xs = pd.Series(list(x), dtype="float64")
+    ys = pd.Series(list(y), dtype="float64")
+    m = xs.notna() & ys.notna()
+    xs, ys = xs[m], ys[m]
+    n = int(len(xs))
+    if n < 30 or xs.nunique() < 3 or ys.nunique() < 3:
+        return 0.0, n
+    corr = xs.rank().corr(ys.rank())
+    return (0.0 if pd.isna(corr) else float(corr)), n
+
+
+def _max_drawdown_r(rs):
+    eq = peak = mdd = 0.0
+    for x in rs:
+        eq += float(x)
+        peak = max(peak, eq)
+        mdd = min(mdd, eq - peak)
+    return mdd
+
+
 def _clip100(x, lo=0.0, hi=100.0):
     return max(lo, min(hi, float(x)))
 
@@ -258,6 +400,19 @@ def apply_crypto_phase1(analyses, cfg):
         strength = 50 + abs(score - 50) * 1.5 if direction else 50
         fit = regime["fit_long"] if direction > 0 else (regime["fit_short"] if direction < 0 else 50)
         conf = _confidence(strength, align, fit)
+        cm = crowding_metrics(a.get("derivatives"), a.get("chg24h", 0.0))
+        # 第二阶段：衍生品拥挤度修正置信度（拥挤方向追单降权，反向拥挤小幅加分）
+        if direction > 0:
+            if cm["score"] >= 68:
+                conf = round(_clip100(conf - 5), 1)
+            elif cm["score"] <= 32:
+                conf = round(_clip100(conf + 3), 1)
+        elif direction < 0:
+            if cm["score"] <= 32:
+                conf = round(_clip100(conf - 5), 1)
+            elif cm["score"] >= 68:
+                conf = round(_clip100(conf + 3), 1)
+        a["crowding"] = cm
         tf = a["timeframes"]["main"]
         parts = tf["parts"]
         reasons = [f"{p['name']}：{p['note']}" for p in sorted(parts, key=lambda p: -(p["pts"] / max(p["max"], 1)))[:3]]
@@ -272,6 +427,10 @@ def apply_crypto_phase1(analyses, cfg):
                 risks.append("资金费率偏高，多头拥挤")
             if direction < 0 and fr <= -0.0005:
                 risks.append("资金费率深负，空头拥挤")
+        if direction > 0 and cm["score"] >= 68:
+            risks.append(f"{cm['label']}（拥挤度 {cm['score']:.0f}）：追多性价比低")
+        if direction < 0 and cm["score"] <= 32:
+            risks.append(f"{cm['label']}（拥挤度 {cm['score']:.0f}）：警惕逼空反弹")
         if direction and fit <= 30:
             risks.append(f"与大盘状态冲突（{regime['label']}）")
         if regime.get("vol") == "高":
@@ -602,6 +761,77 @@ class MarketData:
                 return {"rate": float(fr), "exchange": "gate-rest"}
         return None
 
+    def derivatives(self, symbol):
+        """Gate 永续衍生品数据：资金费率 / 标记价与基差 / 持仓量变化 / 多空账户比 / 强平。
+        失败时降级为仅资金费率或 None，不影响主流程。"""
+        import requests
+
+        contract = symbol.replace("/", "_").upper()
+        out = {"exchange": "gate-rest", "funding_rate": None, "mark_price": None, "index_price": None,
+               "basis_rate": None, "open_interest_usd": None, "oi_change_pct": None,
+               "long_short_ratio": None, "top_long_short_ratio": None,
+               "long_liq_usd": None, "short_liq_usd": None}
+        try:
+            r = requests.get(
+                "https://api.gateio.ws/api/v4/futures/usdt/tickers",
+                params={"contract": contract}, timeout=15, verify=_ssl_verify(),
+            )
+            r.raise_for_status()
+            j = r.json()
+            row = j[0] if isinstance(j, list) and j else (j if isinstance(j, dict) else {})
+            fr = row.get("funding_rate")
+            if fr not in (None, ""):
+                out["funding_rate"] = float(fr)
+            mark = row.get("mark_price")
+            index = row.get("index_price")
+            if mark not in (None, ""):
+                out["mark_price"] = float(mark)
+            if index not in (None, "") and float(index) > 0:
+                out["index_price"] = float(index)
+                if out["mark_price"] is not None:
+                    out["basis_rate"] = (out["mark_price"] - out["index_price"]) / out["index_price"] * 100.0
+        except Exception:
+            pass
+        try:
+            r = requests.get(
+                "https://api.gateio.ws/api/v4/futures/usdt/contract_stats",
+                params={"contract": contract, "interval": "1h", "limit": 25},
+                timeout=15, verify=_ssl_verify(),
+            )
+            r.raise_for_status()
+            rows = r.json()
+            if isinstance(rows, list) and rows:
+                rows = sorted(rows, key=lambda x: x.get("time", 0))
+                last = rows[-1]
+                first = rows[0]
+                oi = last.get("open_interest_usd")
+                oi0 = first.get("open_interest_usd")
+                if oi not in (None, ""):
+                    out["open_interest_usd"] = float(oi)
+                    if oi0 not in (None, "") and float(oi0) > 0:
+                        out["oi_change_pct"] = (float(oi) / float(oi0) - 1.0) * 100.0
+                lsr = last.get("lsr_account")
+                if lsr not in (None, ""):
+                    out["long_short_ratio"] = float(lsr)
+                tlsr = last.get("top_lsr_account")
+                if tlsr not in (None, ""):
+                    out["top_long_short_ratio"] = float(tlsr)
+                lq, sq = last.get("long_liq_usd"), last.get("short_liq_usd")
+                if lq not in (None, ""):
+                    out["long_liq_usd"] = float(lq)
+                if sq not in (None, ""):
+                    out["short_liq_usd"] = float(sq)
+        except Exception:
+            pass
+        if out["funding_rate"] is None and out["mark_price"] is None and out["open_interest_usd"] is None:
+            fr = self.funding(symbol)
+            if fr:
+                out["funding_rate"] = float(fr.get("rate"))
+                out["exchange"] = fr.get("exchange", "gate-rest")
+            else:
+                return None
+        return out
+
     def ohlcv(self, symbol, tf, limit=300):
         """返回 (df, exchange_id)，按 exchanges 顺序自动容错，成功的源会被提到最前"""
         import ccxt  # noqa: F401
@@ -740,8 +970,34 @@ def funding_pts(fr):
     return 15.0, "资金费率深负，空头拥挤"
 
 
-def score_row(r, funding=None):
-    """对单根 K 线所处状态打分 (0~100)。返回 score, parts(list of dict)"""
+def crowding_metrics(deriv, chg24h=0.0):
+    """衍生品拥挤度 0~100：越高=多头越拥挤，越低=空头越拥挤。
+    综合资金费率、基差、多空账户比、持仓量变化×价格方向。"""
+    if not deriv:
+        return {"score": 50.0, "label": "中性", "note": "衍生品数据不足"}
+    fr = _finite(deriv.get("funding_rate"), 0.0)
+    basis = _finite(deriv.get("basis_rate"), 0.0)
+    lsr = _finite(deriv.get("long_short_ratio"), 1.0)
+    oi = _finite(deriv.get("oi_change_pct"), 0.0)
+    score = 50.0
+    score += _clip100(fr / 0.0005, -1.5, 1.5) * 22
+    score += _clip100(basis / 0.10, -1.5, 1.5) * 16
+    score += _clip100((lsr - 1.0) / 0.6, -1.5, 1.5) * 18
+    score += _clip100(oi / 12.0, -1.5, 1.5) * 12 * (1 if chg24h >= 0 else -1)
+    score = round(_clip100(score), 1)
+    if score >= 68:
+        label, note = "多头拥挤", "资金费率/基差/杠杆共振偏热，追多性价比下降"
+    elif score <= 32:
+        label, note = "空头拥挤", "空头/逆势仓位拥挤，警惕逼空反弹"
+    else:
+        label, note = "中性", "衍生品拥挤度正常"
+    return {"score": score, "label": label, "note": note}
+
+
+def score_row(r, funding=None, factor_weights=None, return_factors=False):
+    """对单根 K 线所处状态打分 (0~100)。返回 score, parts(list of dict)。
+    第二阶段：可传入 factor_weights（6 因子权重，合计归一化到 100）替代原固定满分权重；
+    默认权重（25/15/15/15/15/15）与第一阶段完全等价。"""
     c = _finite(r.get("close"))
     prev_c = _finite(r.get("prev_close"), c)
     ema20 = _finite(r.get("ema20"), c)
@@ -825,7 +1081,14 @@ def score_row(r, funding=None):
     fpts, fnote = funding_pts(funding)
     parts.append({"name": "资金费率", "pts": fpts, "max": 15, "note": fnote})
 
-    score = sum(p["pts"] for p in parts)
+    factors = {FACTOR_NAMES[p["name"]]: round(p["pts"] / max(p["max"], 1) * 100, 1) for p in parts}
+    if factor_weights:
+        w = _normalize_factor_weights(factor_weights)
+        score = sum(w[k] * factors[k] / 100.0 for k in FACTOR_KEYS)
+    else:
+        score = sum(p["pts"] for p in parts)
+    if return_factors:
+        return round(score, 1), parts, factors
     return round(score, 1), parts
 
 
@@ -850,10 +1113,18 @@ def analyze_symbol(md, symbol, cfg):
     n = int(cfg.get("candles", 300))
     th = cfg["thresholds"]
 
-    funding_info = md.funding(symbol)
+    p2 = phase2_cfg(cfg)
+    deriv = md.derivatives(symbol) if hasattr(md, "derivatives") else None
+    funding_info = None
+    if deriv and deriv.get("funding_rate") is not None:
+        funding_info = {"rate": float(deriv["funding_rate"]), "exchange": deriv.get("exchange", "gate-rest")}
+    else:
+        funding_info = md.funding(symbol)
     fr = funding_info["rate"] if funding_info else None
+    factor_weights, factor_meta = active_factor_weights("crypto", cfg) if p2.get("enabled", True) else (None, {"source": "disabled"})
 
-    res = {"symbol": symbol, "timeframes": {}, "exchanges": set(), "funding": funding_info}
+    res = {"symbol": symbol, "timeframes": {}, "exchanges": set(), "funding": funding_info,
+           "derivatives": deriv, "factor_model": {"weights": factor_weights, "meta": factor_meta}}
     for key in ("trend", "main", "entry"):
         tf = tfs[key]
         df, exid = md.ohlcv(symbol, tf, n)
@@ -861,12 +1132,17 @@ def analyze_symbol(md, symbol, cfg):
         res["exchanges"].add(exid)
         last = df.iloc[-1]
         use_fr = fr if key == "main" else None
-        score, parts = score_row(last, use_fr)
+        if factor_weights:
+            score, parts, factors = score_row(last, use_fr, factor_weights, True)
+        else:
+            score, parts = score_row(last, use_fr)
+            factors = {FACTOR_NAMES[p["name"]]: round(p["pts"] / max(p["max"], 1) * 100, 1) for p in parts}
         res["timeframes"][key] = {
             "tf": tf,
             "df": df,
             "score": score,
             "parts": parts,
+            "factors": factors,
             "exchange": exid,
             "close": float(last["close"]),
             "rsi": float(last["rsi"]),
@@ -1603,6 +1879,36 @@ def cmd_watch(md, cfg, args, symbols):
 # ----------------------------------------------------------------------------
 # 回测
 # ----------------------------------------------------------------------------
+def _crypto_df_factor_columns(df):
+    """向量化复算 6 因子中的 5 个历史因子（资金费率无历史，不参与 IC），返回 0~100 序列。"""
+    c, e20, e50 = df["close"], df["ema20"], df["ema50"]
+    slope, hist, hist_p = df["ema20_slope"], df["macd_hist"], df["macd_hist_prev"]
+    rsi, pct, vr = df["rsi"], df["bb_pct"], df["vol_ratio"]
+    trend = (c > e20).astype(float) * 8 + (e20 > e50).astype(float) * 10 + (slope > 0).astype(float) * 7
+    macd = (hist > 0).astype(float) * 8 + (hist > hist_p).astype(float) * 7
+    rsi_pts = pd.Series(
+        np.select([rsi >= 75, rsi >= 55, rsi >= 45, rsi >= 30], [6.0, 15.0, 9.0, 4.0], default=8.0),
+        index=df.index,
+    )
+    boll_pts = pd.Series(
+        np.select([pct > 0.8, pct > 0.5, pct > 0.3, pct > 0.1], [7.0, 15.0, 9.0, 5.0], default=8.0),
+        index=df.index,
+    )
+    up = c >= df["prev_close"]
+    vol_pts = pd.Series(
+        np.where(up, np.select([vr >= 1.5, vr >= 1.0], [15.0, 12.0], default=8.0),
+                 np.select([vr >= 1.5, vr >= 1.0], [2.0, 6.0], default=9.0)),
+        index=df.index,
+    )
+    return {
+        "trend": trend / 25.0 * 100.0,
+        "macd": macd / 15.0 * 100.0,
+        "rsi": rsi_pts / 15.0 * 100.0,
+        "boll": boll_pts / 15.0 * 100.0,
+        "volume": vol_pts / 15.0 * 100.0,
+    }
+
+
 def cmd_backtest(md, cfg, args, symbols):
     bt = cfg["backtest"]
     tf = bt.get("timeframe", "1h")
@@ -1622,6 +1928,7 @@ def cmd_backtest(md, cfg, args, symbols):
     all_rs = []
     all_side = {"long": [], "short": []}
     rows = []
+    factor_data = []
     lines = []
     ts = now_cn().strftime("%Y-%m-%d %H:%M")
     lines.append(f"# CryptoRadar 信号回测 · {ts} (北京时间)")
@@ -1643,6 +1950,7 @@ def cmd_backtest(md, cfg, args, symbols):
             continue
         df = add_indicators(df)
         df["score"] = df.apply(lambda r: score_row(r, None)[0], axis=1)
+        factor_data.append((sym, df, _crypto_df_factor_columns(df)))
         n = len(df)
         trades = []
         side_rs = {"long": [], "short": []}
@@ -1753,6 +2061,61 @@ def cmd_backtest(md, cfg, args, symbols):
             f"多头 {len(side_rs['long'])} 笔 {sum(side_rs['long']):+.1f}R，空头 {len(side_rs['short'])} 笔 {sum(side_rs['short']):+.1f}R；同期买入持有 {bh:+.1f}%"
         )
 
+    # ---- 第二阶段：因子 IC 与建议权重 ----
+    p2 = phase2_cfg(cfg)
+    h = int(p2.get("ic_horizon_bars", 4))
+    base_w = _normalize_factor_weights(p2.get("factor_weights"))
+    ic_keys = ("trend", "macd", "rsi", "boll", "volume")
+    pairs = {k: ([], []) for k in ic_keys}
+    for sym, df, fcols in factor_data:
+        fwd = (df["close"].shift(-h) / df["close"].replace(0, np.nan) - 1.0) * 100.0
+        mask = (df.index >= 60) & fwd.notna()
+        if not mask.any():
+            continue
+        for k in ic_keys:
+            pairs[k][0].extend(fcols[k][mask].tolist())
+            pairs[k][1].extend(fwd[mask].tolist())
+    ic_result = {}
+    for k, (xs, ys) in pairs.items():
+        ic, n = _spearman_ic(xs, ys)
+        ic_result[k] = {"ic": round(ic, 4), "samples": n}
+    ic_map = {k: max(0.0, ic_result[k]["ic"]) for k in ic_keys}
+    suggested = _ic_suggested_weights(base_w, ic_map, p2.get("max_weight_mult", 1.8)) if sum(ic_map.values()) > 1e-9 else dict(base_w)
+    active = _blend_factor_weights(base_w, suggested, p2.get("ic_blend", 0.35)) if p2.get("enabled", True) else base_w
+    bt_summary = {
+        "trades": len(all_rs),
+        "winrate": round((sum(1 for r in all_rs if r > 0) / len(all_rs) * 100) if all_rs else 0.0, 1),
+        "total_r": round(sum(all_rs), 2),
+        "avg_r": round((sum(all_rs) / len(all_rs)) if all_rs else 0.0, 2),
+        "max_dd_r": round(_max_drawdown_r(all_rs), 2),
+        "by_symbol": [
+            {"symbol": r[0], "trades": r[1], "winrate": round(r[2], 1), "total_r": round(r[3], 2),
+             "avg_r": round(r[4], 2), "max_dd_r": round(r[5], 2), "buy_hold_pct": round(r[10], 1)}
+            for r in rows
+        ],
+    }
+    ic_report = {
+        "ts": now_cn().strftime("%Y-%m-%d %H:%M"),
+        "market": "crypto",
+        "timeframe": tf,
+        "horizon_bars": h,
+        "samples": max((v["samples"] for v in ic_result.values()), default=0),
+        "factor_ic": ic_result,
+        "base_weights": base_w,
+        "suggested_weights": suggested,
+        "active_weights": active,
+        "backtest": bt_summary,
+    }
+    save_factor_ic("crypto", ic_report)
+    lines.append("")
+    lines.append(f"## 因子 IC（{tf}，未来 {h} 根收益，Spearman）")
+    for k in FACTOR_KEYS:
+        if k in ic_result:
+            icon = "正" if ic_result[k]["ic"] > 0 else "负"
+            lines.append(f"- {k}：IC {ic_result[k]['ic']:+.4f}（{icon}向，样本 {ic_result[k]['samples']}）")
+    lines.append("- 建议权重：" + " / ".join(f"{k} {suggested[k]:.1f}%" for k in FACTOR_KEYS))
+    lines.append("- 下场生效权重：" + " / ".join(f"{k} {active[k]:.1f}%" for k in FACTOR_KEYS))
+
     print("=" * 108)
     print(f" CryptoRadar 信号回测 | {ts} | {tf} × {bars} 根 | 手续费 {bt.get('fee_pct')}%/边 | 含趋势/量能过滤")
     print("=" * 108)
@@ -1803,8 +2166,72 @@ def cmd_backtest(md, cfg, args, symbols):
     reports.mkdir(exist_ok=True)
     rp = reports / f"backtest-{now_cn().strftime('%Y%m%d-%H%M')}.md"
     rp.write_text("\n".join(lines), encoding="utf-8")
-    print(f" 回测报告已保存: {rp}")
+    (reports / "backtest-latest.md").write_text("\n".join(lines), encoding="utf-8")
+    print(f" 回测报告已保存: {rp}；因子IC已写入 reports/crypto_factor_ic.json")
+    print(" 因子IC: " + " ".join(f"{k}={ic_result[k]['ic']:+.3f}" for k in ic_result))
+    print(" 下场生效权重: " + " ".join(f"{k}={active[k]:.1f}" for k in FACTOR_KEYS))
     return 0
+
+
+def crypto_phase2_panel(analyses, cfg):
+    """第二阶段：加密风险面板 + 因子权重/IC/回测摘要。"""
+    from html import escape
+
+    if not analyses:
+        return ""
+    regime = (analyses[0].get("regime") or {})
+    n = len(analyses)
+    breadth = sum(1 for a in analyses if _finite(a.get("chg24h")) > 0) / max(n, 1)
+    frs = []
+    crowds = []
+    for a in analyses:
+        d = a.get("derivatives") or {}
+        if d.get("funding_rate") is not None:
+            frs.append(float(d["funding_rate"]))
+        c = (a.get("crowding") or {}).get("score")
+        if c is not None:
+            crowds.append(float(c))
+    avg_fr = sum(frs) / len(frs) if frs else 0.0
+    avg_crowd = sum(crowds) / len(crowds) if crowds else 50.0
+    crowd_lbl = "多头拥挤" if avg_crowd >= 68 else ("空头拥挤" if avg_crowd <= 32 else "中性")
+    ext = avg_crowd >= 68 or avg_crowd <= 32
+    pts = 0
+    pts += 1 if regime.get("vol") == "高" else 0
+    pts += 1 if ext else 0
+    pts += 1 if breadth < 0.4 else 0
+    pts += 1 if regime.get("code") == "risk_off" else 0
+    risk_lv = "高" if pts >= 3 else ("中" if pts >= 2 else "低")
+    max_pos = {"高": "≤20%", "中": "≤45%", "低": "≤65%"}.get(risk_lv, "-")
+    fm = (analyses[0].get("factor_model") or {}).get("weights") or _normalize_factor_weights(phase2_cfg(cfg).get("factor_weights"))
+    rep = load_factor_ic("crypto")
+    ic_html = ""
+    if rep:
+        ic_items = []
+        for k, v in (rep.get("factor_ic") or {}).items():
+            if isinstance(v, dict) and v.get("ic") is not None:
+                color = "#16c784" if float(v["ic"]) > 0 else "#ea3943"
+                ic_items.append(f'<span class="tag" style="color:{color}">{escape(k)} IC {float(v["ic"]):+.3f}</span>')
+        bt = rep.get("backtest") or {}
+        bt_txt = ""
+        if bt.get("trades") is not None:
+            bt_txt = (f'回测：{bt.get("trades")} 笔｜胜率 {bt.get("winrate")}%｜累计 {bt.get("total_r"):+}R｜'
+                      f'单笔均值 {bt.get("avg_r"):+}R｜最大回撤 {bt.get("max_dd_r")}R')
+        ic_html = (f'<div class="tags" style="margin-top:8px">{"".join(ic_items)}</div>'
+                   f'<div class="note" style="margin-top:5px">{escape(bt_txt)}（{escape(str(rep.get("ts", "-")))}，{escape(str(rep.get("timeframe", "1h")))}·未来{rep.get("horizon_bars", 4)}根）</div>')
+    weights_txt = " / ".join(f"{k} {fm.get(k, 0):.0f}%" for k in FACTOR_KEYS)
+    return (
+        '<div class="panel"><h2>🛡️ 风险面板 · 因子模型（第二阶段）</h2>'
+        '<div class="tags">'
+        f'<span class="tag" style="color:{"#ea3943" if risk_lv == "高" else "#f0883e" if risk_lv == "中" else "#16c784"}">风险等级 {risk_lv}｜建议总仓位 {max_pos}</span>'
+        f'<span class="tag">24h 上涨占比 {breadth * 100:.0f}%</span>'
+        f'<span class="tag">平均资金费率 {avg_fr * 100:.4f}%</span>'
+        f'<span class="tag">平均拥挤度 {avg_crowd:.0f}（{crowd_lbl}）</span>'
+        '</div>'
+        f'<div class="note" style="margin-top:7px">当前生效因子权重（IC 自适应）：{escape(weights_txt)}</div>'
+        f'{ic_html}'
+        '<div class="sm2" style="margin-top:6px">风险等级综合波动率、大盘状态、上涨广度与衍生品拥挤度；拥挤度≥68 追多会降置信，≤32 空头拥挤会提示轧空风险。</div>'
+        '</div>'
+    )
 
 
 def build_site_html(analyses, cfg):
@@ -1859,6 +2286,16 @@ def build_site_html(analyses, cfg):
         fund = ""
         if a.get("funding"):
             fund = f'<span class="tag">费率 {a["funding"]["rate"]*100:.4f}%</span>'
+        deriv = a.get("derivatives") or {}
+        if deriv.get("basis_rate") is not None:
+            fund += f'<span class="tag">基差 {deriv["basis_rate"]:+.3f}%</span>'
+        if deriv.get("oi_change_pct") is not None:
+            fund += f'<span class="tag">持仓24h {deriv["oi_change_pct"]:+.1f}%</span>'
+        cm = a.get("crowding") or {}
+        crowd_tag = ""
+        if cm:
+            cm_c = "#ea3943" if cm.get("label") == "多头拥挤" else ("#16c784" if cm.get("label") == "空头拥挤" else "#8b949e")
+            crowd_tag = f'<span class="tag" style="color:{cm_c}">拥挤度 {cm.get("score", 50):.0f}（{escape(str(cm.get("label", "中性")))}）</span>'
         tf = a["timeframes"]
         reasons = "；".join(a.get("reasons", [])[:2])
         risks = "；".join(a.get("risks", [])[:2])
@@ -1868,7 +2305,7 @@ def build_site_html(analyses, cfg):
     <div class="score" style="color:{c}">{a['score']}<small>分</small></div></div>
   <div class="label" style="background:{c}22;color:{c}">{escape(a['label'])}</div>
   <div class="tags"><span class="tag" style="color:{lv_c};border:1px solid {lv_c}">{escape(a.get('level_label', level_label(lv)))}</span>
-    <span class="tag">置信度 {conf}（{escape(conf_lbl)}）</span><span class="tag">周期 {escape(a.get('horizon', '-'))}</span></div>
+    <span class="tag">置信度 {conf}（{escape(conf_lbl)}）</span><span class="tag">周期 {escape(a.get('horizon', '-'))}</span>{crowd_tag}</div>
   <div class="price-row"><span class="price">{escape(fmt_price(a['price']))}</span><span style="color:{chg_c}">{a['chg24h']:+.2f}%</span></div>
   <div class="tags"><span class="tag">RSI {a['rsi']:.0f}</span>{fund}<span class="tag">4h {tf['trend']['score']} / 1h {tf['main']['score']} / 15m {tf['entry']['score']}</span></div>
   <div class="note" style="margin-top:7px">理由：{escape(reasons or '-')}</div>
@@ -1921,11 +2358,12 @@ h1{{font-size:19px;margin:0 0 4px}} h2{{font-size:15px;margin:0 0 8px}} .sub{{fo
 <div class="sub">更新于 {ts}（北京时间）· 数据源 {escape(', '.join(exs))} · 云端每 5 分钟跑一轮</div>
 {run_ui_html('monitor', ts)}
 {regime_html}
+{crypto_phase2_panel(analyses, cfg)}
 {history_html}
 <div class="grid">
 {body}
 </div>
-<div class="legend">评分区间：≥72 强烈看多 · 60~72 看多 · 40~60 中性 · 28~40 看空 · ≤28 强烈看空<br>参考位来自近 10 根 1h K 线；计划按账户 {cfg['risk']['account_usdt']} USDT、单笔风险 {cfg['risk']['risk_per_trade_pct']}% 测算。<br>置信度为第一阶段规则化评分（分数强度 + 多周期共振 + 市场状态），后续会用历史信号胜率校准。</div>
+<div class="legend">评分区间：≥72 强烈看多 · 60~72 看多 · 40~60 中性 · 28~40 看空 · ≤28 强烈看空<br>参考位来自近 10 根 1h K 线；计划按账户 {cfg['risk']['account_usdt']} USDT、单笔风险 {cfg['risk']['risk_per_trade_pct']}% 测算。<br>第二阶段：六因子权重按最新因子 IC 自适应融合；衍生品拥挤度（资金费率/基差/持仓量/多空比）修正置信度；风险面板给出仓位上限参考。</div>
 <div class="foot">⚠️ 以上分数与交易计划由公开行情数据自动计算，仅用于学习研究，不构成任何投资建议。加密货币波动剧烈，请自行控制仓位与风险。</div>
 </body></html>
 """

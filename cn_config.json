@@ -22,6 +22,12 @@
     "max_push_events": 6,
     "history_max": 300
   },
+  "phase2": {
+    "enabled": true,
+    "sentiment_weights": {"index": 24, "flow": 20, "limit": 20, "breadth": 12, "growth": 4, "etf": 12, "margin": 8},
+    "factor_weights": {"capital": 29, "momentum": 17, "volume": 17, "sector": 21, "technical": 16},
+    "p1_min_score": 78
+  },
   "watch_interval_sec": 15,
   "watchlist": []
 }

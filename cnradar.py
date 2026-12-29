@@ -25,7 +25,7 @@ from radar import (
     phase1_cfg, confidence_label, level_label, signal_history_file,
     load_signal_history, save_signal_history, record_signal,
     update_signal_history, summarize_signal_history, render_signal_summary_md,
-    signal_summary_html,
+    signal_summary_html, save_factor_ic,
 )
 
 CN_CFG_DEFAULT = {
@@ -79,6 +79,35 @@ def load_cn_cfg():
 
 
 # ----------------------------------------------------------------------------
+# 第二阶段：情绪/ETF/融资新因子、股票多因子权重、风险面板
+# ----------------------------------------------------------------------------
+CN_P2_DEFAULTS = {
+    "enabled": True,
+    "sentiment_weights": {"index": 24, "flow": 20, "limit": 20, "breadth": 12, "growth": 4, "etf": 12, "margin": 8},
+    "factor_weights": {"capital": 29, "momentum": 17, "volume": 17, "sector": 21, "technical": 16},
+    "p1_min_score": 78,
+}
+
+
+def cn_phase2_cfg(cfg):
+    d = json.loads(json.dumps(CN_P2_DEFAULTS))
+    u = (cfg or {}).get("phase2") or {}
+    if isinstance(u, dict):
+        for k, v in u.items():
+            if isinstance(v, dict) and isinstance(d.get(k), dict):
+                d[k].update(v)
+            else:
+                d[k] = v
+    return d
+
+
+def _normalize_cn_weights(w, keys):
+    clean = {k: max(0.0, float((w or {}).get(k, 0) or 0)) for k in keys}
+    total = sum(clean.values()) or 1.0
+    return {k: clean[k] / total * 100.0 for k in keys}
+
+
+# ----------------------------------------------------------------------------
 # 东财数据接口
 # ----------------------------------------------------------------------------
 def _get_json(url, params, timeout=15, tries=5):
@@ -93,7 +122,7 @@ def _get_json(url, params, timeout=15, tries=5):
                 "https://push2delay.eastmoney.com" + suffix,
             ]
     for i in range(tries):
-        target = urls[min(i, len(urls) - 1)] if len(urls) > 1 else url
+        target = urls[i % len(urls)] if len(urls) > 1 else url
         try:
             _throttle()
             r = _SESSION.get(target, params=params, timeout=timeout, verify=True)
@@ -336,6 +365,95 @@ def fetch_market_flow(lmt=1):
     return total
 
 
+def _fetch_etf_page(po=1, pz=30):
+    j = _get_json(
+        "https://push2.eastmoney.com/api/qt/clist/get",
+        {
+            "pn": 1, "pz": pz, "po": po, "np": 1, "fltt": 2, "invt": 2,
+            "fid": "f62", "fs": "b:MK0021",
+            "fields": "f12,f14,f3,f62,f184,f6",
+        },
+        timeout=12, tries=6,
+    )
+    diff = (j.get("data") or {}).get("diff") or []
+    out = []
+    for d in diff:
+        out.append({
+            "code": str(d.get("f12") or ""),
+            "name": str(d.get("f14") or ""),
+            "chg": _fnum(d.get("f3")),
+            "main_net": _fnum(d.get("f62")),
+            "main_pct": _fnum(d.get("f184")),
+            "amount": _fnum(d.get("f6")),
+        })
+    return out
+
+
+def fetch_etf_flow():
+    """ETF 主力资金流（沪深 ETF 资金榜前/后 30 只抽样），失败返回 ok=False 不阻塞主流程。"""
+    try:
+        top_rows = _fetch_etf_page(po=1, pz=30)
+        try:
+            bot_rows = _fetch_etf_page(po=0, pz=30)
+        except Exception:
+            bot_rows = []
+        if not top_rows and not bot_rows:
+            return {"ok": False}
+        top_rows.sort(key=lambda x: -x["main_net"])
+        bot_rows.sort(key=lambda x: x["main_net"])
+        top10 = sum(x["main_net"] for x in top_rows[:10])
+        bot10 = sum(x["main_net"] for x in bot_rows[:10])
+        sample = sum(x["main_net"] for x in top_rows) + sum(x["main_net"] for x in bot_rows)
+        return {
+            "ok": True,
+            "net_sample": sample,
+            "net_top10": top10,
+            "net_bottom10": bot10,
+            "top": [{"name": x["name"], "main_net": x["main_net"], "chg": x["chg"]} for x in top_rows[:5]],
+            "count": len(top_rows) + len(bot_rows),
+        }
+    except Exception as e:
+        print(f"[warn] ETF资金流获取失败: {e}", file=sys.stderr)
+        return {"ok": False}
+
+
+def fetch_margin():
+    """融资融券最新余额与融资净买入（东财数据中心），失败返回 ok=False。"""
+    try:
+        j = _get_json(
+            "https://datacenter-web.eastmoney.com/api/data/v1/get",
+            {
+                "reportName": "RPTA_RZRQ_LSHJ",
+                "columns": "ALL",
+                "sortColumns": "dim_date",
+                "sortTypes": -1,
+                "pageSize": 3,
+                "pageNumber": 1,
+            },
+            timeout=12, tries=3,
+        )
+        data = ((j.get("result") or {}).get("data") or [])
+        if not data:
+            return {"ok": False}
+        row = data[0]
+        prev = data[1] if len(data) > 1 else {}
+        bal = _fnum(row.get("RZYE"))
+        bal_prev = _fnum(prev.get("RZYE"))
+        chg_pct = ((bal / bal_prev - 1) * 100) if bal_prev > 0 else 0.0
+        return {
+            "ok": True,
+            "date": str(row.get("DIM_DATE") or "")[:10],
+            "balance": bal,
+            "balance_prev": bal_prev,
+            "balance_chg_pct": chg_pct,
+            "net_buy": _fnum(row.get("RZJME")),
+            "buy": _fnum(row.get("RZMRE")),
+        }
+    except Exception as e:
+        print(f"[warn] 融资融券数据获取失败: {e}", file=sys.stderr)
+        return {"ok": False}
+
+
 def fetch_kline(secid, lmt=60):
     j = _get_json(
         "https://push2his.eastmoney.com/api/qt/stock/kline/get",
@@ -483,8 +601,10 @@ def technicals_of_stock(secid, snapshot):
     }
 
 
-def score_stocks(cands, strong_board_names, top_boards, topn=12, sentiment=None):
-    """对候选个股（主力净流入榜 + 涨幅榜合并）打分并返回 Top N；对前若干名补技术面并生成第一阶段信号卡"""
+def score_stocks(cands, strong_board_names, top_boards, topn=12, sentiment=None, factor_weights=None, p2=None):
+    """对候选个股（主力净流入榜 + 涨幅榜合并）打分并返回 Top N；第二阶段按 5 因子加权并生成信号卡。"""
+    p2 = p2 or cn_phase2_cfg({})
+    fw = _normalize_cn_weights(factor_weights or p2.get("factor_weights"), ("capital", "momentum", "volume", "sector", "technical"))
     prelim = []
     for s in cands:
         name = s.get("name", "")
@@ -494,28 +614,25 @@ def score_stocks(cands, strong_board_names, top_boards, topn=12, sentiment=None)
             continue
         lim = limit_pct(s["code"])
         chg = _clip(s["chg"], -lim, lim)
-        # 基础分（不依赖K线，满分 80）
-        s1 = _clip(s["main_pct"] / 15.0, 0, 1) * 20 if s["main_pct"] > 0 else 0
-        s2 = _clip(s["main_net"] / 4e8, 0, 1) * 15 if s["main_net"] > 0 else 0
-        s3 = _clip(chg / lim, 0, 1) * 20 if chg > 0 else 0
+        # 第二阶段 5 因子（资金 / 动量 / 量能换手 / 主线板块 / 技术面），各自先归一到 0~100
+        cap_pct = _clip(s["main_pct"] / 15.0, 0, 1) * 100 if s["main_pct"] > 0 else 0
+        cap_net = _clip(s["main_net"] / 4e8, 0, 1) * 100 if s["main_net"] > 0 else 0
+        cap_score = 0.6 * cap_pct + 0.4 * cap_net
+        mom_score = _clip(chg / lim, 0, 1) * 100 if chg > 0 else 0
         vr = s.get("vol_ratio") or 0
-        s4 = _clip((vr - 0.8) / 2.2, 0, 1) * 10
+        vr_score = _clip((vr - 0.8) / 2.2, 0, 1) * 100
         to = s.get("turnover") or 0
-        if 3 <= to <= 25:
-            s5 = 10
-        elif to > 0:
-            s5 = 4
-        else:
-            s5 = 0
-        s6 = 0
+        to_score = 100 if 3 <= to <= 25 else (50 if to > 0 else 0)
+        vol_score = 0.5 * vr_score + 0.5 * to_score
         ind = s.get("industry") or ""
-        if ind in strong_board_names:
-            s6 = 18
-            if ind in top_boards[:3]:
-                s6 = 25
-        pre = s1 + s2 + s3 + s4 + s5 + s6
+        sec_score = 100 if ind in top_boards[:3] else (72 if ind in strong_board_names else 0)
+        pre_keys = ("capital", "momentum", "volume", "sector")
+        pre_w = _normalize_cn_weights({k: fw[k] for k in pre_keys}, pre_keys)
+        pre_factors = {"capital": cap_score, "momentum": mom_score, "volume": vol_score, "sector": sec_score}
+        pre = sum(pre_w[k] * pre_factors[k] / 100.0 for k in pre_keys)
         s2d = dict(s)
         s2d["pre_score"] = round(pre, 1)
+        s2d["_pre_factors"] = pre_factors
         prelim.append(s2d)
     prelim.sort(key=lambda x: -x["pre_score"])
     # 只对前 14 名拉 K 线算技术面（控制请求数量，避免东财限频）
@@ -549,7 +666,12 @@ def score_stocks(cands, strong_board_names, top_boards, topn=12, sentiment=None)
             tags.append("主力大幅流入")
         if s.get("industry") in top_boards[:3]:
             tags.append(f"主线:{s['industry']}")
-        score = round(_clip(s["pre_score"] + tech_pts, 0, 110), 1)
+        tech_score = _clip((tech_pts + 5) / 25.0, 0, 1) * 100
+        factors = dict(s.get("_pre_factors") or {})
+        factors["technical"] = round(tech_score, 1)
+        factors = {k: round(float(v), 1) for k, v in factors.items()}
+        raw_score = round(s["pre_score"] + tech_pts, 1)
+        score = round(_clip(sum(fw[k] * factors[k] / 100.0 for k in fw), 0, 100), 1)
         # 第一阶段：置信度 = 50% 分数强度 + 25% 板块/技术共振 + 25% 市场情绪契合度
         sent_score = float((sentiment or {}).get("score", 50))
         if sent_score >= 70:
@@ -575,7 +697,8 @@ def score_stocks(cands, strong_board_names, top_boards, topn=12, sentiment=None)
         strength = _clip(score, 0, 100)
         conf = round(_clip(0.50 * strength + 0.25 * align + 0.25 * sent_fit, 0, 100), 1)
         lv = "P3"
-        if conf >= 75 and score >= 80 and sent_score >= 50:
+        p1_min_score = float((p2 or {}).get("p1_min_score", 78))
+        if conf >= 75 and score >= p1_min_score and sent_score >= 50:
             lv = "P1"
         elif conf >= 60:
             lv = "P2"
@@ -624,7 +747,9 @@ def score_stocks(cands, strong_board_names, top_boards, topn=12, sentiment=None)
         if not reasons:
             reasons.append("资金+涨幅综合评分居前")
         s3d = dict(s)
-        s3d.update({"score": score, "tech": t, "tags": tags, "confidence": conf, "confidence_label": confidence_label(conf),
+        s3d.pop("_pre_factors", None)
+        s3d.update({"score": score, "raw_score": raw_score, "factor_scores": factors, "factor_weights": fw,
+                    "tech": t, "tags": tags, "confidence": conf, "confidence_label": confidence_label(conf),
                     "level": lv, "level_label": level_label(lv), "plan": plan, "reasons": reasons[:3], "risks": risks[:2],
                     "invalidation": plan["invalidation"], "horizon": plan["horizon"]})
         final.append(s3d)
@@ -632,26 +757,43 @@ def score_stocks(cands, strong_board_names, top_boards, topn=12, sentiment=None)
     return final[:topn]
 
 
-def assess_sentiment(indices, boards, zt, dt, flow):
-    """市场情绪分 0~100 与结论"""
+def assess_sentiment(indices, boards, zt, dt, flow, etf=None, margin=None, weights=None):
+    """第二阶段市场情绪分 0~100：在原有指数/资金/涨停/赚钱效应/成长上，纳入 ETF 资金流与融资余额因子。"""
     idx = {i["code"]: i for i in indices}
     sh = idx.get("000001", {"chg": 0})
     cyb = idx.get("399006", {"chg": 0})
     avg_chg = sum(i["chg"] for i in indices) / max(len(indices), 1)
 
-    p_idx = _clip((avg_chg + 1.5) / 3.0, 0, 1) * 30
-    net_yi = flow["main"] / 1e8 if flow.get("ok") else 0
-    p_flow = _clip((net_yi + 300) / 600.0, 0, 1) * 25
+    raw = {}
+    raw["index"] = _clip((avg_chg + 1.5) / 3.0, 0, 1) * 100
+    net_yi = flow["main"] / 1e8 if flow.get("ok") else 0.0
+    raw["flow"] = _clip((net_yi + 300) / 600.0, 0, 1) * 100
     if zt is None or dt is None:
-        p_zt = 10.0
+        raw["limit"] = 40.0
     else:
         denom = max(zt + dt, 1)
-        p_zt = (zt / denom) * 20 + _clip(zt / 80.0, 0, 1) * 5
+        raw["limit"] = (zt / denom) * 80.0 + _clip(zt / 80.0, 0, 1) * 20.0
     tot = sum(b["up"] + b["down"] for b in boards) or 1
     up_b = sum(b["up"] for b in boards) / tot
-    p_breadth = up_b * 15
-    p_cyb = _clip(((cyb.get("chg", 0) - sh.get("chg", 0)) + 1) / 2.0, 0, 1) * 5
-    score = round(_clip(p_idx + p_flow + p_zt + p_breadth + p_cyb, 0, 100), 1)
+    raw["breadth"] = up_b * 100.0
+    raw["growth"] = _clip(((cyb.get("chg", 0) - sh.get("chg", 0)) + 1) / 2.0, 0, 1) * 100.0
+
+    etf_yi = None
+    if etf and etf.get("ok"):
+        etf_yi = etf.get("net_sample", 0.0) / 1e8
+        raw["etf"] = _clip((etf_yi + 80.0) / 160.0, 0, 1) * 100.0
+    margin_net_yi = None
+    margin_chg_pct = None
+    if margin and margin.get("ok"):
+        margin_net_yi = margin.get("net_buy", 0.0) / 1e8
+        margin_chg_pct = margin.get("balance_chg_pct", 0.0)
+        raw["margin"] = _clip(50.0 + _clip(margin_net_yi / 80.0, -1, 1) * 30.0 + _clip(margin_chg_pct / 1.0, -1, 1) * 20.0, 0, 100)
+
+    w_all = _normalize_cn_weights(weights or CN_P2_DEFAULTS["sentiment_weights"],
+                                  ("index", "flow", "limit", "breadth", "growth", "etf", "margin"))
+    used = [k for k in ("index", "flow", "limit", "breadth", "growth", "etf", "margin") if k in raw]
+    w_used = _normalize_cn_weights({k: w_all[k] for k in used}, used)
+    score = round(_clip(sum(w_used[k] * raw[k] / 100.0 for k in used), 0, 100), 1)
 
     if score >= 70:
         label, tone = "强势（偏多）", "多"
@@ -663,18 +805,28 @@ def assess_sentiment(indices, boards, zt, dt, flow):
         label, tone = "震荡偏弱", "偏空"
     else:
         label, tone = "弱势（偏空）", "空"
+    parts = {
+        "指数表现": round(w_used.get("index", 0) * raw.get("index", 0) / 100.0, 1),
+        "主力资金": round(w_used.get("flow", 0) * raw.get("flow", 0) / 100.0, 1),
+        "涨停情绪": round(w_used.get("limit", 0) * raw.get("limit", 0) / 100.0, 1),
+        "个股赚钱效应": round(w_used.get("breadth", 0) * raw.get("breadth", 0) / 100.0, 1),
+        "成长相对强度": round(w_used.get("growth", 0) * raw.get("growth", 0) / 100.0, 1),
+    }
+    if "etf" in w_used:
+        parts["ETF资金"] = round(w_used["etf"] * raw["etf"] / 100.0, 1)
+    if "margin" in w_used:
+        parts["融资余额"] = round(w_used["margin"] * raw["margin"] / 100.0, 1)
     return {
         "score": score,
         "label": label,
         "tone": tone,
-        "parts": {
-            "指数表现": round(p_idx, 1),
-            "主力资金": round(p_flow, 1),
-            "涨停情绪": round(p_zt, 1),
-            "个股赚钱效应": round(p_breadth, 1),
-            "成长相对强度": round(p_cyb, 1),
-        },
+        "parts": parts,
+        "factors": {k: round(v, 1) for k, v in raw.items()},
+        "weights": {k: round(v, 1) for k, v in w_used.items()},
         "net_yi": round(net_yi, 1),
+        "etf_net_yi": round(etf_yi, 1) if etf_yi is not None else None,
+        "margin_net_yi": round(margin_net_yi, 1) if margin_net_yi is not None else None,
+        "margin_chg_pct": round(margin_chg_pct, 2) if margin_chg_pct is not None else None,
         "up_breadth": round(up_b, 3),
     }
 
@@ -698,6 +850,9 @@ def collect_snapshot(cfg, with_stocks=True, stock_kline=True, board_pages=6):
         concept = sorted(crows, key=lambda x: -x["main_net"])[:8]
     except Exception:
         pass
+    p2 = cn_phase2_cfg(cfg)
+    etf = fetch_etf_flow() if p2.get("enabled", True) else {"ok": False}
+    margin = fetch_margin() if p2.get("enabled", True) else {"ok": False}
     strong_boards = board_scored[: cfg["site_top_boards"]]
     strong_names = {b["name"] for b in board_scored[:12]}
     top3 = [b["name"] for b in board_scored[:3]]
@@ -711,7 +866,11 @@ def collect_snapshot(cfg, with_stocks=True, stock_kline=True, board_pages=6):
         "concept": concept,
         "zt": zt,
         "flow": flow,
-        "sentiment": assess_sentiment(indices, boards, zt.get("zt"), zt.get("dt"), flow),
+        "etf": etf,
+        "margin": margin,
+        "phase2": p2,
+        "sentiment": assess_sentiment(indices, boards, zt.get("zt"), zt.get("dt"), flow, etf=etf, margin=margin,
+                                      weights=p2.get("sentiment_weights")),
         "strong_stocks": [],
     }
     if with_stocks:
@@ -732,7 +891,7 @@ def collect_snapshot(cfg, with_stocks=True, stock_kline=True, board_pages=6):
         snapshot["all_gainers_top"] = gainers[:20]
         snapshot["strong_stocks"] = score_stocks(
             cands, strong_names, top3, topn=cfg.get("site_total_stocks", 10) + 4,
-            sentiment=snapshot["sentiment"],
+            sentiment=snapshot["sentiment"], factor_weights=p2.get("factor_weights"), p2=p2,
         )
     return snapshot
 
@@ -992,6 +1151,8 @@ def cmd_notify(cfg, args):
         "index_prices": {i["code"]: i.get("price", 0) for i in snap["indices"]},
         "sentiment_score": sc,
         "sentiment_label": snap["sentiment"]["label"],
+        "etf_net_yi": snap["sentiment"].get("etf_net_yi"),
+        "margin_net_yi": snap["sentiment"].get("margin_net_yi"),
         "strong_boards": cur_top,
         "inflow_top_codes": [s["code"] for s in inflow_top],
         "alerted": p_alerted,
@@ -1347,6 +1508,45 @@ def cmd_site(cfg, args):
 # ----------------------------------------------------------------------------
 # 手机看板 HTML
 # ----------------------------------------------------------------------------
+def cn_risk_assessment(snap):
+    """第二阶段 A股风险面板：情绪/涨跌停/主力资金/ETF/融资综合给出风险等级与仓位上限。"""
+    s = snap.get("sentiment") or {}
+    score = float(s.get("score", 50))
+    zt = snap.get("zt") or {}
+    zt_n, dt_n = zt.get("zt"), zt.get("dt")
+    flow = snap.get("flow") or {}
+    flow_yi = (flow.get("main", 0.0) / 1e8) if flow.get("ok") else None
+    etf_yi = s.get("etf_net_yi")
+    margin_yi = s.get("margin_net_yi")
+    margin_chg = s.get("margin_chg_pct")
+    pts, notes = 0, []
+    if score < 55:
+        pts += 1
+        notes.append("情绪低于55，赚钱效应一般")
+    if score < 42:
+        pts += 1
+        notes.append("情绪进入偏弱区")
+    if zt_n is not None and dt_n is not None and dt_n > zt_n:
+        pts += 1
+        notes.append("跌停家数多于涨停")
+    if flow_yi is not None and flow_yi < -200:
+        pts += 1
+        notes.append("两市主力净流出超200亿")
+    if etf_yi is not None and etf_yi < -30:
+        pts += 1
+        notes.append("ETF样本净流出超30亿")
+    if margin_yi is not None and margin_yi < -30:
+        pts += 1
+        notes.append("融资净卖出超30亿")
+    if not notes:
+        notes.append("暂未触发明显风险因子")
+    lv = "高" if pts >= 3 else ("中" if pts >= 1 else "低")
+    pos = {"高": "≤20%（防守）", "中": "30%~50%（均衡）", "低": "60%~80%（进攻）"}.get(lv, "-")
+    return {"level": lv, "points": pts, "max_position": pos, "notes": notes,
+            "flow_yi": flow_yi, "etf_yi": etf_yi, "margin_yi": margin_yi, "margin_chg_pct": margin_chg,
+            "zt": zt_n, "dt": dt_n}
+
+
 def build_site_html(snap, fc=None):
     from html import escape
 
@@ -1354,6 +1554,32 @@ def build_site_html(snap, fc=None):
     tone_c = {"多": "#16c784", "偏多": "#3ddc97", "中性": "#9aa4b2", "偏空": "#ff9f6b", "空": "#ea3943"}.get(s["tone"], "#9aa4b2")
     summary = summarize_signal_history(load_signal_history(signal_history_file("cn")), "cn")
     history_html = signal_summary_html(summary, "📋 A股信号成绩单")
+    risk = cn_risk_assessment(snap)
+    risk_c = {"高": "#ea3943", "中": "#f0883e", "低": "#16c784"}.get(risk["level"], "#8b949e")
+    p2 = snap.get("phase2") or cn_phase2_cfg({})
+    sw = _normalize_cn_weights(s.get("weights") or p2.get("sentiment_weights"),
+                               tuple((s.get("weights") or p2.get("sentiment_weights")).keys()))
+    fw = _normalize_cn_weights(p2.get("factor_weights"), ("capital", "momentum", "volume", "sector", "technical"))
+    etf_txt = ("ETF样本净流入 {:+.1f}亿".format(risk["etf_yi"]) if risk.get("etf_yi") is not None else "ETF资金：暂无")
+    margin_txt = ("融资净买入 {:+.1f}亿".format(risk["margin_yi"]) if risk.get("margin_yi") is not None else "融资：暂无")
+    if risk.get("margin_chg_pct") is not None:
+        margin_txt += "（余额环比 {:+.2f}%）".format(risk["margin_chg_pct"])
+    risk_html = (
+        '<div class="panel"><h2>🛡️ 风险面板（第二阶段）</h2>'
+        '<div class="tgs">'
+        f'<span class="tg" style="color:{risk_c};border:1px solid {risk_c}">风险等级 {risk["level"]}｜建议仓位 {escape(risk["max_position"])}</span>'
+        f'<span class="tg">情绪 {s["score"]}（{escape(s["label"])}）</span>'
+        f'<span class="tg">涨停 {risk["zt"] if risk["zt"] is not None else "—"} / 跌停 {risk["dt"] if risk["dt"] is not None else "—"}</span>'
+        f'<span class="tg">{escape(etf_txt)}</span>'
+        f'<span class="tg">{escape(margin_txt)}</span>'
+        '</div>'
+        '<div class="sm" style="margin-top:6px">情绪因子权重：' + escape(" / ".join(f"{k} {v:.0f}" for k, v in sw.items()))
+        + '<br>个股因子权重：资金 {:.0f}% / 动量 {:.0f}% / 量能换手 {:.0f}% / 主线板块 {:.0f}% / 技术面 {:.0f}%'.format(
+            fw["capital"], fw["momentum"], fw["volume"], fw["sector"], fw["technical"])
+        + '</div>'
+        f'<div class="sm" style="color:#ff9f6b;margin-top:5px">风险提示：{escape("；".join(risk["notes"]))}</div>'
+        '</div>'
+    )
 
     idx_cards = []
     for i in snap["indices"]:
@@ -1381,6 +1607,13 @@ def build_site_html(snap, fc=None):
         tags = f'<span class="tg" style="color:{lv_c};border:1px solid {lv_c}">{escape(x.get("level_label", level_label(lv)))}</span>'
         tags += f'<span class="tg">置信度 {conf}（{escape(conf_lbl)}）</span>'
         tags += "".join(f'<span class="tg">{escape(t)}</span>' for t in x["tags"][:4])
+        fs = x.get("factor_scores") or {}
+        factor_line = ""
+        if fs:
+            factor_line = (
+                f'<div class="sm" style="margin-top:5px">因子：资金 {fs.get("capital", 0):.0f}｜动量 {fs.get("momentum", 0):.0f}｜'
+                f'量能 {fs.get("volume", 0):.0f}｜板块 {fs.get("sector", 0):.0f}｜技术 {fs.get("technical", 0):.0f}</div>'
+            )
         pl = x.get("plan") or {}
         plan_line = ""
         if pl:
@@ -1393,7 +1626,7 @@ def build_site_html(snap, fc=None):
             f'<div class="card2"><div class="top"><div><b>{escape(x["name"])}</b> <span class="code">{escape(x["code"])}</span>'
             f'<div class="sm">{escape(x["industry"])}｜主力 {x["main_net"]/1e8:+.2f}亿｜量比 {x["vol_ratio"]:.1f}｜换手 {x["turnover"]:.1f}%</div></div>'
             f'<div class="right"><div style="color:{c};font-weight:700;font-size:15px">{x["chg"]:+.2f}%</div>'
-            f'<div class="sm">{x["price"]:.2f} · {x["score"]}分</div></div></div><div class="tgs">{tags}</div>{plan_line}</div>'
+            f'<div class="sm">{x["price"]:.2f} · {x["score"]}分</div></div></div><div class="tgs">{tags}</div>{factor_line}{plan_line}</div>'
         )
 
     flow = snap.get("flow", {})
@@ -1458,6 +1691,8 @@ h1{{font-size:18px;margin:0 0 4px}} h2{{font-size:15px;margin:0 0 10px}} .sub{{f
   {flow_html}
 </div>
 
+{risk_html}
+
 <div class="panel"><h2>💰 强势板块 Top8</h2>
 {''.join(board_rows) or '<div class="sm">暂无数据</div>'}
 </div>
@@ -1467,9 +1702,164 @@ h1{{font-size:18px;margin:0 0 4px}} h2{{font-size:15px;margin:0 0 10px}} .sub{{f
 </div>
 {fc_html}
 {history_html}
-<div class="foot">⚠️ 以上分数、交易计划与预判均由公开行情数据自动计算，仅用于学习研究，不构成任何投资建议。股市有风险，决策需独立判断。<br>模型说明：情绪分 = 指数表现30 + 主力资金25 + 涨停情绪25 + 赚钱效应15 + 成长相对强度5；强势板块 = 涨幅30 + 资金流入25 + 净占比20 + 涨跌家数15 + 换手10；强势个股 = 主力净占比20 + 主力净额15 + 涨幅20 + 量比10 + 换手10 + 主线25 + 技术面20。<br>第一阶段：置信度 = 50% 分数强度 + 25% 板块/技术共振 + 25% 市场情绪契合度；后续会用历史信号胜率校准。</div>
+<div class="foot">⚠️ 以上分数、交易计划与预判均由公开行情数据自动计算，仅用于学习研究，不构成任何投资建议。股市有风险，决策需独立判断。<br>第二阶段模型：情绪分 = 指数/主力资金/涨停情绪/赚钱效应/成长/ETF资金/融资余额加权；强势个股 = 资金/动量/量能换手/主线板块/技术面 5 因子；风险面板综合情绪、涨跌停、主力资金、ETF 与融资变化给出仓位上限参考。</div>
 </body></html>
 """
+
+
+def _rank_list(vals):
+    n = len(vals)
+    order = sorted(range(n), key=lambda i: vals[i])
+    ranks = [0.0] * n
+    i = 0
+    while i < n:
+        j = i
+        while j + 1 < n and vals[order[j + 1]] == vals[order[i]]:
+            j += 1
+        avg = (i + j) / 2.0 + 1.0
+        for t in range(i, j + 1):
+            ranks[order[t]] = avg
+        i = j + 1
+    return ranks
+
+
+def _pearson(x, y):
+    n = len(x)
+    if n < 3:
+        return 0.0
+    mx, my = sum(x) / n, sum(y) / n
+    num = sum((a - mx) * (b - my) for a, b in zip(x, y))
+    dx = sum((a - mx) ** 2 for a in x) ** 0.5
+    dy = sum((b - my) ** 2 for b in y) ** 0.5
+    return num / (dx * dy) if dx > 0 and dy > 0 else 0.0
+
+
+def _spearman(x, y):
+    pairs = [(a, b) for a, b in zip(x, y) if a is not None and b is not None]
+    n = len(pairs)
+    if n < 30:
+        return 0.0, n
+    xs = [p[0] for p in pairs]
+    ys = [p[1] for p in pairs]
+    return _pearson(_rank_list(xs), _rank_list(ys)), n
+
+
+def cmd_backtest(cfg, args):
+    """第二阶段：A股指数日线因子 IC + 简单趋势择时回测（仅依赖东财日K）。"""
+    p2 = cn_phase2_cfg(cfg)
+    horizon = 5
+    all_factors = {"trend": [[], []], "momentum": [[], []], "rsi": [[], []], "volume": [[], []]}
+    per_index = []
+    all_trades = []
+    for ic in cfg["indices"]:
+        try:
+            kl = fetch_kline(ic["secid"], lmt=360)
+        except Exception as e:
+            print(f"[cn-backtest] {ic['name']} 日K获取失败: {e}", file=sys.stderr)
+            continue
+        if len(kl) < 120:
+            continue
+        closes = [r["close"] for r in kl]
+        amounts = [r["amount"] for r in kl]
+        rsis = []
+        for idx in range(len(closes)):
+            rsis.append(rsi(closes[: idx + 1], 14) if idx >= 14 else 50.0)
+        factors = []
+        fwds = []
+        ma20s = []
+        for i in range(len(kl)):
+            c = closes[i]
+            ma20 = sum(closes[max(0, i - 19): i + 1]) / min(20, i + 1)
+            ma50 = sum(closes[max(0, i - 49): i + 1]) / min(50, i + 1)
+            prev_ma20 = sum(closes[max(0, i - 24): i - 4]) / max(1, min(20, i - 4)) if i >= 25 else ma20
+            trend = (40.0 if c > ma20 else 0.0) + (35.0 if ma20 > ma50 else 0.0) + (25.0 if ma20 > prev_ma20 else 0.0)
+            mom20 = ((c / closes[i - 20] - 1) * 100.0) if i >= 20 and closes[i - 20] else 0.0
+            momentum = _clip((mom20 + 5.0) / 15.0, 0, 1) * 100.0
+            r = rsis[i]
+            if r >= 75:
+                rscore = 40.0
+            elif r >= 55:
+                rscore = 100.0
+            elif r >= 45:
+                rscore = 60.0
+            elif r >= 30:
+                rscore = 26.0
+            else:
+                rscore = 60.0
+            if i >= 20:
+                a5 = sum(amounts[i - 4: i + 1]) / 5.0
+                a20 = sum(amounts[i - 19: i + 1]) / 20.0
+                vol_score = _clip((a5 / a20 - 0.7) / 0.8, 0, 1) * 100.0 if a20 > 0 else 50.0
+            else:
+                vol_score = 50.0
+            factors.append({"trend": trend, "momentum": momentum, "rsi": rscore, "volume": vol_score, "ma20": ma20})
+            fwds.append(((closes[i + horizon] / c - 1) * 100.0) if i + horizon < len(kl) and c else None)
+            ma20s.append(ma20)
+        for i in range(60, len(kl) - horizon):
+            for k in all_factors:
+                all_factors[k][0].append(factors[i][k])
+                all_factors[k][1].append(fwds[i])
+        # 简单指数择时：综合分>=55 且收盘>MA20 做多，收盘<MA20 或综合分<40 离场
+        pos = False
+        entry_px = None
+        eq = 1.0
+        peak = 1.0
+        mdd = 0.0
+        trades = []
+        for i in range(61, len(kl)):
+            c = closes[i]
+            prev_c = closes[i - 1]
+            if pos:
+                eq *= c / prev_c
+                peak = max(peak, eq)
+                mdd = min(mdd, eq - peak)
+            score = 0.40 * factors[i]["trend"] + 0.30 * factors[i]["momentum"] + 0.30 * factors[i]["rsi"]
+            if not pos and score >= 55 and c > ma20s[i]:
+                pos = True
+                entry_px = c
+            elif pos and (c < ma20s[i] or score < 40):
+                pos = False
+                if entry_px:
+                    trades.append((c / entry_px - 1) * 100.0)
+                entry_px = None
+        if pos and entry_px:
+            trades.append((closes[-1] / entry_px - 1) * 100.0)
+        all_trades.extend(trades)
+        start_px = closes[61]
+        end_px = closes[-1]
+        bh = (end_px / start_px - 1) * 100.0
+        strat = (eq - 1) * 100.0
+        wr = (sum(1 for t in trades if t > 0) / len(trades) * 100.0) if trades else 0.0
+        per_index.append({"name": ic["name"], "strategy_pct": round(strat, 2), "buy_hold_pct": round(bh, 2),
+                          "max_dd_pct": round(mdd * 100.0, 2), "trades": len(trades), "winrate": round(wr, 1)})
+
+    ic_result = {}
+    for k, (xs, ys) in all_factors.items():
+        icv, n = _spearman(xs, ys)
+        ic_result[k] = {"ic": round(icv, 4), "samples": n}
+    bt = {
+        "indices": per_index,
+        "trades": len(all_trades),
+        "winrate": round((sum(1 for t in all_trades if t > 0) / len(all_trades) * 100.0) if all_trades else 0.0, 1),
+        "avg_win_pct": round((sum(all_trades) / len(all_trades)) if all_trades else 0.0, 2),
+    }
+    report = {"ts": now_cn().strftime("%Y-%m-%d %H:%M"), "market": "cn", "horizon_days": horizon,
+              "factor_ic": ic_result, "backtest": bt}
+    save_factor_ic("cn", report)
+    lines = [f"# CryptoRadar A股指数回测与因子 IC · {report['ts']}（北京时间）", "",
+             f"- 周期：日线，未来 {horizon} 日收益，Spearman IC；指数：" + "、".join(i["name"] for i in per_index), ""]
+    for k, v in ic_result.items():
+        lines.append(f"- 因子 {k}：IC {v['ic']:+.4f}（样本 {v['samples']}）")
+    lines.append("")
+    for x in per_index:
+        lines.append(f"- **{x['name']}**：择时策略 {x['strategy_pct']:+.2f}%，买入持有 {x['buy_hold_pct']:+.2f}%，最大回撤 {x['max_dd_pct']:.2f}%，交易 {x['trades']} 次，胜率 {x['winrate']}%")
+    lines += ["", "> 指数级简单择时回测，仅用于因子有效性评估，不代表个股或未来收益，不构成投资建议。"]
+    reports = BASE / "reports"
+    reports.mkdir(exist_ok=True)
+    (reports / "cn-backtest-latest.md").write_text("\n".join(lines), encoding="utf-8")
+    print("\n".join(lines))
+    print(f"已写入 reports/cn_factor_ic.json 与 reports/cn-backtest-latest.md")
+    return 0
 
 
 def cmd_watch(cfg, args):
@@ -1491,6 +1881,7 @@ def main():
     ap.add_argument("--notify", action="store_true", help="盘中巡检，触发才推钉钉")
     ap.add_argument("--close", action="store_true", help="收盘总结 + 下一交易日预判")
     ap.add_argument("--site", action="store_true", help="生成看板 docs/ashare.html")
+    ap.add_argument("--backtest", action="store_true", help="指数因子 IC 与择时回测")
     ap.add_argument("--watch", action="store_true", help="本地循环盯盘")
     ap.add_argument("--dry-run", action="store_true", help="配合 --notify/--close：只打印不发送")
     ap.add_argument("--force", action="store_true", help="忽略交易时段/交易日检查")
@@ -1503,6 +1894,8 @@ def main():
         return cmd_close(cfg, args)
     if args.site:
         return cmd_site(cfg, args)
+    if args.backtest:
+        return cmd_backtest(cfg, args)
     if args.watch:
         return cmd_watch(cfg, args)
     ap.print_help()
