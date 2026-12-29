@@ -1,69 +1,135 @@
 {
   "dates": {
     "2026-12-29": {
-      "300996": {
-        "price": 11.58,
+      "002491": {
+        "price": 13.54,
         "factors": {
-          "capital": 69.4,
+          "capital": 96.3,
+          "momentum": 99.9,
+          "volume": 100.0,
+          "sector": 100.0,
+          "technical": 60.0,
+          "news": 50.0
+        }
+      },
+      "002439": {
+        "price": 19.36,
+        "factors": {
+          "capital": 100.0,
+          "momentum": 100.0,
+          "volume": 64.3,
+          "sector": 72.0,
+          "technical": 100.0,
+          "news": 50.0
+        }
+      },
+      "002396": {
+        "price": 26.29,
+        "factors": {
+          "capital": 98.1,
+          "momentum": 100.0,
+          "volume": 100.0,
+          "sector": 100.0,
+          "technical": 20.0,
+          "news": 50.0
+        }
+      },
+      "003029": {
+        "price": 25.96,
+        "factors": {
+          "capital": 98.0,
+          "momentum": 100.0,
+          "volume": 70.0,
+          "sector": 72.0,
+          "technical": 80.0,
+          "news": 40.0
+        }
+      },
+      "000066": {
+        "price": 13.32,
+        "factors": {
+          "capital": 100.0,
+          "momentum": 99.9,
+          "volume": 69.5,
+          "sector": 72.0,
+          "technical": 20.0,
+          "news": 67.6
+        }
+      },
+      "002583": {
+        "price": 9.94,
+        "factors": {
+          "capital": 87.6,
+          "momentum": 99.6,
+          "volume": 50.0,
+          "sector": 100.0,
+          "technical": 20.0,
+          "news": 40.0
+        }
+      },
+      "300213": {
+        "price": 6.42,
+        "factors": {
+          "capital": 57.9,
+          "momentum": 51.6,
+          "volume": 100.0,
+          "sector": 100.0,
+          "technical": 60.0,
+          "news": 50.0
+        }
+      },
+      "603496": {
+        "price": 21.29,
+        "factors": {
+          "capital": 69.9,
           "momentum": 100.0,
           "volume": 100.0,
           "sector": 72.0,
-          "technical": 100.0,
+          "technical": 20.0,
+          "news": 50.0
+        }
+      },
+      "300996": {
+        "price": 11.58,
+        "factors": {
+          "capital": 69.5,
+          "momentum": 100.0,
+          "volume": 100.0,
+          "sector": 72.0,
+          "technical": 20.0,
           "news": 50.0
         }
       },
       "300386": {
         "price": 16.81,
         "factors": {
-          "capital": 82.6,
+          "capital": 83.0,
           "momentum": 99.9,
           "volume": 75.0,
           "sector": 72.0,
-          "technical": 100.0,
+          "technical": 20.0,
           "news": 50.0
         }
       },
-      "000721": {
-        "price": 8.67,
+      "601360": {
+        "price": 10.09,
         "factors": {
-          "capital": 98.7,
-          "momentum": 100.0,
-          "volume": 64.3,
+          "capital": 81.8,
+          "momentum": 72.3,
+          "volume": 79.8,
           "sector": 72.0,
-          "technical": 60.0,
+          "technical": 20.0,
           "news": 50.0
         }
       },
       "688561": {
         "price": 37.62,
         "factors": {
-          "capital": 50.2,
+          "capital": 50.5,
           "momentum": 100.0,
           "volume": 100.0,
           "sector": 72.0,
-          "technical": 100.0,
-          "news": 50.0
-        }
-      },
-      "300369": {
-        "price": 18.02,
-        "factors": {
-          "capital": 63.9,
-          "momentum": 77.2,
-          "volume": 80.7,
-          "sector": 72.0,
-          "technical": 100.0,
-          "news": 50.0
-        }
-      },
-      "688244": {
-        "price": 19.07,
-        "factors": {
-          "capital": 36.4,
-          "momentum": 100.0,
-          "volume": 100.0,
-          "sector": 72.0,
-          "technical": 100.0,
+          "technical": 20.0,
           "news": 50.0
         }
       },
@@ -74,85 +140,19 @@
           "momentum": 100.0,
           "volume": 75.0,
           "sector": 72.0,
-          "technical": 80.0,
-          "news": 50.0
-        }
-      },
-      "300213": {
-        "price": 6.47,
-        "factors": {
-          "capital": 61.9,
-          "momentum": 55.9,
-          "volume": 100.0,
-          "sector": 100.0,
-          "technical": 60.0,
-          "news": 50.0
-        }
-      },
-      "603496": {
-        "price": 21.29,
-        "factors": {
-          "capital": 69.8,
-          "momentum": 100.0,
-          "volume": 100.0,
-          "sector": 72.0,
-          "technical": 40.0,
-          "news": 50.0
-        }
-      },
-      "603169": {
-        "price": 6.91,
-        "factors": {
-          "capital": 72.7,
-          "momentum": 100.0,
-          "volume": 100.0,
-          "sector": 0.0,
-          "technical": 80.0,
-          "news": 30.0
-        }
-      },
-      "300779": {
-        "price": 26.99,
-        "factors": {
-          "capital": 69.0,
-          "momentum": 100.0,
-          "volume": 100.0,
-          "sector": 0.0,
           "technical": 20.0,
-          "news": 70.0
+          "news": 50.0
         }
       },
-      "301165": {
-        "price": 74.8,
+      "300502": {
+        "price": 163.86,
         "factors": {
-          "capital": 36.7,
-          "momentum": 59.2,
-          "volume": 72.5,
+          "capital": 93.4,
+          "momentum": 19.2,
+          "volume": 61.8,
           "sector": 100.0,
           "technical": 20.0,
-          "news": 50.0
-        }
-      },
-      "600271": {
-        "price": 7.66,
-        "factors": {
-          "capital": 70.0,
-          "momentum": 100.0,
-          "volume": 100.0,
-          "sector": 0.0,
-          "technical": 20.0,
-          "news": 50.0
-        }
-      },
-      "002935": {
-        "price": 15.59,
-        "factors": {
-          "capital": 67.6,
-          "momentum": 100.0,
-          "volume": 100.0,
-          "sector": 0.0,
-          "technical": 20.0,
-          "news": 50.0
+          "news": 40.0
         }
       }
     }

@@ -1259,6 +1259,46 @@
       "reasons": [
         "**【P2 预警】大资金关注 · 天孚通信(300394)** 主力净流入+4.76亿（占+12.9%），涨+5.49%，所属通信设备"
       ]
+    },
+    {
+      "id": "cn-20261229112233-601360",
+      "market": "cn",
+      "ts": "2026-12-29T11:22:33.792781+08:00",
+      "symbol": "601360",
+      "name": "三六零",
+      "secid": "1.601360",
+      "direction": 1,
+      "direction_label": "做多/看多",
+      "price": 10.09,
+      "score": 66.0,
+      "level": "P2",
+      "confidence": 73.0,
+      "tags": [
+        "大涨",
+        "主力大幅流入",
+        "资金雷达观察池"
+      ],
+      "checks": {
+        "1d": {
+          "hours": 24,
+          "ret": null,
+          "done": false
+        },
+        "3d": {
+          "hours": 72,
+          "ret": null,
+          "done": false
+        },
+        "5d": {
+          "hours": 120,
+          "ret": null,
+          "done": false
+        }
+      },
+      "category": "digest",
+      "reasons": [
+        "主力净占比 +11.2%"
+      ]
     }
   ]
 }
