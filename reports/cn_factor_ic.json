@@ -1,0 +1,62 @@
+{
+  "ts": "2026-12-29 10:36",
+  "market": "cn",
+  "horizon_days": 5,
+  "factor_ic": {
+    "trend": {
+      "ic": -0.0109,
+      "samples": 1180
+    },
+    "momentum": {
+      "ic": -0.0355,
+      "samples": 1180
+    },
+    "rsi": {
+      "ic": -0.027,
+      "samples": 1180
+    },
+    "volume": {
+      "ic": 0.0123,
+      "samples": 1180
+    }
+  },
+  "backtest": {
+    "indices": [
+      {
+        "name": "上证指数",
+        "strategy_pct": -9.31,
+        "buy_hold_pct": -8.84,
+        "max_dd_pct": -15.5,
+        "trades": 16,
+        "winrate": 25.0
+      },
+      {
+        "name": "深证成指",
+        "strategy_pct": -11.82,
+        "buy_hold_pct": -22.88,
+        "max_dd_pct": -14.32,
+        "trades": 17,
+        "winrate": 11.8
+      },
+      {
+        "name": "创业板指",
+        "strategy_pct": -14.38,
+        "buy_hold_pct": -29.11,
+        "max_dd_pct": -19.39,
+        "trades": 19,
+        "winrate": 21.1
+      },
+      {
+        "name": "科创50",
+        "strategy_pct": 13.85,
+        "buy_hold_pct": -16.19,
+        "max_dd_pct": -39.25,
+        "trades": 10,
+        "winrate": 30.0
+      }
+    ],
+    "trades": 62,
+    "winrate": 21.0,
+    "avg_win_pct": -0.3
+  }
+}
