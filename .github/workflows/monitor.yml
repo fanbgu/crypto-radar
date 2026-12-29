@@ -60,17 +60,23 @@ jobs:
           else
             git commit -m "chore: 更新盯盘数据 [skip ci] $(TZ=Asia/Shanghai date '+%Y-%m-%d %H:%M')"
             # 生成文件冲突时以本次最新数据为准；失败自动重试，避免并发运行互相踩踏
-            for i in 1 2 3; do
+            pushed=0
+            for i in 1 2 3 4 5; do
               git fetch origin main
               if ! git rebase -X theirs origin/main; then
                 git rebase --abort 2>/dev/null || true
-                sleep 2
+                sleep 3
                 continue
               fi
               if git push origin HEAD:main; then
+                pushed=1
                 echo "pushed"
                 break
               fi
-              sleep 3
+              sleep $((RANDOM % 3 + 3))
             done
+            if [ "$pushed" != "1" ]; then
+              echo "::error::数据推送失败（多次重试仍冲突），本轮看板未更新"
+              exit 1
+            fi
           fi

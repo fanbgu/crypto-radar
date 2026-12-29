@@ -35,16 +35,21 @@ jobs:
       - name: 安装依赖
         run: pip install -r requirements.txt
 
-      - name: 盘中巡检（仅强信号/异动时推钉钉）
+      - name: 盘中巡检（仅强信号/异动时推钉钉；手动触发强制运行一轮并刷新看板）
         if: github.event_name == 'workflow_dispatch' || github.event.schedule == '*/5 1-7 * * 1-5'
         env:
           DINGTALK_WEBHOOK: ${{ secrets.DINGTALK_WEBHOOK }}
           DINGTALK_SECRET: ${{ secrets.DINGTALK_SECRET }}
           CRYPTO_RADAR_KEY: ${{ secrets.CRYPTO_RADAR_KEY }}
-        run: python cnradar.py --notify
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            python cnradar.py --notify --force
+          else
+            python cnradar.py --notify
+          fi
 
       - name: 收盘总结 + 下一交易日预判
-        if: github.event_name == 'workflow_dispatch' || github.event.schedule == '10 7 * * 1-5'
+        if: github.event.schedule == '10 7 * * 1-5'
         env:
           DINGTALK_WEBHOOK: ${{ secrets.DINGTALK_WEBHOOK }}
           DINGTALK_SECRET: ${{ secrets.DINGTALK_SECRET }}
@@ -61,17 +66,23 @@ jobs:
           else
             git commit -m "chore: 更新A股盯盘数据 [skip ci] $(TZ=Asia/Shanghai date '+%Y-%m-%d %H:%M')"
             # 生成文件冲突时以本次最新数据为准；失败自动重试
-            for i in 1 2 3; do
+            pushed=0
+            for i in 1 2 3 4 5; do
               git fetch origin main
               if ! git rebase -X theirs origin/main; then
                 git rebase --abort 2>/dev/null || true
-                sleep 2
+                sleep 3
                 continue
               fi
               if git push origin HEAD:main; then
+                pushed=1
                 echo "pushed"
                 break
               fi
-              sleep 3
+              sleep $((RANDOM % 3 + 3))
             done
+            if [ "$pushed" != "1" ]; then
+              echo "::error::A股数据推送失败（多次重试仍冲突），本轮看板未更新"
+              exit 1
+            fi
           fi

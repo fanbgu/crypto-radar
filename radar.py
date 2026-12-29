@@ -77,10 +77,32 @@ RUN_UI_JS = r"""
     pstep.textContent=txt;
   }
   function finish(ok,msg){
-    busy=false; btn.disabled=false; btn.textContent='\u25b6 \u7acb\u5373\u8fd0\u884c\u4e00\u8f6e';
     if(pollTimer){ clearTimeout(pollTimer); pollTimer=null; }
-    if(ok){ show(100,'\u2705 '+msg,'#3ddc97'); setTimeout(function(){ location.replace(location.pathname+'?t='+Date.now()); }, 1800); }
-    else { show(0,'\u274c '+msg,'#f85149'); }
+    if(ok){
+      busy=true; btn.disabled=true; btn.textContent='\u23f3 \u66f4\u65b0\u770b\u677f\u2026';
+      show(100,'\u2705 '+msg,'#3ddc97');
+      waitForPage(0);
+    } else {
+      busy=false; btn.disabled=false; btn.textContent='\u25b6 \u7acb\u5373\u8fd0\u884c\u4e00\u8f6e';
+      show(0,'\u274c '+msg,'#f85149');
+    }
+  }
+  function waitForPage(tries){
+    if(tries>=30){
+      busy=false; btn.disabled=false; btn.textContent='\u25b6 \u7acb\u5373\u8fd0\u884c\u4e00\u8f6e';
+      show(96,'\u23f3 \u4e91\u7aef\u5df2\u6267\u884c\u5b8c\u6210\uff0c\u770b\u677f\u90e8\u7f72\u8f83\u6162\uff1b\u8bf7 1~2 \u5206\u949f\u540e\u518d\u70b9\u300c\u5237\u65b0\u9875\u9762\u300d','#d29922');
+      return;
+    }
+    show(94,'\u23f3 \u4e91\u7aef\u5df2\u5b8c\u6210\uff0c\u7b49\u5f85 GitHub Pages \u90e8\u7f72\u65b0\u770b\u677f\u2026','#58a6ff');
+    fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
+      var m=t.match(/\u66f4\u65b0\u4e8e\s*([0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}(?::[0-9]{2})?)/);
+      if(m && m[1]!==TS){
+        show(100,'\u2705 \u770b\u677f\u5df2\u66f4\u65b0\uff0c\u6b63\u5728\u5237\u65b0\u2026','#3ddc97');
+        setTimeout(function(){ location.replace(location.pathname+'?t='+Date.now()); },800);
+        return;
+      }
+      setTimeout(function(){ waitForPage(tries+1); },4000);
+    }).catch(function(){ setTimeout(function(){ waitForPage(tries+1); },4000); });
   }
   function poll(startedAt, runId, tries){
     var p = runId ? gh('/actions/runs/'+runId) : gh('/actions/workflows/'+WF+'.yml/runs?event=workflow_dispatch&per_page=5');
