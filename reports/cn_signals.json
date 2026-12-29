@@ -591,6 +591,261 @@
       "reasons": [
         "**【P2 预警/关注｜置信度 68.3】个股异动 · 同有科技(300302)** 涨+9.66%，现价20.78，主力净流入+0.28亿，评分64.2｜主力大幅流入"
       ]
+    },
+    {
+      "id": "cn-20261229095412-688561",
+      "market": "cn",
+      "ts": "2026-12-29T09:54:12.226433+08:00",
+      "symbol": "688561",
+      "name": "奇安信-U",
+      "secid": "1.688561",
+      "direction": 1,
+      "direction_label": "做多/看多",
+      "price": 36.21,
+      "score": 93.5,
+      "level": "P1",
+      "confidence": 78.0,
+      "tags": [
+        "大涨",
+        "站上MA20",
+        "均线多头",
+        "20日新高",
+        "RSI66健康",
+        "主力大幅流入",
+        "个股异动"
+      ],
+      "checks": {
+        "1d": {
+          "hours": 24,
+          "ret": null,
+          "done": false
+        },
+        "3d": {
+          "hours": 72,
+          "ret": null,
+          "done": false
+        },
+        "5d": {
+          "hours": 120,
+          "ret": null,
+          "done": false
+        }
+      },
+      "category": "strong",
+      "reasons": [
+        "**【P1 强信号｜置信度 78.0】个股异动 · 奇安信-U(688561)** 涨+15.50%，现价36.21，主力净流入+1.46亿，评分93.5｜大涨/站上MA20/均线多头"
+      ]
+    },
+    {
+      "id": "cn-20261229095412-002708",
+      "market": "cn",
+      "ts": "2026-12-29T09:54:12.226433+08:00",
+      "symbol": "002708",
+      "name": "光洋股份",
+      "secid": "0.002708",
+      "direction": 1,
+      "direction_label": "做多/看多",
+      "price": 30.38,
+      "score": 78.9,
+      "level": "P2",
+      "confidence": 72.0,
+      "tags": [
+        "涨停",
+        "站上MA20",
+        "RSI54健康",
+        "主力大幅流入",
+        "涨停"
+      ],
+      "checks": {
+        "1d": {
+          "hours": 24,
+          "ret": null,
+          "done": false
+        },
+        "3d": {
+          "hours": 72,
+          "ret": null,
+          "done": false
+        },
+        "5d": {
+          "hours": 120,
+          "ret": null,
+          "done": false
+        }
+      },
+      "category": "strong",
+      "reasons": [
+        "**【P2 预警/关注｜置信度 72.0】涨停 · 光洋股份(002708)** 封板 +9.99%，主力净流入+2.38亿，所属汽车零部件"
+      ]
+    },
+    {
+      "id": "cn-20261229095412-603169",
+      "market": "cn",
+      "ts": "2026-12-29T09:54:12.226433+08:00",
+      "symbol": "603169",
+      "name": "兰石重装",
+      "secid": "1.603169",
+      "direction": 1,
+      "direction_label": "做多/看多",
+      "price": 6.91,
+      "score": 78.1,
+      "level": "P2",
+      "confidence": 71.5,
+      "tags": [
+        "涨停",
+        "站上MA20",
+        "20日新高",
+        "RSI58健康",
+        "主力大幅流入",
+        "涨停"
+      ],
+      "checks": {
+        "1d": {
+          "hours": 24,
+          "ret": null,
+          "done": false
+        },
+        "3d": {
+          "hours": 72,
+          "ret": null,
+          "done": false
+        },
+        "5d": {
+          "hours": 120,
+          "ret": null,
+          "done": false
+        }
+      },
+      "category": "strong",
+      "reasons": [
+        "**【P2 预警/关注｜置信度 71.5】涨停 · 兰石重装(603169)** 封板 +10.03%，主力净流入+1.18亿，所属专用设备"
+      ]
+    },
+    {
+      "id": "cn-20261229095412-000032",
+      "market": "cn",
+      "ts": "2026-12-29T09:54:12.226433+08:00",
+      "symbol": "000032",
+      "name": "深桑达Ａ",
+      "secid": "0.000032",
+      "direction": 1,
+      "direction_label": "做多/看多",
+      "price": 11.81,
+      "score": 74.7,
+      "level": "P2",
+      "confidence": 69.8,
+      "tags": [
+        "涨停",
+        "站上MA20",
+        "RSI58健康",
+        "主力大幅流入",
+        "涨停"
+      ],
+      "checks": {
+        "1d": {
+          "hours": 24,
+          "ret": null,
+          "done": false
+        },
+        "3d": {
+          "hours": 72,
+          "ret": null,
+          "done": false
+        },
+        "5d": {
+          "hours": 120,
+          "ret": null,
+          "done": false
+        }
+      },
+      "category": "strong",
+      "reasons": [
+        "**【P2 预警/关注｜置信度 69.8】涨停 · 深桑达Ａ(000032)** 封板 +9.96%，主力净流入+1.27亿，所属专业工程"
+      ]
+    },
+    {
+      "id": "cn-20261229095412-300779",
+      "market": "cn",
+      "ts": "2026-12-29T09:54:12.226433+08:00",
+      "symbol": "300779",
+      "name": "惠城环保",
+      "secid": "0.300779",
+      "direction": 1,
+      "direction_label": "做多/看多",
+      "price": 26.99,
+      "score": 72.9,
+      "level": "P2",
+      "confidence": 69.0,
+      "tags": [
+        "涨停",
+        "站上MA20",
+        "RSI60健康",
+        "主力大幅流入",
+        "涨停"
+      ],
+      "checks": {
+        "1d": {
+          "hours": 24,
+          "ret": null,
+          "done": false
+        },
+        "3d": {
+          "hours": 72,
+          "ret": null,
+          "done": false
+        },
+        "5d": {
+          "hours": 120,
+          "ret": null,
+          "done": false
+        }
+      },
+      "category": "strong",
+      "reasons": [
+        "**【P2 预警/关注｜置信度 69.0】涨停 · 惠城环保(300779)** 封板 +20.01%，主力净流入+0.77亿，所属环境治理"
+      ]
+    },
+    {
+      "id": "cn-20261229095412-002048",
+      "market": "cn",
+      "ts": "2026-12-29T09:54:12.226433+08:00",
+      "symbol": "002048",
+      "name": "宁波华翔",
+      "secid": "0.002048",
+      "direction": 1,
+      "direction_label": "做多/看多",
+      "price": 21.31,
+      "score": 71.5,
+      "level": "P2",
+      "confidence": 68.2,
+      "tags": [
+        "涨停",
+        "站上MA20",
+        "RSI65健康",
+        "主力大幅流入",
+        "涨停"
+      ],
+      "checks": {
+        "1d": {
+          "hours": 24,
+          "ret": null,
+          "done": false
+        },
+        "3d": {
+          "hours": 72,
+          "ret": null,
+          "done": false
+        },
+        "5d": {
+          "hours": 120,
+          "ret": null,
+          "done": false
+        }
+      },
+      "category": "strong",
+      "reasons": [
+        "**【P2 预警/关注｜置信度 68.2】涨停 · 宁波华翔(002048)** 封板 +10.02%，主力净流入+0.80亿，所属汽车零部件"
+      ]
     }
   ]
 }
