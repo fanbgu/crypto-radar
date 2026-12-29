@@ -2591,7 +2591,12 @@ def ai_cn_daily_review(snap, fc, cfg, force=False):
 
     date = snap.get("date") or now_cn().strftime("%Y-%m-%d")
     cached = load_cn_llm_review(date)
-    if cached.get("text") and cached.get("source") == "llm" and not force:
+    try:
+        cached_hour = int(str(cached.get("ts", ""))[11:13] or 0)
+    except Exception:
+        cached_hour = 0
+    # 只复用“收盘后（15 点以后）生成的大模型版本”，避免盘中测试/预览缓存被收盘任务误用
+    if cached.get("text") and cached.get("source") == "llm" and cached_hour >= 15 and not force:
         return cached
     s = snap["sentiment"]
     flow = snap.get("flow") or {}
@@ -2673,6 +2678,11 @@ def cmd_close(cfg, args):
         compute_and_save_stock_ic(cfg)
     except Exception as e:
         print(f"[cn] 滚动IC计算失败: {e}", file=sys.stderr)
+    try:
+        # 收盘后用最新日K重训 LightGBM，让下一交易日的 ML 概率保持最新；失败沿用旧模型
+        cmd_ml(cfg, args)
+    except Exception as e:
+        print(f"[cn] 收盘 ML 重训失败(沿用旧模型): {e}", file=sys.stderr)
     fc = build_forecast(snap)
     p1 = phase1_cfg(cfg)
     hist_path = signal_history_file("cn")
