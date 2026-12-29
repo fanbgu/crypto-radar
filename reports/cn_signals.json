@@ -846,6 +846,253 @@
       "reasons": [
         "**【P2 预警/关注｜置信度 68.2】涨停 · 宁波华翔(002048)** 封板 +10.02%，主力净流入+0.80亿，所属汽车零部件"
       ]
+    },
+    {
+      "id": "cn-20261229105145-002396",
+      "market": "cn",
+      "ts": "2026-12-29T10:51:45.317737+08:00",
+      "symbol": "002396",
+      "name": "星网锐捷",
+      "secid": "0.002396",
+      "direction": 1,
+      "direction_label": "做多/看多",
+      "price": 26.29,
+      "score": 64.1,
+      "level": "P2",
+      "confidence": 70.8,
+      "tags": [
+        "涨停",
+        "站上MA20",
+        "RSI55健康",
+        "主力大幅流入",
+        "涨停"
+      ],
+      "checks": {
+        "1d": {
+          "hours": 24,
+          "ret": null,
+          "done": false
+        },
+        "3d": {
+          "hours": 72,
+          "ret": null,
+          "done": false
+        },
+        "5d": {
+          "hours": 120,
+          "ret": null,
+          "done": false
+        }
+      },
+      "category": "strong",
+      "reasons": [
+        "**【P2 预警/关注｜置信度 70.8】涨停 · 星网锐捷(002396)** 封板 +10.00%，主力净流入+7.74亿，所属"
+      ]
+    },
+    {
+      "id": "cn-20261229105145-002491",
+      "market": "cn",
+      "ts": "2026-12-29T10:51:45.317737+08:00",
+      "symbol": "002491",
+      "name": "通鼎互联",
+      "secid": "0.002491",
+      "direction": 1,
+      "direction_label": "做多/看多",
+      "price": 13.54,
+      "score": 64.1,
+      "level": "P2",
+      "confidence": 70.8,
+      "tags": [
+        "涨停",
+        "站上MA20",
+        "RSI54健康",
+        "主力大幅流入",
+        "涨停"
+      ],
+      "checks": {
+        "1d": {
+          "hours": 24,
+          "ret": null,
+          "done": false
+        },
+        "3d": {
+          "hours": 72,
+          "ret": null,
+          "done": false
+        },
+        "5d": {
+          "hours": 120,
+          "ret": null,
+          "done": false
+        }
+      },
+      "category": "strong",
+      "reasons": [
+        "**【P2 预警/关注｜置信度 70.8】涨停 · 通鼎互联(002491)** 封板 +9.99%，主力净流入+5.07亿，所属"
+      ]
+    },
+    {
+      "id": "cn-20261229105145-603926",
+      "market": "cn",
+      "ts": "2026-12-29T10:51:45.317737+08:00",
+      "symbol": "603926",
+      "name": "铁流股份",
+      "secid": "1.603926",
+      "direction": 1,
+      "direction_label": "做多/看多",
+      "price": 31.71,
+      "score": 60.4,
+      "level": "P2",
+      "confidence": 70.2,
+      "tags": [
+        "涨停",
+        "站上MA20",
+        "均线多头",
+        "RSI78健康",
+        "主力大幅流入",
+        "涨停"
+      ],
+      "checks": {
+        "1d": {
+          "hours": 24,
+          "ret": null,
+          "done": false
+        },
+        "3d": {
+          "hours": 72,
+          "ret": null,
+          "done": false
+        },
+        "5d": {
+          "hours": 120,
+          "ret": null,
+          "done": false
+        }
+      },
+      "category": "strong",
+      "reasons": [
+        "**【P2 预警/关注｜置信度 70.2】涨停 · 铁流股份(603926)** 封板 +9.99%，主力净流入+1.64亿，所属"
+      ]
+    },
+    {
+      "id": "cn-20261229105145-002553",
+      "market": "cn",
+      "ts": "2026-12-29T10:51:45.317737+08:00",
+      "symbol": "002553",
+      "name": "南方精工",
+      "secid": "0.002553",
+      "direction": 1,
+      "direction_label": "做多/看多",
+      "price": 16.41,
+      "score": 58.5,
+      "level": "P2",
+      "confidence": 69.2,
+      "tags": [
+        "涨停",
+        "站上MA20",
+        "均线多头",
+        "主力大幅流入",
+        "涨停"
+      ],
+      "checks": {
+        "1d": {
+          "hours": 24,
+          "ret": null,
+          "done": false
+        },
+        "3d": {
+          "hours": 72,
+          "ret": null,
+          "done": false
+        },
+        "5d": {
+          "hours": 120,
+          "ret": null,
+          "done": false
+        }
+      },
+      "category": "strong",
+      "reasons": [
+        "**【P2 预警/关注｜置信度 69.2】涨停 · 南方精工(002553)** 封板 +9.99%，主力净流入+2.09亿，所属"
+      ]
+    },
+    {
+      "id": "cn-20261229105145-002197",
+      "market": "cn",
+      "ts": "2026-12-29T10:51:45.317737+08:00",
+      "symbol": "002197",
+      "name": "证通电子",
+      "secid": "0.002197",
+      "direction": 1,
+      "direction_label": "做多/看多",
+      "price": 8.58,
+      "score": 53.4,
+      "level": "P2",
+      "confidence": 65.5,
+      "tags": [
+        "涨停",
+        "主力大幅流入",
+        "涨停"
+      ],
+      "checks": {
+        "1d": {
+          "hours": 24,
+          "ret": null,
+          "done": false
+        },
+        "3d": {
+          "hours": 72,
+          "ret": null,
+          "done": false
+        },
+        "5d": {
+          "hours": 120,
+          "ret": null,
+          "done": false
+        }
+      },
+      "category": "strong",
+      "reasons": [
+        "**【P2 预警/关注｜置信度 65.5】涨停 · 证通电子(002197)** 封板 +10.00%，主力净流入+5.55亿，所属"
+      ]
+    },
+    {
+      "id": "cn-20261229105145-IDX399006",
+      "market": "cn",
+      "ts": "2026-12-29T10:51:45.317737+08:00",
+      "symbol": "IDX399006",
+      "name": "创业板指",
+      "secid": "0.399006",
+      "direction": 1,
+      "direction_label": "做多/看多",
+      "price": 2210.21,
+      "score": 50.0,
+      "level": "P2",
+      "confidence": 60.0,
+      "tags": [
+        "指数异动"
+      ],
+      "checks": {
+        "1d": {
+          "hours": 24,
+          "ret": null,
+          "done": false
+        },
+        "3d": {
+          "hours": 72,
+          "ret": null,
+          "done": false
+        },
+        "5d": {
+          "hours": 120,
+          "ret": null,
+          "done": false
+        }
+      },
+      "category": "alert",
+      "reasons": [
+        "**【P2 预警】指数异动 · 创业板指** 急拉 +0.84%（现涨跌 +0.72%，报 2210.21）"
+      ]
     }
   ]
 }
