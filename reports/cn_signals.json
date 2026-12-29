@@ -1093,6 +1093,172 @@
       "reasons": [
         "**【P2 预警】指数异动 · 创业板指** 急拉 +0.84%（现涨跌 +0.72%，报 2210.21）"
       ]
+    },
+    {
+      "id": "cn-20261229110451-300386",
+      "market": "cn",
+      "ts": "2026-12-29T11:04:51.136685+08:00",
+      "symbol": "300386",
+      "name": "飞天诚信",
+      "secid": "0.300386",
+      "direction": 1,
+      "direction_label": "做多/看多",
+      "price": 16.81,
+      "score": 84.2,
+      "level": "P1",
+      "confidence": 82.1,
+      "tags": [
+        "涨停",
+        "站上MA20",
+        "均线多头",
+        "20日新高",
+        "RSI64健康",
+        "主力大幅流入",
+        "涨停"
+      ],
+      "checks": {
+        "1d": {
+          "hours": 24,
+          "ret": null,
+          "done": false
+        },
+        "3d": {
+          "hours": 72,
+          "ret": null,
+          "done": false
+        },
+        "5d": {
+          "hours": 120,
+          "ret": null,
+          "done": false
+        }
+      },
+      "category": "strong",
+      "reasons": [
+        "**【P1 强信号｜置信度 82.1】涨停 · 飞天诚信(300386)** 封板 +19.99%，主力净流入+2.06亿，所属计算机设备"
+      ]
+    },
+    {
+      "id": "cn-20261229110451-603496",
+      "market": "cn",
+      "ts": "2026-12-29T11:04:51.136685+08:00",
+      "symbol": "603496",
+      "name": "恒为科技",
+      "secid": "1.603496",
+      "direction": 1,
+      "direction_label": "做多/看多",
+      "price": 21.29,
+      "score": 75.7,
+      "level": "P2",
+      "confidence": 76.6,
+      "tags": [
+        "涨停",
+        "站上MA20",
+        "主力大幅流入",
+        "涨停"
+      ],
+      "checks": {
+        "1d": {
+          "hours": 24,
+          "ret": null,
+          "done": false
+        },
+        "3d": {
+          "hours": 72,
+          "ret": null,
+          "done": false
+        },
+        "5d": {
+          "hours": 120,
+          "ret": null,
+          "done": false
+        }
+      },
+      "category": "strong",
+      "reasons": [
+        "**【P2 预警/关注｜置信度 76.6】涨停 · 恒为科技(603496)** 封板 +10.03%，主力净流入+0.96亿，所属计算机设备"
+      ]
+    },
+    {
+      "id": "cn-20261229110451-688060",
+      "market": "cn",
+      "ts": "2026-12-29T11:04:51.136685+08:00",
+      "symbol": "688060",
+      "name": "云涌科技",
+      "secid": "1.688060",
+      "direction": 1,
+      "direction_label": "做多/看多",
+      "price": 37.13,
+      "score": 75.4,
+      "level": "P2",
+      "confidence": 76.5,
+      "tags": [
+        "涨停",
+        "站上MA20",
+        "20日新高",
+        "RSI66健康",
+        "主力大幅流入",
+        "涨停"
+      ],
+      "checks": {
+        "1d": {
+          "hours": 24,
+          "ret": null,
+          "done": false
+        },
+        "3d": {
+          "hours": 72,
+          "ret": null,
+          "done": false
+        },
+        "5d": {
+          "hours": 120,
+          "ret": null,
+          "done": false
+        }
+      },
+      "category": "strong",
+      "reasons": [
+        "**【P2 预警/关注｜置信度 76.5】涨停 · 云涌科技(688060)** 封板 +20.01%，主力净流入+0.10亿，所属计算机设备"
+      ]
+    },
+    {
+      "id": "cn-20261229110451-300394",
+      "market": "cn",
+      "ts": "2026-12-29T11:04:51.136685+08:00",
+      "symbol": "300394",
+      "name": "天孚通信",
+      "secid": "0.300394",
+      "direction": 1,
+      "direction_label": "做多/看多",
+      "price": 134.08,
+      "score": 50.0,
+      "level": "P2",
+      "confidence": 55.0,
+      "tags": [
+        "主力净流入新进前10"
+      ],
+      "checks": {
+        "1d": {
+          "hours": 24,
+          "ret": null,
+          "done": false
+        },
+        "3d": {
+          "hours": 72,
+          "ret": null,
+          "done": false
+        },
+        "5d": {
+          "hours": 120,
+          "ret": null,
+          "done": false
+        }
+      },
+      "category": "alert",
+      "reasons": [
+        "**【P2 预警】大资金关注 · 天孚通信(300394)** 主力净流入+4.76亿（占+12.9%），涨+5.49%，所属通信设备"
+      ]
     }
   ]
 }
