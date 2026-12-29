@@ -165,6 +165,7 @@ P1_DEFAULTS = {
     "cooldown_min": {"strong": 120, "alert": 30, "high_winrate": 60, "other": 30},
     "p1_min_confidence": 72,
     "p2_min_confidence": 55,
+    "max_push_events": 6,
     "history_max": 300,
 }
 
@@ -1422,6 +1423,17 @@ def cmd_notify(md, cfg, args, symbols):
             continue
         tags = [tag for _, tag in active]
         events.append((sym, a, tags, active, grade))
+
+    # 单轮最多推 max_push_events 条：优先 P1、置信度高；其余记入冷却避免下一轮补推刷屏
+    max_push = int(p1.get("max_push_events", 6))
+    if len(events) > max_push:
+        events.sort(key=lambda x: (0 if x[4] == "P1" else 1, -float(x[1].get("confidence", 0))))
+        dropped = events[max_push:]
+        events = events[:max_push]
+        for sym, a, tags, active, grade in dropped:
+            for cat, _ in active:
+                cooldown[f"{sym}:{cat}"] = now.isoformat()
+        print(f"[notify] 触发过多，本轮只推前 {max_push} 条，其余 {len(dropped)} 条已抑制", file=sys.stderr)
 
     if not events:
         if not args.dry_run:

@@ -937,6 +937,13 @@ def cmd_notify(cfg, args):
             return False
 
     active_events = [e for e in events if e["grade"] in ("P1", "P2") and not _cooling(e["key"], e["category"])]
+    max_push = int(p1.get("max_push_events", 6))
+    dropped_events = []
+    if len(active_events) > max_push:
+        active_events.sort(key=lambda e: (0 if e["grade"] == "P1" else 1, -float(e.get("confidence", 0))))
+        dropped_events = active_events[max_push:]
+        active_events = active_events[:max_push]
+        print(f"[cn-notify] 触发过多，本轮只推前 {max_push} 条，其余 {len(dropped_events)} 条已抑制", file=sys.stderr)
 
     new_state = {
         "date": snap["date"],
@@ -949,6 +956,9 @@ def cmd_notify(cfg, args):
         "alerted": p_alerted,
         "_cooldown": cooldown,
     }
+    for e in dropped_events:
+        new_state["alerted"][e["key"]] = snap["ts"]
+        new_state["_cooldown"][e["key"]] = now.isoformat()
 
     # 盘中巡检顺便刷新 A股看板，让手机上能看到最新信号卡/成绩单
     try:

@@ -19,6 +19,7 @@
     "cooldown_min": {"strong": 120, "alert": 30, "high_winrate": 60, "other": 30},
     "p1_min_confidence": 72,
     "p2_min_confidence": 55,
+    "max_push_events": 6,
     "history_max": 300
   },
   "watch_interval_sec": 15,
