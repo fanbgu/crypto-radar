@@ -54,7 +54,9 @@ CN_CFG_DEFAULT = {
         "p1_per_round": 1,
         "p1_daily_max": 4,
         "digest_top_boards": 3,
-        "digest_top_stocks": 3,
+        "digest_top_stocks": 10,
+        "opportunity_backup_max": 2,
+        "opportunity_backup_min_score": 58,
     },
     "site_total_stocks": 10,
     "site_top_boards": 8,
@@ -1823,25 +1825,70 @@ def _board_leader(snap, name):
     return "—"
 
 
+def _opp_ok(s, snap, min_score):
+    """机会池基础门槛：上涨但未涨停/未追高、主力净流入为正、评分达标、站上MA20、有计划。"""
+    if not isinstance(s, dict) or not s.get("plan"):
+        return False
+    lim = limit_pct(s["code"])
+    if s.get("chg", 0) <= 0 or s.get("chg", 0) >= lim - 0.3 or s.get("chg", 0) >= 9.5:
+        return False
+    if float(s.get("main_net", 0) or 0) <= 0 or float(s.get("score", 0) or 0) < min_score:
+        return False
+    t = s.get("tech") or {}
+    if t.get("ok") and float(s.get("price", 0) or 0) < float(t.get("ma20", 0) or 0):
+        return False
+    if not t.get("ok") and float((s.get("factor_scores") or {}).get("technical", 0) or 0) < 20:
+        return False
+    return True
+
+
+def _opp_sort_key(s):
+    ml = s.get("ml") or {}
+    mlp = float(ml.get("prob", 0) or 0) if ml.get("active") else 0.0
+    return (float(s.get("score", 0) or 0), float(s.get("confidence", 0) or 0), mlp)
+
+
 def rank_opportunities(snap, topn=3):
-    """筛选“可参考机会”：不追涨停/追高，要求资金为正、技术面在 MA20 上方且评分达标。"""
-    out = []
+    """严格机会：不追涨停/追高，要求资金为正、技术面在 MA20 上方且评分达标。"""
     min_score = 58.0 if snap.get("stocks_source") == "sina" else 65.0
-    for s in snap.get("strong_stocks") or []:
-        lim = limit_pct(s["code"])
-        if s["chg"] <= 0 or s["chg"] >= lim - 0.3 or s["chg"] >= 9.5:
-            continue
-        if float(s.get("main_net", 0)) <= 0 or float(s.get("score", 0)) < min_score:
-            continue
-        t = s.get("tech") or {}
-        if t.get("ok") and float(s.get("price", 0)) < float(t.get("ma20", 0)):
-            continue
-        if not t.get("ok") and float((s.get("factor_scores") or {}).get("technical", 0)) < 20:
-            continue
-        if not s.get("plan"):
-            continue
-        out.append(s)
+    out = [s for s in (snap.get("strong_stocks") or []) if _opp_ok(s, snap, min_score)]
+    out.sort(key=_opp_sort_key, reverse=True)
     return out[:topn]
+
+
+def rank_cn_opportunities(snap, ncfg=None):
+    """页面/资金雷达展示用机会池：严格机会优先；不足展示上限时，用备选观察前 N 只补位并标记。"""
+    ncfg = ncfg or cn_notify_cfg({})
+    limit = max(1, int(ncfg.get("digest_top_stocks", 10)))
+    backup_max = max(0, int(ncfg.get("opportunity_backup_max", 2)))
+    strict_min = 58.0 if snap.get("stocks_source") == "sina" else 65.0
+    backup_min = float(ncfg.get("opportunity_backup_min_score", 58.0))
+    # 备用源本身已把严格门槛降到 58，此时备选门槛再下探 6 分，保证备选池有意义
+    if backup_min >= strict_min:
+        backup_min = max(45.0, strict_min - 6.0)
+    stocks = [s for s in (snap.get("strong_stocks") or []) if isinstance(s, dict)]
+    strict = sorted([s for s in stocks if _opp_ok(s, snap, strict_min)], key=_opp_sort_key, reverse=True)
+    picked = []
+    picked_codes = set()
+    for s in strict[:limit]:
+        d = dict(s)
+        d["is_backup"] = False
+        d["opp_label"] = "严格机会"
+        picked.append(d)
+        picked_codes.add(s.get("code"))
+    if len(picked) < limit and backup_max > 0:
+        slots = min(backup_max, limit - len(picked))
+        backup = sorted(
+            [s for s in stocks if s.get("code") not in picked_codes and _opp_ok(s, snap, backup_min)],
+            key=_opp_sort_key, reverse=True,
+        )
+        for s in backup[:slots]:
+            d = dict(s)
+            d["is_backup"] = True
+            d["opp_label"] = "备选观察个股"
+            picked.append(d)
+            picked_codes.add(s.get("code"))
+    return picked
 
 
 def eligible_p1(s, snap, ncfg):
@@ -1914,7 +1961,7 @@ def build_intraday_digest(snap, cfg):
     risk = cn_risk_assessment(snap)
     zt = snap.get("zt") or {}
     pb = int(ncfg.get("digest_top_boards", 3))
-    ps = int(ncfg.get("digest_top_stocks", 3))
+    ps = int(ncfg.get("digest_top_stocks", 10))
     head = f"### CryptoRadar·A股资金雷达 · {snap['ts'][5:16]}"
     if flow.get("ok"):
         flow_txt = (f"两市主力 **{flow['main']/1e8:+.1f}亿**（超大单 {flow['super']/1e8:+.1f}亿 / 大单 {flow['big']/1e8:+.1f}亿）")
@@ -1944,8 +1991,12 @@ def build_intraday_digest(snap, cfg):
         )
     if not (snap.get("strong_boards") or []):
         lines.append("暂无板块数据")
-    lines += ["", f"**个股机会 Top{ps}（排除涨停/追高）**"]
-    opps = rank_opportunities(snap, ps)
+    lines += ["", f"**个股机会 Top{ps}（严格机会优先，不足由备选观察补位，排除涨停/追高）**"]
+    opps = rank_cn_opportunities(snap, ncfg)
+    n_strict = sum(1 for x in opps if not x.get("is_backup"))
+    n_backup = len(opps) - n_strict
+    if opps:
+        lines.append(f"> 严格机会 {n_strict} 只｜备选观察个股 {n_backup} 只" + ("（备选为放宽条件的补位标的，仅供参考）" if n_backup else ""))
     for i, x in enumerate(opps, 1):
         pl = x.get("plan") or {}
         fs = x.get("factor_scores") or {}
@@ -1959,8 +2010,9 @@ def build_intraday_digest(snap, cfg):
         ml = x.get("ml") or {}
         ml_txt = f"｜ML次日上涨概率 {float(ml.get('prob', 0))*100:.0f}%" if ml.get("active") else ""
         news = x.get("news") or {}
+        mark = "【备选观察个股】" if x.get("is_backup") else "【严格机会】"
         lines += [
-            f"{i}. **{x['name']}（{x['code']}）**｜评分 {x.get('score')}｜置信度 {x.get('confidence')}｜{x.get('level_label', '-')}{ml_txt}",
+            f"{i}. {mark}**{x['name']}（{x['code']}）**｜评分 {x.get('score')}｜置信度 {x.get('confidence')}｜{x.get('level_label', '-')}{ml_txt}",
             f"   因子：{fs_txt}{ur_txt}",
             f"   逻辑：{'；'.join(x.get('reasons', [])[:2]) or '资金+趋势综合居前'}｜风险：{'；'.join(x.get('risks', [])[:2]) or '—'}",
         ]
@@ -1971,7 +2023,7 @@ def build_intraday_digest(snap, cfg):
             f"   失效：{x.get('invalidation', pl.get('invalidation', '-'))}",
         ]
     if not opps:
-        lines.append("暂无符合“不追高”条件的机会，保持观察。")
+        lines.append("暂无符合“不追高”条件的严格机会，备选观察池也暂无合格标的，保持观察。")
     deg = []
     if snap.get("boards_cached"):
         deg.append(f"板块使用缓存（{snap.get('boards_cache_ts') or '上次'}）")
@@ -2088,7 +2140,7 @@ def cmd_notify(cfg, args):
     }
 
     # 第三阶段：对 P1 与观察池个股做公告标题 AI 摘要（当天缓存，失败不影响主流程）
-    ai_targets = ([p1_pick] if p1_pick else []) + rank_opportunities(snap, int(ncfg.get("digest_top_stocks", 3)))
+    ai_targets = ([p1_pick] if p1_pick else []) + rank_cn_opportunities(snap, ncfg)[:5]
     seen_ai = set()
     for s_ai in ai_targets:
         if not s_ai or s_ai.get("code") in seen_ai:
@@ -2102,7 +2154,7 @@ def cmd_notify(cfg, args):
     # 盘中巡检顺便刷新 A股看板，让手机上能看到最新资金面/机会卡/成绩单
     try:
         (BASE / "docs").mkdir(exist_ok=True)
-        (BASE / "docs" / "ashare.html").write_text(build_site_html(dict(snap), None), encoding="utf-8")
+        (BASE / "docs" / "ashare.html").write_text(build_site_html(dict(snap), None, None, cfg), encoding="utf-8")
     except Exception as e:
         print(f"[cn-notify] 看板刷新失败(不影响推送): {e}", file=sys.stderr)
     try:
@@ -2152,11 +2204,12 @@ def cmd_notify(cfg, args):
         if ok:
             pushed_any = True
             new_state["last_digest_ts"] = snap["ts"]
-            for opp in rank_opportunities(snap, int(ncfg.get("digest_top_stocks", 3))):
+            for opp in rank_cn_opportunities(snap, ncfg):
                 record_signal(
                     sig_hist, "cn", opp["code"], opp["name"], 1, opp["price"], opp["score"],
                     opp.get("level", "P2"), opp.get("confidence", 50.0),
-                    (opp.get("tags") or [])[:6] + ["资金雷达观察池"], ts=now, secid=opp.get("secid"),
+                    (opp.get("tags") or [])[:6] + ["资金雷达观察池"] + (["备选观察个股"] if opp.get("is_backup") else []),
+                    ts=now, secid=opp.get("secid"),
                     max_records=p1["history_max"],
                     extra={"category": "digest", "reasons": opp.get("reasons", [])[:3]},
                 )
@@ -2698,7 +2751,7 @@ def cmd_close(cfg, args):
     (reports / "cn-close.md").write_text(md, encoding="utf-8")
     (reports / "cn-latest.md").write_text(md, encoding="utf-8")
     (BASE / "docs").mkdir(exist_ok=True)
-    (BASE / "docs" / "ashare.html").write_text(build_site_html(snap, fc, review), encoding="utf-8")
+    (BASE / "docs" / "ashare.html").write_text(build_site_html(snap, fc, review, cfg), encoding="utf-8")
     print(f"[cn-close] 已生成 reports/cn-close.md 与 docs/ashare.html")
     title = f"CryptoRadar A股收盘总结 {snap['date']}"
     text = _close_push_text(snap, fc)
@@ -2732,7 +2785,7 @@ def cmd_site(cfg, args):
     (BASE / "reports").mkdir(exist_ok=True)
     (BASE / "docs").mkdir(exist_ok=True)
     (BASE / "reports" / "cn-latest.md").write_text(build_close_markdown(snap, fc), encoding="utf-8")
-    (BASE / "docs" / "ashare.html").write_text(build_site_html(snap, fc), encoding="utf-8")
+    (BASE / "docs" / "ashare.html").write_text(build_site_html(snap, fc, None, cfg), encoding="utf-8")
     print(f"[cn-site] 已生成 docs/ashare.html")
     return 0
 
@@ -2779,9 +2832,11 @@ def cn_risk_assessment(snap):
             "zt": zt_n, "dt": dt_n}
 
 
-def build_site_html(snap, fc=None, review=None):
+def build_site_html(snap, fc=None, review=None, cfg=None):
     from html import escape
 
+    ncfg = cn_notify_cfg(cfg or {})
+    opp_topn = max(1, int(ncfg.get("digest_top_stocks", 10) or 10))
     s = snap["sentiment"]
     tone_c = {"多": "#16c784", "偏多": "#3ddc97", "中性": "#9aa4b2", "偏空": "#ff9f6b", "空": "#ea3943"}.get(s["tone"], "#9aa4b2")
     summary = summarize_signal_history(load_signal_history(signal_history_file("cn")), "cn")
@@ -2851,6 +2906,62 @@ def build_site_html(snap, fc=None, review=None):
             f'<div class="sm">主力 {b["main_net"]/1e8:+.1f}亿 · 占比 {b["main_pct"]:+.1f}% · 3日 {b.get("main_net_3d", b["main_net"])/1e8:+.1f}亿({b.get("flow_pos_days_3d", 0)}/{b.get("flow_days_3d", 1)}日流入) · {b["up"]}/{b["down"]}家</div></div>'
             f'<div class="right"><div style="color:{c};font-weight:700">{b["chg"]:+.2f}%</div><div class="sc">{b["score"]}分</div></div></div>'
         )
+
+    opps = rank_cn_opportunities(snap, ncfg)
+    n_strict = sum(1 for x in opps if not x.get("is_backup"))
+    n_backup = len(opps) - n_strict
+    opp_rows = []
+    for i, x in enumerate(opps, 1):
+        c = "#ea3943" if float(x.get("chg", 0) or 0) >= 0 else "#16c784"
+        conf = x.get("confidence", 50)
+        conf_lbl = x.get("confidence_label", confidence_label(conf))
+        if x.get("is_backup"):
+            tags = '<span class="tg" style="color:#f0883e;border:1px solid #f0883e;font-weight:700">备选观察个股</span>'
+        else:
+            tags = '<span class="tg" style="color:#58a6ff;border:1px solid #58a6ff">严格机会</span>'
+        tags += f'<span class="tg">置信度 {conf}（{escape(conf_lbl)}）</span>'
+        mlx = x.get("ml") or {}
+        if mlx.get("active"):
+            tags += f'<span class="tg" style="color:#58a6ff;border:1px solid #58a6ff">ML次日上涨 {float(mlx.get("prob", 0))*100:.0f}%</span>'
+        tags += "".join(f'<span class="tg">{escape(t)}</span>' for t in (x.get("tags") or [])[:3])
+        fs = x.get("factor_scores") or {}
+        fs_txt = ""
+        if fs:
+            fs_txt = (
+                f'<div class="sm" style="margin-top:5px">因子：资金 {fs.get("capital", 0):.0f}｜动量 {fs.get("momentum", 0):.0f}｜'
+                f'量能 {fs.get("volume", 0):.0f}｜板块 {fs.get("sector", 0):.0f}｜技术 {fs.get("technical", 0):.0f}｜公告 {fs.get("news", 50):.0f}</div>'
+            )
+        reason_txt = "；".join(str(r) for r in (x.get("reasons") or [])[:2]) or "资金+趋势综合居前"
+        reason_line = f'<div class="sm" style="margin-top:5px">逻辑：{escape(reason_txt)}</div>'
+        backup_line = (
+            '<div class="sm" style="color:#f0883e;margin-top:4px">备选观察个股（补位）：上涨、未涨停、主力净流入为正、评分≥58、站上MA20；仅补足展示位，优先级低于严格机会</div>'
+            if x.get("is_backup") else ""
+        )
+        pl = x.get("plan") or {}
+        plan_line = ""
+        if pl:
+            plan_line = (
+                f'<div class="sm" style="margin-top:5px">计划：{escape(str(pl.get("direction", "-")))}｜入场 {escape(str(pl.get("entry", "-")))}｜'
+                f'止损 {escape(str(pl.get("stop", "-")))}｜目标 {escape(str(pl.get("tp1", "-")))}/{escape(str(pl.get("tp2", "-")))}｜仓位 {escape(str(pl.get("position", "-")))}</div>'
+            )
+        opp_rows.append(
+            f'<div class="card2"><div class="top"><div><b>{i}. {escape(str(x.get("name", "")))}</b> <span class="code">{escape(str(x.get("code", "")))}</span>'
+            f'<div class="sm">{escape(str(x.get("industry", "—")))}｜主力 {float(x.get("main_net", 0) or 0)/1e8:+.2f}亿｜量比 {float(x.get("vol_ratio", 0) or 0):.1f}｜换手 {float(x.get("turnover", 0) or 0):.1f}%</div></div>'
+            f'<div class="right"><div style="color:{c};font-weight:700;font-size:15px">{float(x.get("chg", 0) or 0):+.2f}%</div>'
+            f'<div class="sm">{float(x.get("price", 0) or 0):.2f} · {x.get("score", 0)}分</div></div></div>'
+            f'<div class="tgs">{tags}</div>{backup_line}{fs_txt}{reason_line}{plan_line}</div>'
+        )
+    opp_summary = (
+        f'<div class="sm" style="margin-bottom:6px">严格机会 {n_strict} 只｜备选观察个股 {n_backup} 只'
+        + ('（备选仅补位展示，条件低于严格机会）' if n_backup else '')
+        + '</div>'
+    )
+    opp_html = (
+        f'<div class="panel"><h2>🎯 个股机会 Top{opp_topn}（严格优先）</h2>'
+        + opp_summary
+        + (''.join(opp_rows) or '<div class="sm">暂无符合条件的机会，保持观察</div>')
+        + '</div>'
+    )
 
     stock_rows = []
     for i, x in enumerate(snap["strong_stocks"][:10], 1):
@@ -2974,13 +3085,15 @@ h1{{font-size:18px;margin:0 0 4px}} h2{{font-size:15px;margin:0 0 10px}} .sub{{f
 {''.join(board_rows) or '<div class="sm">暂无数据</div>'}
 </div>
 
+{opp_html}
+
 <div class="panel"><h2>🔥 强势个股 Top10</h2>
 {''.join(stock_rows) or '<div class="sm">暂无数据</div>'}
 </div>
 {fc_html}
 {review_html}
 {history_html}
-<div class="foot">⚠️ 以上分数、交易计划、预判与 AI 复盘均由公开行情数据自动计算/生成，仅用于学习研究，不构成任何投资建议。股市有风险，决策需独立判断。<br>模型：情绪分 = 指数/主力资金/涨停情绪/赚钱效应/成长/ETF资金/融资余额加权；个股 = 资金/动量/量能换手/主线板块/技术面/公告舆情 6 因子（支持滚动 IC 调权）+ LightGBM 日K价量模型（滚动训练、样本外通过才启用）；板块含近 3 日资金延续性；风险面板综合情绪、涨跌停、主力资金、ETF 与融资变化给出仓位上限参考；公告与每日复盘支持大模型摘要（失败自动降级规则）。</div>
+<div class="foot">⚠️ 以上分数、交易计划、预判与 AI 复盘均由公开行情数据自动计算/生成，仅用于学习研究，不构成任何投资建议。股市有风险，决策需独立判断。<br>模型：情绪分 = 指数/主力资金/涨停情绪/赚钱效应/成长/ETF资金/融资余额加权；个股 = 资金/动量/量能换手/主线板块/技术面/公告舆情 6 因子（支持滚动 IC 调权）+ LightGBM 日K价量模型（滚动训练、样本外通过才启用）；板块含近 3 日资金延续性；风险面板综合情绪、涨跌停、主力资金、ETF 与融资变化给出仓位上限参考；公告与每日复盘支持大模型摘要（失败自动降级规则）。<br>个股机会：严格机会优先，最多展示 Top10；严格机会不足时用备选观察个股补位（最多补 2 只，条件为上涨、未涨停、主力净流入为正、评分≥58、站上 MA20），并明确标注「备选观察个股」。</div>
 </body></html>
 """
 
