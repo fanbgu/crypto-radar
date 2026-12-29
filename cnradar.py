@@ -120,9 +120,11 @@ def _get_json(url, params, timeout=15, tries=5):
             urls += [
                 "https://80.push2.eastmoney.com" + suffix,
                 "https://push2delay.eastmoney.com" + suffix,
+                "https://push2delay.eastmoney.com" + suffix,
+                "https://push2delay.eastmoney.com" + suffix,
             ]
     for i in range(tries):
-        target = urls[i % len(urls)] if len(urls) > 1 else url
+        target = urls[min(i, len(urls) - 1)] if len(urls) > 1 else url
         try:
             _throttle()
             r = _SESSION.get(target, params=params, timeout=timeout, verify=True)
