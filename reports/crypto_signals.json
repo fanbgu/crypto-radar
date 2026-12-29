@@ -181,6 +181,50 @@
       "risks": [
         "多头拥挤（拥挤度 77）：追多性价比低"
       ]
+    },
+    {
+      "id": "crypto-20261229190148-DOGE/USDT",
+      "market": "crypto",
+      "ts": "2026-12-29T19:01:48.200299+08:00",
+      "symbol": "DOGE/USDT",
+      "name": "DOGE/USDT",
+      "secid": null,
+      "direction": -1,
+      "direction_label": "做空/看空",
+      "price": 0.04602,
+      "score": 34.4,
+      "level": "P2",
+      "confidence": 79.7,
+      "tags": [
+        "跌破近20根1h低点 0.0462"
+      ],
+      "checks": {
+        "1h": {
+          "hours": 1,
+          "ret": null,
+          "done": false
+        },
+        "4h": {
+          "hours": 4,
+          "ret": null,
+          "done": false
+        },
+        "1d": {
+          "hours": 24,
+          "ret": null,
+          "done": false
+        }
+      },
+      "horizon": "4小时~2个交易日",
+      "reasons": [
+        "LightGBM 未来24小时上涨概率 37%",
+        "资金费率：资金费率中性",
+        "量能：缩量回调",
+        "RSI：RSI 28 超卖，或有反弹"
+      ],
+      "risks": [
+        "暂无极端风险因子"
+      ]
     }
   ]
 }
