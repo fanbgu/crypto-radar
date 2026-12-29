@@ -419,13 +419,20 @@ _PUSH2_ALIASES = ["8.push2", "20.push2", "39.push2", "40.push2", "45.push2", "47
                   "48.push2", "49.push2", "53.push2", "55.push2", "58.push2", "59.push2",
                   "60.push2", "2.push2", "80.push2", "push2delay"]
 _PUSH2_LAST_GOOD = [None]
+_PUSH2_COOLDOWN_UNTIL = [0.0]
 
 
 def _get_json(url, params, timeout=10, tries=8):
     """带节流 + 重试 + 多备用节点（东财单节点会断连/502，数字子域名各自独立可用）"""
     last = None
     urls = [url]
-    if url.startswith("https://push2.eastmoney.com"):
+    is_push2 = url.startswith("https://push2.eastmoney.com")
+    if is_push2:
+        # 整组节点都连不上时先熔断 180 秒，避免同一次任务里每个接口都重复慢重试
+        if time.time() < _PUSH2_COOLDOWN_UNTIL[0]:
+            raise RuntimeError(f"{url} 请求失败: 东财节点暂不可用（熔断中）")
+        timeout = min(timeout, 8)
+        tries = min(tries, 5)
         suffix = url[len("https://push2.eastmoney.com"):]
         urls += [f"https://{h}.eastmoney.com{suffix}" for h in _PUSH2_ALIASES]
     if len(urls) > 1:
@@ -449,6 +456,8 @@ def _get_json(url, params, timeout=10, tries=8):
                 _PUSH2_LAST_GOOD[0] = None
             if i < tries - 1:
                 time.sleep(min(3.0, 0.6 * (i + 1)))
+    if is_push2:
+        _PUSH2_COOLDOWN_UNTIL[0] = time.time() + 180
     raise RuntimeError(f"{url} 请求失败: {last}")
 
 
