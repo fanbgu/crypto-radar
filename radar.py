@@ -157,6 +157,333 @@ def now_cn():
     return datetime.now(cn)
 
 
+# ----------------------------------------------------------------------------
+# 第一阶段：统一信号卡 / 市场状态 / 信号分级 / 冷却去重 / 信号成绩单
+# ----------------------------------------------------------------------------
+P1_DEFAULTS = {
+    "enabled": True,
+    "cooldown_min": {"strong": 120, "alert": 30, "high_winrate": 60, "other": 30},
+    "p1_min_confidence": 72,
+    "p2_min_confidence": 55,
+    "history_max": 300,
+}
+
+
+def phase1_cfg(cfg):
+    d = json.loads(json.dumps(P1_DEFAULTS))
+    u = (cfg or {}).get("phase1") or {}
+    if isinstance(u, dict):
+        for k, v in u.items():
+            if isinstance(v, dict) and isinstance(d.get(k), dict):
+                d[k].update(v)
+            else:
+                d[k] = v
+    return d
+
+
+def _clip100(x, lo=0.0, hi=100.0):
+    return max(lo, min(hi, float(x)))
+
+
+def _confidence(strength_score, alignment, regime_fit):
+    """置信度 0~100：50% 分数强度 + 25% 多周期共振 + 25% 市场状态契合度。
+    alignment 为 0~1，regime_fit 为 0~100。
+    说明：第一阶段是规则化置信度，后续第二阶段会用历史胜率校准。"""
+    return round(_clip100(0.50 * strength_score + 0.25 * float(alignment) * 100 + 0.25 * float(regime_fit)), 1)
+
+
+def confidence_label(c):
+    if c >= 75:
+        return "高"
+    if c >= 55:
+        return "中"
+    return "低"
+
+
+def level_label(lv):
+    return {"P1": "P1 强信号", "P2": "P2 预警/关注", "P3": "P3 观察"}.get(lv, lv)
+
+
+def crypto_regime(analyses):
+    """用 BTC（或第一个标的）判断加密大盘状态：risk_on / range / risk_off"""
+    if not analyses:
+        return {"code": "range", "label": "震荡/分化", "vol": "中", "btc_score": 50.0, "fit_long": 60, "fit_short": 60}
+    btc = next((a for a in analyses if str(a.get("symbol", "")).startswith("BTC")), analyses[0])
+    s4 = btc["timeframes"]["trend"]["score"]
+    s1 = btc["timeframes"]["main"]["score"]
+    atr_pct = btc["atr"] / btc["price"] * 100 if btc.get("price") else 0.0
+    vol = "高" if atr_pct >= 2.0 else ("低" if atr_pct <= 0.6 else "中")
+    if s4 >= 60 and s1 >= 55:
+        code, label, fit_long, fit_short = "risk_on", "风险偏好上行", 100, 20
+    elif s4 <= 40 and s1 <= 45:
+        code, label, fit_long, fit_short = "risk_off", "风险偏好下行", 20, 100
+    else:
+        code, label, fit_long, fit_short = "range", "震荡/分化", 60, 60
+    return {
+        "code": code,
+        "label": label,
+        "vol": vol,
+        "btc_score": btc["score"],
+        "fit_long": fit_long,
+        "fit_short": fit_short,
+    }
+
+
+def apply_crypto_phase1(analyses, cfg):
+    """给每个加密分析结果挂上：置信度、P1/P2/P3、市场状态、理由/风险、失效条件。"""
+    if not analyses:
+        return {}
+    p1 = phase1_cfg(cfg)
+    th = cfg["thresholds"]
+    weights = cfg.get("weights", {"trend": 0.35, "main": 0.40, "entry": 0.25})
+    regime = crypto_regime(analyses)
+    for a in analyses:
+        score = a["score"]
+        label = a["label"]
+        if score >= th["bull"]:
+            direction = 1
+        elif score <= th["bear"]:
+            direction = -1
+        else:
+            direction = 0
+        align = 0.0
+        if direction:
+            for k, w in weights.items():
+                s = a["timeframes"][k]["score"]
+                if (direction > 0 and s >= 50) or (direction < 0 and s <= 50):
+                    align += float(w)
+        else:
+            align = 0.5
+        strength = 50 + abs(score - 50) * 1.5 if direction else 50
+        fit = regime["fit_long"] if direction > 0 else (regime["fit_short"] if direction < 0 else 50)
+        conf = _confidence(strength, align, fit)
+        tf = a["timeframes"]["main"]
+        parts = tf["parts"]
+        reasons = [f"{p['name']}：{p['note']}" for p in sorted(parts, key=lambda p: -(p["pts"] / max(p["max"], 1)))[:3]]
+        risks = []
+        if direction > 0 and a["rsi"] >= 75:
+            risks.append(f"RSI {a['rsi']:.0f} 超买")
+        if direction < 0 and a["rsi"] <= 25:
+            risks.append(f"RSI {a['rsi']:.0f} 超卖")
+        if a.get("funding"):
+            fr = a["funding"]["rate"]
+            if direction > 0 and fr >= 0.0005:
+                risks.append("资金费率偏高，多头拥挤")
+            if direction < 0 and fr <= -0.0005:
+                risks.append("资金费率深负，空头拥挤")
+        if direction and fit <= 30:
+            risks.append(f"与大盘状态冲突（{regime['label']}）")
+        if regime.get("vol") == "高":
+            risks.append("波动率偏高")
+        if not risks:
+            risks.append("暂无极端风险因子")
+
+        lv = "P3"
+        if direction and conf >= p1["p1_min_confidence"] and label in ("强烈看多", "强烈看空") and fit >= 50:
+            lv = "P1"
+        elif direction and (conf >= p1["p2_min_confidence"] or label in ("强烈看多", "强烈看空")):
+            lv = "P2"
+
+        plan = a["plan"]
+        if plan.get("direction") != "观望":
+            plan["risk_reward"] = float(cfg.get("risk", {}).get("tp1_r", 1.5))
+            ema20 = _finite(tf["df"].iloc[-1].get("ema20"), a["price"])
+            if direction >= 0:
+                plan["invalidation"] = f"收盘跌破止损 {fmt_price(plan['stop'])}，或 1h 收盘跌破 EMA20（约 {fmt_price(ema20)}）"
+            else:
+                plan["invalidation"] = f"收盘突破止损 {fmt_price(plan['stop'])}，或 1h 收盘收复 EMA20（约 {fmt_price(ema20)}）"
+        else:
+            up = fmt_price(a["break_up_level"]) if a.get("break_up_level") else "-"
+            dn = fmt_price(a["break_down_level"]) if a.get("break_down_level") else "-"
+            plan["invalidation"] = f"观望：突破 {up} 再考虑转多，跌破 {dn} 转空"
+        a.update(
+            {
+                "direction_code": direction,
+                "confidence": conf,
+                "confidence_label": confidence_label(conf),
+                "level": lv,
+                "level_label": level_label(lv),
+                "regime": regime,
+                "reasons": reasons,
+                "risks": risks,
+                "invalidation": plan.get("invalidation", ""),
+                "horizon": "4小时~2个交易日",
+            }
+        )
+    return regime
+
+
+# ---------------------------- 信号成绩单 ----------------------------
+HORIZONS = {
+    "crypto": [("1h", 1), ("4h", 4), ("1d", 24)],
+    "cn": [("1d", 24), ("3d", 72), ("5d", 120)],
+}
+
+
+def signal_history_file(market):
+    return BASE / "reports" / ("crypto_signals.json" if market == "crypto" else "cn_signals.json")
+
+
+def load_signal_history(path):
+    p = Path(path)
+    if p.exists():
+        try:
+            j = json.loads(p.read_text(encoding="utf-8"))
+            if isinstance(j, dict) and isinstance(j.get("signals"), list):
+                return j
+        except Exception:
+            pass
+    return {"signals": []}
+
+
+def save_signal_history(path, hist):
+    p = Path(path)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps(hist, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+def record_signal(hist, market, symbol, name, direction, price, score, level, confidence, tags, ts=None, secid=None,
+                  dedupe_min=10, max_records=300, extra=None):
+    """记录一条提醒信号；同标的短时间重复只记一次，避免成绩单被刷屏污染。"""
+    now_dt = ts or now_cn()
+    try:
+        entry = float(price)
+    except Exception:
+        return False
+    if entry <= 0:
+        return False
+    for old in reversed(hist.get("signals", [])[-30:]):
+        if old.get("market") == market and old.get("symbol") == symbol:
+            try:
+                ot = datetime.fromisoformat(old["ts"])
+                if ot.tzinfo is None:
+                    ot = ot.replace(tzinfo=cn)
+                if abs((now_dt - ot).total_seconds()) < dedupe_min * 60:
+                    return False
+            except Exception:
+                pass
+    checks = {label: {"hours": hours, "ret": None, "done": False} for label, hours in HORIZONS.get(market, [])}
+    rec = {
+        "id": f"{market}-{now_dt.strftime('%Y%m%d%H%M%S')}-{symbol}",
+        "market": market,
+        "ts": now_dt.isoformat(),
+        "symbol": symbol,
+        "name": name or symbol,
+        "secid": secid,
+        "direction": int(direction),
+        "direction_label": "做多/看多" if int(direction) >= 0 else "做空/看空",
+        "price": round(entry, 8),
+        "score": round(float(score), 1),
+        "level": level,
+        "confidence": round(float(confidence), 1),
+        "tags": list(tags or []),
+        "checks": checks,
+    }
+    if extra:
+        rec.update(extra)
+    hist.setdefault("signals", []).append(rec)
+    if len(hist["signals"]) > max_records:
+        hist["signals"] = hist["signals"][-max_records:]
+    return True
+
+
+def update_signal_history(hist, market, price_map, now=None, max_records=300):
+    """用当前价格给已到期检查点评分：做多按涨幅、看空按跌幅，返回是否有更新。"""
+    now_dt = now or now_cn()
+    if now_dt.tzinfo is None:
+        now_dt = now_dt.replace(tzinfo=cn)
+    changed = False
+    for s in hist.get("signals", []):
+        if s.get("market") != market:
+            continue
+        px = (price_map or {}).get(s.get("symbol"))
+        if not px or not s.get("price"):
+            continue
+        try:
+            entry = float(s["price"])
+            px = float(px)
+        except Exception:
+            continue
+        if entry <= 0 or px <= 0:
+            continue
+        checks = s.get("checks") or {}
+        for label, cp in checks.items():
+            if cp.get("done"):
+                continue
+            try:
+                ts = datetime.fromisoformat(s.get("ts", ""))
+                if ts.tzinfo is None:
+                    ts = ts.replace(tzinfo=cn)
+            except Exception:
+                continue
+            if (now_dt - ts).total_seconds() / 3600.0 < float(cp.get("hours", 0) or 0):
+                continue
+            d = int(s.get("direction", 1))
+            ret = (px / entry - 1) * 100 if d >= 0 else (entry / px - 1) * 100
+            cp["ret"] = round(ret, 2)
+            cp["done"] = True
+            cp["evaluated_at"] = now_dt.isoformat()
+            changed = True
+    if len(hist.get("signals", [])) > max_records:
+        hist["signals"] = hist["signals"][-max_records:]
+        changed = True
+    return changed
+
+
+def summarize_signal_history(hist, market):
+    sigs = [s for s in hist.get("signals", []) if s.get("market") == market]
+    out = {"total": len(sigs), "horizons": {}, "levels": {}, "recent": list(reversed(sigs[-8:]))}
+    labels = [label for label, _ in HORIZONS.get(market, [])]
+    for label in labels:
+        rets = []
+        for s in sigs:
+            cp = (s.get("checks") or {}).get(label) or {}
+            if cp.get("done") and cp.get("ret") is not None:
+                rets.append(float(cp["ret"]))
+        wins = sum(1 for r in rets if r > 0)
+        out["horizons"][label] = {
+            "n": len(rets),
+            "wins": wins,
+            "winrate": round(wins / len(rets) * 100, 1) if rets else None,
+            "avg_ret": round(sum(rets) / len(rets), 2) if rets else None,
+        }
+    for lv in ("P1", "P2", "P3"):
+        cnt = sum(1 for s in sigs if s.get("level") == lv)
+        if cnt:
+            out["levels"][lv] = {"total": cnt}
+    return out
+
+
+def render_signal_summary_md(summary, title="信号成绩单"):
+    lines = [f"### {title}", "", f"- 累计记录：{summary.get('total', 0)} 条"]
+    for label, st in (summary.get("horizons") or {}).items():
+        if st.get("n"):
+            lines.append(f"- {label}：已评估 {st['n']} 条，胜率 {st['winrate']:.1f}%，平均方向收益 {st['avg_ret']:+.2f}%")
+        else:
+            lines.append(f"- {label}：暂无到期样本")
+    if summary.get("total"):
+        lines.append("- 说明：以信号记录时现价为基准；做多按涨幅、看空按跌幅计算方向收益；仅用于检验规则，不代表未来表现。")
+    return "\n".join(lines)
+
+
+def signal_summary_html(summary, title="📋 信号成绩单"):
+    from html import escape
+
+    rows = []
+    for label, st in (summary.get("horizons") or {}).items():
+        if st.get("n"):
+            txt = f"{label} 胜率 {st['winrate']:.0f}% · {st['n']}条 · 均值 {st['avg_ret']:+.2f}%"
+        else:
+            txt = f"{label} 暂无到期样本"
+        rows.append(f'<div class="sm2">{escape(txt)}</div>')
+    return (
+        f'<div class="panel"><h2>{escape(title)}</h2>'
+        f'<div class="sm2">累计记录 {summary.get("total", 0)} 条（P1/P2 提醒自动追踪，后续会按到期时间更新）</div>'
+        + "".join(rows)
+        + "</div>"
+    )
+
+
 def cw(s):
     return sum(2 if unicodedata.east_asian_width(ch) in "WF" else 1 for ch in str(s))
 
@@ -754,15 +1081,22 @@ def build_report(analyses, ai_text, cfg):
     L.append("")
     L.append("## 一、盯盘总览")
     L.append("")
-    L.append("| 币种 | 现价 | 24h% | 综合分 | 信号 | RSI(1h) | 策略 | 仓位建议 |")
-    L.append("|---|---|---|---|---|---|---|---|")
+    L.append("| 币种 | 现价 | 24h% | 综合分 | 信号 | 等级 | 置信度 | RSI(1h) | 策略 | 仓位建议 |")
+    L.append("|---|---|---|---|---|---|---|---|---|---|")
     for a in analyses:
         p = a["plan"]
         pos = "-" if p["direction"] == "观望" else f"{p['position_pct']:.1f}%"
         L.append(
-            f"| {a['symbol']} | {fmt_price(a['price'])} | {a['chg24h']:+.2f}% | {a['score']} | {a['label']} | {a['rsi']:.0f} | {p['direction']} | {pos} |"
+            f"| {a['symbol']} | {fmt_price(a['price'])} | {a['chg24h']:+.2f}% | {a['score']} | {a['label']} | "
+            f"{a.get('level_label', a.get('level', '-'))} | {a.get('confidence', '-')}({a.get('confidence_label', '-')}) | "
+            f"{a['rsi']:.0f} | {p['direction']} | {pos} |"
         )
     L.append("")
+    if analyses:
+        reg = analyses[0].get("regime") or {}
+        if reg:
+            L.append(f"- 大盘状态：{reg.get('label')}（BTC 综合分 {reg.get('btc_score')}，波动率 {reg.get('vol')}）；信号等级：P1 强信号 / P2 预警关注 / P3 观察。")
+            L.append("")
     if ai_text:
         L.append("## 二、AI 解读")
         L.append("")
@@ -775,6 +1109,11 @@ def build_report(analyses, ai_text, cfg):
         tf = a["timeframes"]
         L.append(f"### {a['symbol']} —— {a['label']}（{a['score']} 分）")
         L.append("")
+        L.append(f"- 信号等级：{a.get('level_label', '-')}｜置信度：{a.get('confidence', '-')}（{a.get('confidence_label', '-')}）｜建议持有周期：{a.get('horizon', '-')}")
+        if a.get("reasons"):
+            L.append("- 主要理由：" + "；".join(a["reasons"][:3]))
+        if a.get("risks"):
+            L.append("- 风险提示：" + "；".join(a["risks"][:3]))
         L.append(
             f"- 三周期得分：4h {tf['trend']['score']} / 1h {tf['main']['score']} / 15m {tf['entry']['score']}"
         )
@@ -790,8 +1129,12 @@ def build_report(analyses, ai_text, cfg):
                 f"- 仓位（账户 {cfg['risk']['account_usdt']} USDT，单笔风险 {cfg['risk']['risk_per_trade_pct']}%）：约 {p['qty']:.6g} 个，约 {p['notional']:.1f} USDT（{p['position_pct']:.1f}%）"
             )
             L.append(f"- 提示：{p['note']}")
+            if p.get("invalidation"):
+                L.append(f"- 失效条件：{p['invalidation']}")
         else:
             L.append(f"- **计划：观望** —— {p['note']}")
+            if p.get("invalidation"):
+                L.append(f"- 观察条件：{p['invalidation']}")
         L.append("- 因子明细：")
         for part in tf["main"]["parts"]:
             L.append(f"  - {part['name']} {part['pts']:g}/{part['max']:g}：{part['note']}")
@@ -860,6 +1203,7 @@ def cmd_scan(md, cfg, args, symbols):
     if not analyses:
         print("没有拿到任何数据，请检查网络或配置。")
         return 1
+    apply_crypto_phase1(analyses, cfg)
     ai_text = None
     if cfg.get("ai", {}).get("enabled", False) and not args.no_ai:
         ai_text = make_ai_comment(cfg, analyses)
@@ -972,16 +1316,30 @@ def cmd_notify(md, cfg, args, symbols):
         log(f"notify-test: {'ok' if ok else 'fail'} {msg}")
         return 0 if ok else 1
 
-    events = []
-    new_state = {}
+    # 先拉齐所有标的，才能用 BTC 判断统一大盘状态
+    analyses = []
     fail = 0
     for sym in symbols:
         try:
-            a = analyze_symbol(md, sym, cfg)
+            analyses.append(analyze_symbol(md, sym, cfg))
         except Exception as e:
             fail += 1
             print(f"[notify] {sym} 拉取失败: {e}", file=sys.stderr)
-            continue
+    if not analyses:
+        print("[notify] 所有标的数据获取失败", file=sys.stderr)
+        return 1
+    regime = apply_crypto_phase1(analyses, cfg)
+    p1 = phase1_cfg(cfg)
+    cooldown = dict(prev.get("_cooldown") or {})
+    hist_path = signal_history_file("crypto")
+    sig_hist = load_signal_history(hist_path)
+    price_map = {a["symbol"]: a["price"] for a in analyses}
+    hist_changed = update_signal_history(sig_hist, "crypto", price_map, now=now, max_records=p1["history_max"])
+
+    events_raw = []
+    new_state = {}
+    for a in analyses:
+        sym = a["symbol"]
         p = prev.get(sym) or {}
         tf = a["timeframes"]["main"]
         df = tf["df"]
@@ -1000,52 +1358,99 @@ def cmd_notify(md, cfg, args, symbols):
         }
         new_state[sym] = cur
 
-        tags = []
+        groups = []
         # ① 强烈信号
         if rules.get("strong_signals", True) and a["label"] in ("强烈看多", "强烈看空"):
-            tags.append(f"强烈信号·{a['label']}")
+            groups.append(("strong", f"强烈信号·{a['label']}"))
         # ② 高胜率（回测占优形态）
         if rules.get("high_winrate", True):
-            tags.extend(_high_winrate_tags(a))
+            for t in _high_winrate_tags(a):
+                groups.append(("high_winrate", t))
         # ③ 预警（相对上一次巡检的变化）
         if rules.get("alerts", True):
             if p:
                 if abs(a["score"] - p.get("score", a["score"])) >= rules.get("score_jump", 12):
-                    tags.append(f"分数突变 {p.get('score')}→{a['score']}")
+                    groups.append(("alert", f"分数突变 {p.get('score')}→{a['score']}"))
                 if cur["breakout_up"] and not p.get("breakout_up"):
-                    tags.append(f"突破近20根1h高点 {hist:.5g}")
+                    groups.append(("alert", f"突破近20根1h高点 {hist:.5g}"))
                 if cur["breakout_down"] and not p.get("breakout_down"):
-                    tags.append(f"跌破近20根1h低点 {hist_l:.5g}")
+                    groups.append(("alert", f"跌破近20根1h低点 {hist_l:.5g}"))
                 rhi, rlo = rules.get("rsi_high", 75), rules.get("rsi_low", 25)
                 if rsi >= rhi and p.get("rsi", 50) < rhi:
-                    tags.append(f"RSI 进入超买区 {rsi:.0f}")
+                    groups.append(("alert", f"RSI 进入超买区 {rsi:.0f}"))
                 if rsi <= rlo and p.get("rsi", 50) > rlo:
-                    tags.append(f"RSI 进入超卖区 {rsi:.0f}")
+                    groups.append(("alert", f"RSI 进入超卖区 {rsi:.0f}"))
             if _finite(tf.get("vol_ratio"), 1.0) >= rules.get("vol_spike", 3.0):
-                tags.append(f"成交量异常 量比 {tf['vol_ratio']:.1f}")
-        if tags:
-            events.append((sym, a, tags))
+                groups.append(("alert", f"成交量异常 量比 {tf['vol_ratio']:.1f}"))
+        if groups:
+            events_raw.append((sym, a, groups))
+
+    # 冷却去重 + 信号分级：默认只推 P1/P2；P3 及冷却中的事件不打扰
+    events = []
+    for sym, a, groups in events_raw:
+        active = []
+        for cat, tag in groups:
+            key = f"{sym}:{cat}"
+            cd_min = float(p1["cooldown_min"].get(cat, p1["cooldown_min"].get("other", 30)))
+            cooling = False
+            last = cooldown.get(key)
+            if last:
+                try:
+                    last_dt = datetime.fromisoformat(last)
+                    if last_dt.tzinfo is None:
+                        last_dt = last_dt.replace(tzinfo=cn)
+                    cooling = (now - last_dt).total_seconds() / 60.0 < cd_min
+                except Exception:
+                    cooling = False
+            if not cooling:
+                active.append((cat, tag))
+        if not active:
+            continue
+        cats = {c for c, _ in active}
+        dir_code = a.get("direction_code", 0)
+        reg_fit = regime.get("fit_long" if dir_code >= 0 else "fit_short", 60)
+        conf = a.get("confidence", 50)
+        if "strong" in cats and conf >= p1["p1_min_confidence"] and reg_fit >= 50:
+            grade = "P1"
+        elif ("strong" in cats or "high_winrate" in cats) and conf >= p1["p2_min_confidence"]:
+            grade = "P2"
+        elif "alert" in cats and conf >= p1["p2_min_confidence"]:
+            grade = "P2"
+        else:
+            grade = "P3"
+        if grade == "P3":
+            continue
+        tags = [tag for _, tag in active]
+        events.append((sym, a, tags, active, grade))
 
     if not events:
         if not args.dry_run:
             try:
+                new_state["_cooldown"] = cooldown
                 state_path.write_text(json.dumps(new_state, ensure_ascii=False, indent=2), encoding="utf-8")
+                if hist_changed or not hist_path.exists():
+                    save_signal_history(hist_path, sig_hist)
             except Exception as e:
                 print(f"[notify] 保存状态失败: {e}", file=sys.stderr)
-        msg = f"巡检 {len(new_state)} 币种，无触发，不推送" + ("（dry-run 未写状态）" if args.dry_run else "")
+        msg = f"巡检 {len(analyses)} 币种，无可推送的新信号（可能处于冷却/P3），不推送" + ("（dry-run 未写状态）" if args.dry_run else "")
         print(f"[notify] {ts} {msg}")
         log(msg)
         return 0
 
-    lines = [f"### CryptoRadar 盯盘推送 · {ts}", "> 触发：强烈信号 / 预警 / 回测占优形态 · 现价来自 Gate/HTX", ""]
-    for sym, a, tags in events:
+    lines = [f"### CryptoRadar 盯盘推送 · {ts}", f"> 大盘状态：{regime.get('label')}（BTC {regime.get('btc_score')} 分，波动率 {regime.get('vol')}）· 现价来自 Gate/HTX", ""]
+    for sym, a, tags, active, grade in events:
         p = a["plan"]
-        lines.append(f"**{sym}**  {'｜'.join(tags)}")
+        lines.append(f"**【{level_label(grade)}｜置信度 {a.get('confidence')}】{sym}**  {'｜'.join(tags)}")
         lines.append(f"{a['score']}分 {a['label']}｜现价 {fmt_price(a['price'])}（24h {a['chg24h']:+.2f}%）｜RSI {a['rsi']:.0f}")
+        if a.get("reasons"):
+            lines.append(f"理由：{'；'.join(a['reasons'][:2])}")
+        if a.get("risks"):
+            lines.append(f"风险：{'；'.join(a['risks'][:2])}")
         if p["direction"] != "观望":
             lines.append(
                 f"计划：{p['direction']}｜入场 {fmt_price(p['entry'])}｜止损 {fmt_price(p['stop'])}｜止盈1 {fmt_price(p['tp1'])}｜止盈2 {fmt_price(p['tp2'])}｜仓位 {p['position_pct']:.1f}%"
             )
+            lines.append(f"失效条件：{a.get('invalidation', '-')}")
         else:
             lines.append(f"计划：观望（关键位 {fmt_price(a['support'])} ~ {fmt_price(a['resistance'])}）")
         lines.append("")
@@ -1059,10 +1464,21 @@ def cmd_notify(md, cfg, args, symbols):
     print(f"[notify] {ts} 触发 {len(events)} 条，推送{'成功' if ok else '失败'}: {msg}")
     if ok:
         try:
+            for sym, a, tags, active, grade in events:
+                for cat, _ in active:
+                    cooldown[f"{sym}:{cat}"] = now.isoformat()
+                d = a.get("direction_code", 0) or 1
+                record_signal(
+                    sig_hist, "crypto", sym, sym, d, a["price"], a["score"], grade, a.get("confidence", 50),
+                    tags, ts=now, max_records=p1["history_max"],
+                    extra={"horizon": a.get("horizon", "4小时~2个交易日"), "reasons": a.get("reasons", []), "risks": a.get("risks", [])},
+                )
+            new_state["_cooldown"] = cooldown
             state_path.write_text(json.dumps(new_state, ensure_ascii=False, indent=2), encoding="utf-8")
+            save_signal_history(hist_path, sig_hist)
         except Exception as e:
             print(f"[notify] 保存状态失败: {e}", file=sys.stderr)
-    log(f"触发 {len(events)} 条: " + "; ".join(f"{s}({'/'.join(t)})" for s, _, t in events) + f" | push {'ok' if ok else 'fail ' + msg}")
+    log(f"触发 {len(events)} 条: " + "; ".join(f"{s}({g}:{'/'.join(t)})" for s, _, t, _, g in events) + f" | push {'ok' if ok else 'fail ' + msg}")
     return 0 if ok else 1
 
 
@@ -1385,6 +1801,10 @@ def build_site_html(analyses, cfg):
 
     ts = now_cn().strftime("%Y-%m-%d %H:%M")
     exs = sorted({e for a in analyses for e in a["exchanges"]})
+    regime = (analyses[0].get("regime") if analyses else {}) or {}
+    hist = load_signal_history(signal_history_file("crypto"))
+    summary = summarize_signal_history(hist, "crypto")
+    history_html = signal_summary_html(summary, "📋 加密信号成绩单")
 
     def color_of(score):
         if score >= 72:
@@ -1397,39 +1817,64 @@ def build_site_html(analyses, cfg):
             return "#ff9f6b"
         return "#ea3943"
 
+    def level_color(lv):
+        return {"P1": "#f0883e", "P2": "#58a6ff", "P3": "#8b949e"}.get(lv, "#8b949e")
+
     cards = []
     for a in analyses:
         p = a["plan"]
         c = color_of(a["score"])
         chg_c = "#16c784" if a["chg24h"] >= 0 else "#ea3943"
-        plan_html = ""
+        lv = a.get("level", "P3")
+        lv_c = level_color(lv)
+        conf = a.get("confidence", 50)
+        conf_lbl = a.get("confidence_label", confidence_label(conf))
         if p["direction"] != "观望":
             plan_html = (
                 f'<div class="plan"><div class="dir">{escape(str(p["direction"]))} · 仓位 {p["position_pct"]:.1f}%</div>'
                 f'<div class="kv"><span>入场</span><b>{escape(fmt_price(p["entry"]))}</b></div>'
                 f'<div class="kv"><span>止损</span><b>{escape(fmt_price(p["stop"]))}</b></div>'
                 f'<div class="kv"><span>止盈1</span><b>{escape(fmt_price(p["tp1"]))}</b></div>'
-                f'<div class="kv"><span>止盈2</span><b>{escape(fmt_price(p["tp2"]))}</b></div></div>'
+                f'<div class="kv"><span>止盈2</span><b>{escape(fmt_price(p["tp2"]))}</b></div>'
+                f'<div class="kv"><span>盈亏比</span><b>{p.get("risk_reward", "-")}R</b></div>'
+                f'<div class="note">失效条件：{escape(str(a.get("invalidation", "-")))}</div></div>'
             )
         else:
-            plan_html = '<div class="plan"><div class="dir mute">观望</div><div class="note">等待关键位突破</div></div>'
+            plan_html = (
+                '<div class="plan"><div class="dir mute">观望</div>'
+                f'<div class="note">等待关键位突破：{escape(str(a.get("invalidation", "-")))}</div></div>'
+            )
         fund = ""
         if a.get("funding"):
             fund = f'<span class="tag">费率 {a["funding"]["rate"]*100:.4f}%</span>'
         tf = a["timeframes"]
+        reasons = "；".join(a.get("reasons", [])[:2])
+        risks = "；".join(a.get("risks", [])[:2])
         cards.append(
             f"""<section class="card" style="border-top:3px solid {c}">
   <div class="top"><div class="sym">{escape(a['symbol'])}</div>
     <div class="score" style="color:{c}">{a['score']}<small>分</small></div></div>
   <div class="label" style="background:{c}22;color:{c}">{escape(a['label'])}</div>
+  <div class="tags"><span class="tag" style="color:{lv_c};border:1px solid {lv_c}">{escape(a.get('level_label', level_label(lv)))}</span>
+    <span class="tag">置信度 {conf}（{escape(conf_lbl)}）</span><span class="tag">周期 {escape(a.get('horizon', '-'))}</span></div>
   <div class="price-row"><span class="price">{escape(fmt_price(a['price']))}</span><span style="color:{chg_c}">{a['chg24h']:+.2f}%</span></div>
   <div class="tags"><span class="tag">RSI {a['rsi']:.0f}</span>{fund}<span class="tag">4h {tf['trend']['score']} / 1h {tf['main']['score']} / 15m {tf['entry']['score']}</span></div>
+  <div class="note" style="margin-top:7px">理由：{escape(reasons or '-')}</div>
+  <div class="note" style="color:#ff9f6b">风险：{escape(risks or '-')}</div>
   {plan_html}
   <div class="levels">支撑 {escape(f"{a['support']:.6g}")} · 压力 {escape(f"{a['resistance']:.6g}")}</div>
 </section>"""
         )
 
     body = "\n".join(cards)
+    regime_html = ""
+    if regime:
+        regime_html = (
+            f'<div class="panel"><h2>🌐 加密大盘状态</h2>'
+            f'<div class="note">当前：<b>{escape(str(regime.get("label", "-")))}</b>｜BTC 综合分 {regime.get("btc_score", "-")}｜'
+            f'1h 波动率 {escape(str(regime.get("vol", "-")))}</div>'
+            f'<div class="sm2">状态决定信号权重：风险偏好上行偏多、下行偏空、震荡分化要求多周期共振；信号等级 P1 强信号 / P2 预警关注 / P3 观察。</div></div>'
+        )
     return f"""<!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -1437,9 +1882,10 @@ def build_site_html(analyses, cfg):
 <title>CryptoRadar 盯盘看板</title>
 <style>
 *{{box-sizing:border-box}}body{{margin:0;background:#0d1117;color:#e6edf3;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;padding:14px 12px 30px;max-width:720px;margin:0 auto}}
-h1{{font-size:19px;margin:0 0 4px}} .sub{{font-size:12px;color:#8b949e;margin-bottom:12px}}
+h1{{font-size:19px;margin:0 0 4px}} h2{{font-size:15px;margin:0 0 8px}} .sub{{font-size:12px;color:#8b949e;margin-bottom:12px}}
 .grid{{display:grid;grid-template-columns:1fr;gap:10px}}@media(min-width:620px){{.grid{{grid-template-columns:1fr 1fr}}}}
-.card{{background:#161b22;border-radius:12px;padding:12px 13px;border:1px solid #21262d}}
+.card,.panel{{background:#161b22;border-radius:12px;padding:12px 13px;border:1px solid #21262d}}
+.panel{{margin-top:10px}} .sm2{{font-size:11.5px;color:#8b949e;line-height:1.7}}
 .top{{display:flex;justify-content:space-between;align-items:center}} .sym{{font-size:16px;font-weight:700}}
 .score{{font-size:26px;font-weight:800;line-height:1}} .score small{{font-size:11px;margin-left:2px;font-weight:500}}
 .label{{display:inline-block;font-size:12px;padding:2px 9px;border-radius:20px;margin-top:4px;font-weight:600}}
@@ -1449,7 +1895,7 @@ h1{{font-size:19px;margin:0 0 4px}} .sub{{font-size:12px;color:#8b949e;margin-bo
 .plan{{margin-top:9px;background:#0d1117;border-radius:9px;padding:9px 10px}}
 .dir{{font-size:13px;font-weight:700;color:#58a6ff;margin-bottom:5px}} .dir.mute{{color:#8b949e}}
 .kv{{display:flex;justify-content:space-between;font-size:12.5px;padding:2px 0;color:#c9d1d9}} .kv span{{color:#8b949e}}
-.note{{font-size:12px;color:#8b949e}} .levels{{font-size:11px;color:#8b949e;margin-top:7px}}
+.note{{font-size:12px;color:#8b949e;line-height:1.6}} .levels{{font-size:11px;color:#8b949e;margin-top:7px}}
 .legend{{font-size:11px;color:#8b949e;margin-top:14px;line-height:1.8}}
 .foot{{font-size:11px;color:#6e7681;margin-top:12px;border-top:1px solid #21262d;padding-top:10px}}
 .btns{{display:flex;gap:8px;margin:10px 0 4px;flex-wrap:wrap}}
@@ -1462,10 +1908,12 @@ h1{{font-size:19px;margin:0 0 4px}} .sub{{font-size:12px;color:#8b949e;margin-bo
 <h1>📡 CryptoRadar 盯盘看板</h1>
 <div class="sub">更新于 {ts}（北京时间）· 数据源 {escape(', '.join(exs))} · 云端每 5 分钟跑一轮</div>
 {run_ui_html('monitor', ts)}
+{regime_html}
+{history_html}
 <div class="grid">
 {body}
 </div>
-<div class="legend">评分区间：≥72 强烈看多 · 60~72 看多 · 40~60 中性 · 28~40 看空 · ≤28 强烈看空<br>参考位来自近 10 根 1h K 线；计划按账户 {cfg['risk']['account_usdt']} USDT、单笔风险 {cfg['risk']['risk_per_trade_pct']}% 测算。</div>
+<div class="legend">评分区间：≥72 强烈看多 · 60~72 看多 · 40~60 中性 · 28~40 看空 · ≤28 强烈看空<br>参考位来自近 10 根 1h K 线；计划按账户 {cfg['risk']['account_usdt']} USDT、单笔风险 {cfg['risk']['risk_per_trade_pct']}% 测算。<br>置信度为第一阶段规则化评分（分数强度 + 多周期共振 + 市场状态），后续会用历史信号胜率校准。</div>
 <div class="foot">⚠️ 以上分数与交易计划由公开行情数据自动计算，仅用于学习研究，不构成任何投资建议。加密货币波动剧烈，请自行控制仓位与风险。</div>
 </body></html>
 """
@@ -1481,9 +1929,19 @@ def cmd_site(md, cfg, args, symbols):
     if not analyses:
         print("没有拿到任何数据，请检查网络或配置。")
         return 1
+    apply_crypto_phase1(analyses, cfg)
+    p1 = phase1_cfg(cfg)
     reports = BASE / "reports"
     reports.mkdir(exist_ok=True)
-    (reports / "latest.md").write_text(build_report(analyses, None, cfg), encoding="utf-8")
+    md_text = build_report(analyses, None, cfg)
+    # 每次生成看板顺带更新已到期信号的成绩单
+    hist_path = signal_history_file("crypto")
+    sig_hist = load_signal_history(hist_path)
+    price_map = {a["symbol"]: a["price"] for a in analyses}
+    if update_signal_history(sig_hist, "crypto", price_map, max_records=p1["history_max"]) or not hist_path.exists():
+        save_signal_history(hist_path, sig_hist)
+    md_text += "\n\n" + render_signal_summary_md(summarize_signal_history(sig_hist, "crypto"), "信号成绩单") + "\n"
+    (reports / "latest.md").write_text(md_text, encoding="utf-8")
     docs = BASE / "docs"
     docs.mkdir(exist_ok=True)
     html_path = docs / "index.html"

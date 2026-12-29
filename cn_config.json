@@ -14,6 +14,13 @@
   },
   "site_total_stocks": 10,
   "site_top_boards": 8,
+  "phase1": {
+    "enabled": true,
+    "cooldown_min": {"strong": 120, "alert": 30, "high_winrate": 60, "other": 30},
+    "p1_min_confidence": 72,
+    "p2_min_confidence": 55,
+    "history_max": 300
+  },
   "watch_interval_sec": 15,
   "watchlist": []
 }
