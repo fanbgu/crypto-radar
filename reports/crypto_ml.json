@@ -1,5 +1,5 @@
 {
-  "ts": "2026-12-29 12:36:57",
+  "ts": "2026-12-29 17:00:09",
   "active": true,
   "reason": "样本外验证通过",
   "blend": 0.25,
@@ -32,12 +32,12 @@
       "train_dates": 428,
       "val_dates": 174,
       "val_range": [
-        "1796547600000",
-        "1797170400000"
+        "1796565600000",
+        "1797188400000"
       ],
-      "auc": 0.7449,
-      "accuracy": 0.6676,
-      "rank_ic": 0.11,
+      "auc": 0.7396,
+      "accuracy": 0.6791,
+      "rank_ic": 0.0598,
       "ic_dates": 174
     },
     {
@@ -47,12 +47,12 @@
       "train_dates": 602,
       "val_dates": 174,
       "val_range": [
-        "1797174000000",
-        "1797796800000"
+        "1797192000000",
+        "1797814800000"
       ],
-      "auc": 0.5064,
-      "accuracy": 0.5489,
-      "rank_ic": -0.0374,
+      "auc": 0.5167,
+      "accuracy": 0.5623,
+      "rank_ic": -0.0463,
       "ic_dates": 174
     },
     {
@@ -62,48 +62,48 @@
       "train_dates": 776,
       "val_dates": 176,
       "val_range": [
-        "1797800400000",
-        "1798430400000"
+        "1797818400000",
+        "1798448400000"
       ],
-      "auc": 0.5993,
-      "accuracy": 0.5578,
-      "rank_ic": 0.0042,
+      "auc": 0.5916,
+      "accuracy": 0.553,
+      "rank_ic": -0.0334,
       "ic_dates": 176
     }
   ],
   "metrics": {
     "oos_rows": 3144,
     "oos_dates": 524,
-    "auc": 0.6196,
-    "accuracy": 0.5913,
-    "rank_ic": 0.0255,
+    "auc": 0.6171,
+    "accuracy": 0.598,
+    "rank_ic": -0.0068,
     "ic_dates": 524,
-    "top10_mean_ret": 0.9431,
-    "all_mean_ret": 0.072
+    "top10_mean_ret": 0.6354,
+    "all_mean_ret": 0.042
   },
   "feature_importance": {
-    "macd_hist_bp": 0.1771,
-    "ema50_dist": 0.1753,
-    "ret24": 0.1266,
-    "rsi": 0.0824,
-    "bb_pct": 0.0683,
-    "vol_ratio": 0.0673,
-    "f_trend": 0.0575,
-    "ema_slope": 0.0546,
-    "macd_delta_bp": 0.0474,
-    "ret4": 0.0418,
-    "ema20_dist": 0.0355,
-    "ret1": 0.0352
+    "macd_hist_bp": 0.1716,
+    "ema50_dist": 0.1626,
+    "ret24": 0.1418,
+    "f_trend": 0.0807,
+    "rsi": 0.0757,
+    "vol_ratio": 0.0662,
+    "ema_slope": 0.0608,
+    "bb_pct": 0.0576,
+    "macd_delta_bp": 0.0518,
+    "ret4": 0.0355,
+    "ema20_dist": 0.0345,
+    "ret1": 0.0322
   },
   "trained_rows": 5712,
   "trained_dates": 952,
-  "last_date": "1798430400000",
+  "last_date": "1798448400000",
   "latest_pred": {
-    "BTC/USDT": 0.6643,
-    "ETH/USDT": 0.4122,
-    "SOL/USDT": 0.57,
-    "BNB/USDT": 0.4423,
-    "XRP/USDT": 0.4888,
-    "DOGE/USDT": 0.5976
+    "BTC/USDT": 0.6716,
+    "ETH/USDT": 0.8594,
+    "SOL/USDT": 0.8382,
+    "BNB/USDT": 0.842,
+    "XRP/USDT": 0.8354,
+    "DOGE/USDT": 0.8441
   }
 }
