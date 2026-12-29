@@ -678,6 +678,94 @@
       "risks": [
         "暂无极端风险因子"
       ]
+    },
+    {
+      "id": "crypto-20261230022150-BNB/USDT",
+      "market": "crypto",
+      "ts": "2026-12-30T02:21:50.981183+08:00",
+      "symbol": "BNB/USDT",
+      "name": "BNB/USDT",
+      "secid": null,
+      "direction": -1,
+      "direction_label": "做空/看空",
+      "price": 455.7,
+      "score": 37.5,
+      "level": "P2",
+      "confidence": 87.5,
+      "tags": [
+        "跌破近20根1h低点 456.2"
+      ],
+      "checks": {
+        "1h": {
+          "hours": 1,
+          "ret": null,
+          "done": false
+        },
+        "4h": {
+          "hours": 4,
+          "ret": null,
+          "done": false
+        },
+        "1d": {
+          "hours": 24,
+          "ret": null,
+          "done": false
+        }
+      },
+      "horizon": "4小时~2个交易日",
+      "reasons": [
+        "LightGBM 未来24小时上涨概率 50%",
+        "资金费率：资金费率中性",
+        "量能：缩量回调",
+        "布林：触及下轨，超卖区"
+      ],
+      "risks": [
+        "暂无极端风险因子"
+      ]
+    },
+    {
+      "id": "crypto-20261230022150-DOGE/USDT",
+      "market": "crypto",
+      "ts": "2026-12-30T02:21:50.981183+08:00",
+      "symbol": "DOGE/USDT",
+      "name": "DOGE/USDT",
+      "secid": null,
+      "direction": -1,
+      "direction_label": "做空/看空",
+      "price": 0.04574,
+      "score": 37.1,
+      "level": "P2",
+      "confidence": 86.2,
+      "tags": [
+        "跌破近20根1h低点 0.04581"
+      ],
+      "checks": {
+        "1h": {
+          "hours": 1,
+          "ret": null,
+          "done": false
+        },
+        "4h": {
+          "hours": 4,
+          "ret": null,
+          "done": false
+        },
+        "1d": {
+          "hours": 24,
+          "ret": null,
+          "done": false
+        }
+      },
+      "horizon": "4小时~2个交易日",
+      "reasons": [
+        "LightGBM 未来24小时上涨概率 44%",
+        "资金费率：资金费率中性",
+        "量能：缩量回调",
+        "RSI：RSI 29 超卖，或有反弹"
+      ],
+      "risks": [
+        "暂无极端风险因子"
+      ]
     }
   ]
 }
