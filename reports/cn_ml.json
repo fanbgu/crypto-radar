@@ -1,0 +1,617 @@
+{
+  "ts": "2026-12-29 12:00:56",
+  "active": true,
+  "reason": "样本外验证通过（日K价量模型）",
+  "blend": 0.25,
+  "model_file": "cn_lgbm.txt",
+  "feature_cols": [
+    "ret1",
+    "ret3",
+    "ret5",
+    "ret10",
+    "ret20",
+    "ma5_dist",
+    "ma10_dist",
+    "ma20_dist",
+    "ma60_dist",
+    "ma5_slope",
+    "ma20_slope",
+    "rsi14",
+    "vol_ratio",
+    "amp_pct",
+    "vol20",
+    "bb_pct",
+    "high20_dist",
+    "low20_dist"
+  ],
+  "horizon": "下一交易日",
+  "predictions": {
+    "000938": {
+      "prob": 0.2853,
+      "tech_prob": 0.2853,
+      "factor_prob": null,
+      "name": "紫光股份"
+    },
+    "300674": {
+      "prob": 0.4886,
+      "tech_prob": 0.4886,
+      "factor_prob": null,
+      "name": "宇信科技"
+    },
+    "002436": {
+      "prob": 0.3957,
+      "tech_prob": 0.3957,
+      "factor_prob": null,
+      "name": "兴森科技"
+    },
+    "601899": {
+      "prob": 0.4763,
+      "tech_prob": 0.4763,
+      "factor_prob": null,
+      "name": "紫金矿业"
+    },
+    "000795": {
+      "prob": 0.6154,
+      "tech_prob": 0.6154,
+      "factor_prob": null,
+      "name": "英洛华"
+    },
+    "300308": {
+      "prob": 0.2754,
+      "tech_prob": 0.2754,
+      "factor_prob": null,
+      "name": "中际旭创"
+    },
+    "688008": {
+      "prob": 0.4367,
+      "tech_prob": 0.4367,
+      "factor_prob": null,
+      "name": "澜起科技"
+    },
+    "601869": {
+      "prob": 0.3344,
+      "tech_prob": 0.3344,
+      "factor_prob": null,
+      "name": "长飞光纤"
+    },
+    "688012": {
+      "prob": 0.3644,
+      "tech_prob": 0.3644,
+      "factor_prob": null,
+      "name": "中微公司"
+    },
+    "002212": {
+      "prob": 0.8156,
+      "tech_prob": 0.8156,
+      "factor_prob": null,
+      "name": "天融信"
+    },
+    "600111": {
+      "prob": 0.4971,
+      "tech_prob": 0.4971,
+      "factor_prob": null,
+      "name": "北方稀土"
+    },
+    "002268": {
+      "prob": 0.3366,
+      "tech_prob": 0.3366,
+      "factor_prob": null,
+      "name": "电科网安"
+    },
+    "300017": {
+      "prob": 0.4909,
+      "tech_prob": 0.4909,
+      "factor_prob": null,
+      "name": "网宿科技"
+    },
+    "300604": {
+      "prob": 0.3412,
+      "tech_prob": 0.3412,
+      "factor_prob": null,
+      "name": "长川科技"
+    },
+    "600036": {
+      "prob": 0.5732,
+      "tech_prob": 0.5732,
+      "factor_prob": null,
+      "name": "招商银行"
+    },
+    "300666": {
+      "prob": 0.3776,
+      "tech_prob": 0.3776,
+      "factor_prob": null,
+      "name": "江丰电子"
+    },
+    "002281": {
+      "prob": 0.2665,
+      "tech_prob": 0.2665,
+      "factor_prob": null,
+      "name": "光迅科技"
+    },
+    "000725": {
+      "prob": 0.4174,
+      "tech_prob": 0.4174,
+      "factor_prob": null,
+      "name": "京东方Ａ"
+    },
+    "600519": {
+      "prob": 0.6347,
+      "tech_prob": 0.6347,
+      "factor_prob": null,
+      "name": "贵州茅台"
+    },
+    "300476": {
+      "prob": 0.2631,
+      "tech_prob": 0.2631,
+      "factor_prob": null,
+      "name": "胜宏科技"
+    },
+    "601398": {
+      "prob": 0.5867,
+      "tech_prob": 0.5867,
+      "factor_prob": null,
+      "name": "工商银行"
+    },
+    "688256": {
+      "prob": 0.4152,
+      "tech_prob": 0.4152,
+      "factor_prob": null,
+      "name": "寒武纪"
+    },
+    "002245": {
+      "prob": 0.4781,
+      "tech_prob": 0.4781,
+      "factor_prob": null,
+      "name": "蔚蓝锂芯"
+    },
+    "688629": {
+      "prob": 0.4028,
+      "tech_prob": 0.4028,
+      "factor_prob": null,
+      "name": "华丰科技"
+    },
+    "600105": {
+      "prob": 0.6418,
+      "tech_prob": 0.6418,
+      "factor_prob": null,
+      "name": "永鼎股份"
+    },
+    "300502": {
+      "prob": 0.2288,
+      "tech_prob": 0.2288,
+      "factor_prob": null,
+      "name": "新易盛"
+    },
+    "600410": {
+      "prob": 0.4444,
+      "tech_prob": 0.4444,
+      "factor_prob": null,
+      "name": "华胜天成"
+    },
+    "300750": {
+      "prob": 0.5361,
+      "tech_prob": 0.5361,
+      "factor_prob": null,
+      "name": "宁德时代"
+    },
+    "002475": {
+      "prob": 0.468,
+      "tech_prob": 0.468,
+      "factor_prob": null,
+      "name": "立讯精密"
+    },
+    "002384": {
+      "prob": 0.3114,
+      "tech_prob": 0.3114,
+      "factor_prob": null,
+      "name": "东山精密"
+    },
+    "601360": {
+      "prob": 0.4085,
+      "tech_prob": 0.4085,
+      "factor_prob": null,
+      "name": "三六零"
+    },
+    "002104": {
+      "prob": 0.6434,
+      "tech_prob": 0.6434,
+      "factor_prob": null,
+      "name": "恒宝股份"
+    },
+    "000555": {
+      "prob": 0.7413,
+      "tech_prob": 0.7413,
+      "factor_prob": null,
+      "name": "神州信息"
+    },
+    "688017": {
+      "prob": 0.4403,
+      "tech_prob": 0.4403,
+      "factor_prob": null,
+      "name": "绿的谐波"
+    },
+    "002467": {
+      "prob": 0.5651,
+      "tech_prob": 0.5651,
+      "factor_prob": null,
+      "name": "二六三"
+    },
+    "688498": {
+      "prob": 0.2199,
+      "tech_prob": 0.2199,
+      "factor_prob": null,
+      "name": "源杰科技"
+    },
+    "600120": {
+      "prob": 0.7821,
+      "tech_prob": 0.7821,
+      "factor_prob": null,
+      "name": "浙江东方"
+    },
+    "603906": {
+      "prob": 0.5407,
+      "tech_prob": 0.5407,
+      "factor_prob": null,
+      "name": "龙蟠科技"
+    },
+    "688795": {
+      "prob": 0.4,
+      "tech_prob": 0.4,
+      "factor_prob": null,
+      "name": "摩尔线程"
+    },
+    "002368": {
+      "prob": 0.6316,
+      "tech_prob": 0.6316,
+      "factor_prob": null,
+      "name": "太极股份"
+    },
+    "002432": {
+      "prob": 0.5263,
+      "tech_prob": 0.5263,
+      "factor_prob": null,
+      "name": "九安医疗"
+    },
+    "002708": {
+      "prob": 0.4148,
+      "tech_prob": 0.4148,
+      "factor_prob": null,
+      "name": "光洋股份"
+    },
+    "002491": {
+      "prob": 0.6538,
+      "tech_prob": 0.6538,
+      "factor_prob": null,
+      "name": "通鼎互联"
+    },
+    "002463": {
+      "prob": 0.3665,
+      "tech_prob": 0.3665,
+      "factor_prob": null,
+      "name": "沪电股份"
+    },
+    "603232": {
+      "prob": 0.3695,
+      "tech_prob": 0.3695,
+      "factor_prob": null,
+      "name": "格尔软件"
+    },
+    "688361": {
+      "prob": 0.2656,
+      "tech_prob": 0.2656,
+      "factor_prob": null,
+      "name": "中科飞测"
+    },
+    "002045": {
+      "prob": 0.6279,
+      "tech_prob": 0.6279,
+      "factor_prob": null,
+      "name": "国光电器"
+    },
+    "300369": {
+      "prob": 0.3924,
+      "tech_prob": 0.3924,
+      "factor_prob": null,
+      "name": "绿盟科技"
+    },
+    "688041": {
+      "prob": 0.3082,
+      "tech_prob": 0.3082,
+      "factor_prob": null,
+      "name": "海光信息"
+    },
+    "600487": {
+      "prob": 0.3904,
+      "tech_prob": 0.3904,
+      "factor_prob": null,
+      "name": "亨通光电"
+    },
+    "603893": {
+      "prob": 0.2565,
+      "tech_prob": 0.2565,
+      "factor_prob": null,
+      "name": "瑞芯微"
+    },
+    "002439": {
+      "prob": 0.5683,
+      "tech_prob": 0.5683,
+      "factor_prob": null,
+      "name": "启明星辰"
+    },
+    "300454": {
+      "prob": 0.5847,
+      "tech_prob": 0.5847,
+      "factor_prob": null,
+      "name": "深信服"
+    },
+    "000837": {
+      "prob": 0.8237,
+      "tech_prob": 0.8237,
+      "factor_prob": null,
+      "name": "秦川机床"
+    },
+    "688825": {
+      "prob": 0.3287,
+      "tech_prob": 0.3287,
+      "factor_prob": null,
+      "name": "长鑫科技"
+    },
+    "688561": {
+      "prob": 0.4699,
+      "tech_prob": 0.4699,
+      "factor_prob": null,
+      "name": "奇安信"
+    },
+    "002472": {
+      "prob": 0.5348,
+      "tech_prob": 0.5348,
+      "factor_prob": null,
+      "name": "双环传动"
+    },
+    "688981": {
+      "prob": 0.5903,
+      "tech_prob": 0.5903,
+      "factor_prob": null,
+      "name": "中芯国际"
+    },
+    "002261": {
+      "prob": 0.2595,
+      "tech_prob": 0.2595,
+      "factor_prob": null,
+      "name": "拓维信息"
+    },
+    "600183": {
+      "prob": 0.2935,
+      "tech_prob": 0.2935,
+      "factor_prob": null,
+      "name": "生益科技"
+    },
+    "002017": {
+      "prob": 0.3921,
+      "tech_prob": 0.3921,
+      "factor_prob": null,
+      "name": "东信和平"
+    },
+    "603259": {
+      "prob": 0.4986,
+      "tech_prob": 0.4986,
+      "factor_prob": null,
+      "name": "药明康德"
+    },
+    "002086": {
+      "prob": 0.3659,
+      "tech_prob": 0.3659,
+      "factor_prob": null,
+      "name": "东方海洋"
+    },
+    "300274": {
+      "prob": 0.519,
+      "tech_prob": 0.519,
+      "factor_prob": null,
+      "name": "阳光电源"
+    },
+    "002642": {
+      "prob": 0.2132,
+      "tech_prob": 0.2132,
+      "factor_prob": null,
+      "name": "荣联科技"
+    },
+    "002008": {
+      "prob": 0.398,
+      "tech_prob": 0.398,
+      "factor_prob": null,
+      "name": "大族激光"
+    },
+    "601288": {
+      "prob": 0.5272,
+      "tech_prob": 0.5272,
+      "factor_prob": null,
+      "name": "农业银行"
+    },
+    "603986": {
+      "prob": 0.338,
+      "tech_prob": 0.338,
+      "factor_prob": null,
+      "name": "兆易创新"
+    },
+    "000888": {
+      "prob": 0.5289,
+      "tech_prob": 0.5289,
+      "factor_prob": null,
+      "name": "峨眉山Ａ"
+    },
+    "000700": {
+      "prob": 0.5435,
+      "tech_prob": 0.5435,
+      "factor_prob": null,
+      "name": "模塑科技"
+    },
+    "000158": {
+      "prob": 0.4683,
+      "tech_prob": 0.4683,
+      "factor_prob": null,
+      "name": "常山北明"
+    },
+    "002396": {
+      "prob": 0.3666,
+      "tech_prob": 0.3666,
+      "factor_prob": null,
+      "name": "星网锐捷"
+    },
+    "600392": {
+      "prob": 0.3638,
+      "tech_prob": 0.3638,
+      "factor_prob": null,
+      "name": "盛和资源"
+    },
+    "301550": {
+      "prob": 0.5865,
+      "tech_prob": 0.5865,
+      "factor_prob": null,
+      "name": "斯菱智驱"
+    },
+    "002371": {
+      "prob": 0.3143,
+      "tech_prob": 0.3143,
+      "factor_prob": null,
+      "name": "北方华创"
+    },
+    "601138": {
+      "prob": 0.3751,
+      "tech_prob": 0.3751,
+      "factor_prob": null,
+      "name": "工业富联"
+    },
+    "000066": {
+      "prob": 0.3068,
+      "tech_prob": 0.3068,
+      "factor_prob": null,
+      "name": "中国长城"
+    },
+    "002242": {
+      "prob": 0.4397,
+      "tech_prob": 0.4397,
+      "factor_prob": null,
+      "name": "九阳股份"
+    },
+    "300394": {
+      "prob": 0.2159,
+      "tech_prob": 0.2159,
+      "factor_prob": null,
+      "name": "天孚通信"
+    }
+  },
+  "factor_model": {
+    "active": false,
+    "reason": "因子面板历史不足",
+    "feature_cols": [
+      "capital",
+      "momentum",
+      "volume",
+      "sector",
+      "technical",
+      "news"
+    ]
+  },
+  "tech_model": {
+    "active": true,
+    "reason": "样本外验证通过",
+    "available": true,
+    "feature_cols": [
+      "ret1",
+      "ret3",
+      "ret5",
+      "ret10",
+      "ret20",
+      "ma5_dist",
+      "ma10_dist",
+      "ma20_dist",
+      "ma60_dist",
+      "ma5_slope",
+      "ma20_slope",
+      "rsi14",
+      "vol_ratio",
+      "amp_pct",
+      "vol20",
+      "bb_pct",
+      "high20_dist",
+      "low20_dist"
+    ],
+    "folds": [
+      {
+        "fold": 1,
+        "train_rows": 2118,
+        "val_rows": 869,
+        "train_dates": 27,
+        "val_dates": 11,
+        "val_range": [
+          "2026-11-11",
+          "2026-11-25"
+        ],
+        "auc": 0.5257,
+        "accuracy": 0.5224,
+        "rank_ic": -0.0447,
+        "ic_dates": 11
+      },
+      {
+        "fold": 2,
+        "train_rows": 2987,
+        "val_rows": 869,
+        "train_dates": 38,
+        "val_dates": 11,
+        "val_range": [
+          "2026-11-26",
+          "2026-12-10"
+        ],
+        "auc": 0.4879,
+        "accuracy": 0.481,
+        "rank_ic": 0.0938,
+        "ic_dates": 11
+      },
+      {
+        "fold": 3,
+        "train_rows": 3856,
+        "val_rows": 869,
+        "train_dates": 49,
+        "val_dates": 11,
+        "val_range": [
+          "2026-12-11",
+          "2026-12-25"
+        ],
+        "auc": 0.5651,
+        "accuracy": 0.542,
+        "rank_ic": 0.1057,
+        "ic_dates": 11
+      }
+    ],
+    "metrics": {
+      "oos_rows": 2607,
+      "oos_dates": 33,
+      "auc": 0.5069,
+      "accuracy": 0.5152,
+      "rank_ic": 0.0516,
+      "ic_dates": 33,
+      "top10_mean_ret": 0.7506,
+      "all_mean_ret": 0.2678
+    },
+    "feature_importance": {
+      "ret1": 0.1178,
+      "ret3": 0.0892,
+      "vol20": 0.0722,
+      "ret5": 0.0719,
+      "ma5_slope": 0.0697,
+      "amp_pct": 0.0681,
+      "ma5_dist": 0.0625,
+      "ma60_dist": 0.0615,
+      "vol_ratio": 0.0604,
+      "ret10": 0.049,
+      "ma20_slope": 0.0405,
+      "bb_pct": 0.0388
+    },
+    "trained_rows": 4725,
+    "trained_dates": 60,
+    "last_date": "2026-12-25",
+    "stocks": 79,
+    "latest_date": "2026-12-25"
+  }
+}

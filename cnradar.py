@@ -233,7 +233,13 @@ def fetch_universe_ranks():
     out = {}
     for i, r in enumerate(rows):
         code = str(r.get("code") or str(r.get("symbol"))[2:])
-        out[code] = {"amount_top_pct": round((i + 1) / n * 100.0, 1), "pool": n}
+        out[code] = {
+            "amount_top_pct": round((i + 1) / n * 100.0, 1), "pool": n,
+            "name": str(r.get("name") or ""),
+            "amount": _fnum(r.get("amount")),
+            "price": _fnum(r.get("trade")),
+            "chg": _fnum(r.get("changepercent")),
+        }
     for field, key in (("changepercent", "chg_pct"), ("turnoverratio", "turnover_pct")):
         ordered = sorted(rows, key=lambda r: _fnum(r.get(field)))
         for i, r in enumerate(ordered):
@@ -325,12 +331,13 @@ def record_factor_panel(snap):
         if not fs or not px:
             continue
         stocks[str(s["code"])] = {
+            "name": s.get("name", ""),
             "price": round(float(px), 3),
             "factors": {k: round(float(fs.get(k, 50.0) or 0), 2) for k in CN_FACTOR_KEYS},
         }
     if stocks:
         dates[d] = stocks
-        for k in sorted(dates)[:-12]:
+        for k in sorted(dates)[:-60]:
             dates.pop(k, None)
         _save_json_file(_factor_panel_file(), data)
 
@@ -410,6 +417,297 @@ def active_cn_factor_weights(cfg):
     act = _normalize_cn_weights(rep.get("active_weights") or base, CN_FACTOR_KEYS)
     meta.update(source="rolling_ic", active_weights=act)
     return act, meta
+
+
+CN_ML_FEATURES = [
+    "ret1", "ret3", "ret5", "ret10", "ret20",
+    "ma5_dist", "ma10_dist", "ma20_dist", "ma60_dist", "ma5_slope", "ma20_slope",
+    "rsi14", "vol_ratio", "amp_pct", "vol20", "bb_pct", "high20_dist", "low20_dist",
+]
+
+
+def _cn_ml_meta_path():
+    return BASE / "reports" / "cn_ml.json"
+
+
+def _cn_ml_model_path():
+    return BASE / "reports" / "cn_lgbm.txt"
+
+
+def fetch_stock_kline_sina(code, days=120):
+    """新浪日 K（前复权近似，成交量/价格），用于 A 股 LightGBM 历史特征。"""
+    code = str(code)
+    prefix = "sh" if code.startswith(("6", "5", "9")) else "sz"
+    r = _SESSION.get(
+        "https://quotes.sina.cn/cn/api/json_v2.php/CN_MarketDataService.getKLineData",
+        params={"symbol": prefix + code, "scale": 240, "ma": "no", "datalen": int(days)},
+        headers={"User-Agent": UA["User-Agent"], "Referer": "https://finance.sina.com.cn/"},
+        timeout=10,
+    )
+    r.raise_for_status()
+    raw = r.json()
+    if not isinstance(raw, list) or len(raw) < 30:
+        raise RuntimeError(f"Sina K线不足({code})")
+    rows = []
+    for it in raw:
+        try:
+            rows.append({
+                "date": str(it.get("day") or "")[:10],
+                "open": _fnum(it.get("open")), "high": _fnum(it.get("high")),
+                "low": _fnum(it.get("low")), "close": _fnum(it.get("close")),
+                "volume": _fnum(it.get("volume")),
+            })
+        except Exception:
+            continue
+    if len(rows) < 30:
+        raise RuntimeError(f"Sina K线解析不足({code})")
+    return rows
+
+
+def _cn_ml_feature_frame(df):
+    """从日 K DataFrame 计算截面/时序特征（输入需含 open/high/low/close/volume）。"""
+    import numpy as np
+    import pandas as pd
+
+    d = df.copy()
+    for c in ("open", "high", "low", "close", "volume"):
+        d[c] = pd.to_numeric(d[c], errors="coerce")
+    c = d["close"]
+    f = pd.DataFrame(index=d.index)
+    for n in (1, 3, 5, 10, 20):
+        f[f"ret{n}"] = c.pct_change(n) * 100.0
+    for n in (5, 10, 20, 60):
+        ma = c.rolling(n).mean()
+        f[f"ma{n}_dist"] = (c / ma - 1.0) * 100.0
+        if n in (5, 20):
+            f[f"ma{n}_slope"] = (ma / ma.shift(3) - 1.0) * 100.0
+    delta = c.diff()
+    gain = delta.clip(lower=0)
+    loss = (-delta).clip(lower=0)
+    ag = gain.ewm(alpha=1 / 14, adjust=False).mean()
+    al = loss.ewm(alpha=1 / 14, adjust=False).mean()
+    rs = ag / al.replace(0, np.nan)
+    f["rsi14"] = (100 - 100 / (1 + rs)).fillna(50.0)
+    f["vol_ratio"] = (d["volume"] / d["volume"].rolling(20).mean().replace(0, np.nan)).fillna(1.0)
+    f["amp_pct"] = ((d["high"] - d["low"]) / c.shift(1).replace(0, np.nan) * 100.0).fillna(0.0)
+    f["vol20"] = c.pct_change().rolling(20).std() * 100.0
+    ma20 = c.rolling(20).mean()
+    std20 = c.rolling(20).std()
+    up = ma20 + 2 * std20
+    lo = ma20 - 2 * std20
+    f["bb_pct"] = ((c - lo) / (up - lo).replace(0, np.nan)).clip(-0.5, 1.5)
+    f["high20_dist"] = (c / c.rolling(20).max() - 1.0) * 100.0
+    f["low20_dist"] = (c / c.rolling(20).min() - 1.0) * 100.0
+    return f.replace([np.inf, -np.inf], np.nan)
+
+
+def load_cn_ml_meta(max_age_days=5):
+    p = _cn_ml_meta_path()
+    if not p.exists():
+        return {"active": False, "reason": "尚未训练 A股ML模型"}
+    try:
+        meta = json.loads(p.read_text(encoding="utf-8"))
+        if not meta.get("active"):
+            return meta
+        ts = datetime.strptime(meta.get("ts", ""), "%Y-%m-%d %H:%M:%S")
+        age_d = (now_cn().replace(tzinfo=None) - ts).total_seconds() / 86400.0
+        if age_d > float(max_age_days):
+            meta = dict(meta)
+            meta["active"] = False
+            meta["reason"] = f"模型过期({age_d:.1f}天)"
+        return meta
+    except Exception as e:
+        return {"active": False, "reason": f"模型读取失败: {e}"}
+
+
+def _cn_ml_predict_frame(model, row, cols=None):
+    import radar_ml
+    cols = cols or CN_ML_FEATURES
+    if row is None or any(c not in row.columns for c in cols):
+        return None
+    if bool(row[cols].isna().any().any()):
+        return None
+    out = radar_ml.predict_prob(model, row[cols])
+    return float(out[0]) if len(out) else None
+
+
+def run_cn_ml(cfg, snapshot=None):
+    """第三阶段：A股 LightGBM（历史日K价量模型 + 6因子面板模型），滚动训练/样本外验证并保存预测。"""
+    import numpy as np
+    import pandas as pd
+    import radar_ml
+
+    mlcfg = cfg.get("ml") if isinstance(cfg.get("ml"), dict) else {}
+    ts = now_cn().strftime("%Y-%m-%d %H:%M:%S")
+    blend = float(mlcfg.get("blend", 0.25))
+    universe_size = int(mlcfg.get("universe_size", 80))
+    report = {
+        "ts": ts, "active": False, "reason": "无训练数据", "blend": blend,
+        "model_file": "cn_lgbm.txt", "feature_cols": CN_ML_FEATURES,
+        "horizon": "下一交易日", "predictions": {}, "factor_model": {},
+    }
+    codes = []
+    names = {}
+    try:
+        ranks = fetch_universe_ranks()
+        items = list(ranks.items())[:universe_size]
+        for code, r in items:
+            codes.append(str(code))
+            names[str(code)] = r.get("name", "")
+    except Exception as e:
+        report["reason"] = f"活跃股池获取失败: {e}"
+    if snapshot:
+        for s in (snapshot.get("strong_stocks") or [])[:16]:
+            code = str(s.get("code") or "")
+            if code and code not in codes:
+                codes.append(code)
+                names[code] = s.get("name", "")
+
+    # ---- 1) 6因子面板模型（需历史面板积累；不足时降级） ----
+    panel = _load_json_file(_factor_panel_file(), {"dates": {}})
+    dates_map = panel.get("dates") or {}
+    dates = sorted(dates_map.keys())
+    frows = []
+    for d1, d2 in zip(dates, dates[1:]):
+        s1, s2 = dates_map.get(d1) or {}, dates_map.get(d2) or {}
+        for code, row1 in s1.items():
+            row2 = s2.get(code)
+            if not row2 or not row1.get("price") or not row2.get("price"):
+                continue
+            ret = (float(row2["price"]) / float(row1["price"]) - 1.0) * 100.0
+            fr = row1.get("factors") or {}
+            rec = {k: float(fr.get(k, 50.0)) for k in CN_FACTOR_KEYS}
+            rec.update({"date": d1, "ret": ret, "y": 1.0 if ret > 0 else 0.0, "code": code})
+            frows.append(rec)
+    factor_report = {"active": False, "reason": "因子面板历史不足", "feature_cols": list(CN_FACTOR_KEYS)}
+    factor_preds = {}
+    if frows:
+        fdf = pd.DataFrame(frows)
+        fmodel, frep = radar_ml.train_walk_forward(
+            fdf, list(CN_FACTOR_KEYS), n_folds=int(mlcfg.get("factor_folds", 2)),
+            min_train_frac=0.4, min_train_rows=int(mlcfg.get("factor_min_train_rows", 120)),
+            min_val_rows=int(mlcfg.get("factor_min_val_rows", 40)),
+            min_auc=float(mlcfg.get("factor_min_auc", 0.52)),
+            min_ic=float(mlcfg.get("factor_min_ic", -0.01)),
+        )
+        factor_report.update(frep)
+        factor_report["feature_cols"] = list(CN_FACTOR_KEYS)
+        if fmodel is not None and frep.get("active") and dates:
+            import radar_ml as _rm
+            _rm.save_model(fmodel, BASE / "reports" / "cn_factor_lgbm.txt")
+            last_date = dates[-1]
+            latest = dates_map.get(last_date) or {}
+            for code, row in latest.items():
+                p = _cn_ml_predict_frame(fmodel, pd.DataFrame([{k: float((row.get("factors") or {}).get(k, 50.0)) for k in CN_FACTOR_KEYS}]), list(CN_FACTOR_KEYS))
+                if p is not None:
+                    factor_preds[str(code)] = round(p, 4)
+        factor_report["predictions"] = factor_preds
+    report["factor_model"] = factor_report
+
+    # ---- 2) 历史日K价量模型 ----
+    def _fetch_feats(code):
+        try:
+            rows = fetch_stock_kline_sina(code, days=int(mlcfg.get("days", 120)))
+            df = pd.DataFrame(rows)
+            feats = _cn_ml_feature_frame(df)
+            fut = (df["close"].shift(-1) / df["close"] - 1.0) * 100.0
+            part = feats.copy()
+            part["date"] = df["date"].astype(str)
+            part["ret"] = fut
+            part["y"] = (fut > 0).astype(float)
+            part.loc[fut.isna(), "y"] = np.nan
+            return code, part, feats.iloc[[-1]]
+        except Exception:
+            return code, None, None
+
+    parts = []
+    latest_feats = {}
+    try:
+        with ThreadPoolExecutor(max_workers=int(mlcfg.get("workers", 8))) as ex:
+            for code, part, latest in ex.map(_fetch_feats, codes):
+                if part is not None:
+                    parts.append(part.dropna(subset=CN_ML_FEATURES + ["ret", "y"]))
+                    latest_feats[code] = latest
+    except Exception as e:
+        print(f"[cn-ml] 历史K线抓取异常: {e}", file=sys.stderr)
+    tech_report = {"active": False, "reason": "K线样本不足"}
+    preds = {}
+    if parts:
+        allf = pd.concat(parts, ignore_index=True)
+        model, rep = radar_ml.train_walk_forward(
+            allf, CN_ML_FEATURES, n_folds=int(mlcfg.get("folds", 3)),
+            min_train_frac=float(mlcfg.get("min_train_frac", 0.45)),
+            min_train_rows=int(mlcfg.get("min_train_rows", 800)),
+            min_val_rows=int(mlcfg.get("min_val_rows", 200)),
+            min_auc=float(mlcfg.get("min_auc", 0.50)),
+            min_ic=float(mlcfg.get("min_ic", 0.02)),
+        )
+        tech_report.update(rep)
+        tech_report.update({"feature_cols": CN_ML_FEATURES, "stocks": len(parts), "latest_date": max((p["date"].max() for p in parts), default="")})
+        if model is not None:
+            radar_ml.save_model(model, _cn_ml_model_path())
+        if model is not None and rep.get("active"):
+            for code, row in latest_feats.items():
+                p = _cn_ml_predict_frame(model, row)
+                if p is not None:
+                    preds[str(code)] = round(p, 4)
+    report["tech_model"] = tech_report
+    report["active"] = bool(preds) and bool(tech_report.get("active") or (factor_report.get("active") and factor_preds))
+    report["reason"] = tech_report.get("reason") or factor_report.get("reason") or ""
+    if tech_report.get("active"):
+        report["reason"] = "样本外验证通过（日K价量模型）"
+        if factor_report.get("active"):
+            report["reason"] += " + 6因子面板模型"
+    elif factor_report.get("active"):
+        report["reason"] = "样本外验证通过（6因子面板模型）"
+        blend = float(mlcfg.get("factor_blend", 0.25))
+        report["blend"] = blend
+    # 合并预测：技术模型 70% + 面板模型 30%（同时可用时）
+    combined = {}
+    fw = float(mlcfg.get("factor_weight", 0.30)) if factor_report.get("active") else 0.0
+    for code in set(preds) | set(factor_preds):
+        tp = preds.get(code)
+        fp = factor_preds.get(code)
+        if tp is not None and fp is not None and fw > 0:
+            prob = (1 - fw) * tp + fw * fp
+        elif tp is not None:
+            prob = tp
+        else:
+            prob = fp
+        combined[code] = {"prob": round(float(prob), 4), "tech_prob": tp, "factor_prob": fp, "name": names.get(code, "")}
+    report["predictions"] = combined
+    # 保存报告
+    p = _cn_ml_meta_path()
+    p.parent.mkdir(exist_ok=True)
+    old_age_ok = True
+    p.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    m = tech_report.get("metrics") or {}
+    fm = factor_report.get("metrics") or {}
+    md_lines = [
+        f"# CryptoRadar A股 LightGBM 滚动训练 · {ts}（北京时间）", "",
+        f"- 总状态：{'已启用' if report['active'] else '未启用（规则模型兜底）'} — {report.get('reason')}",
+        f"- 融合权重：{blend*100:.0f}%（仅对模型覆盖的个股生效）",
+        "",
+        "## 日K价量模型（下一交易日方向）", "",
+        f"- 状态：{'启用' if tech_report.get('active') else '未启用'} — {tech_report.get('reason')}",
+        f"- 样本外：AUC {m.get('auc', '-')} / 准确率 {m.get('accuracy', '-')} / Rank IC {m.get('rank_ic', '-')} / 验证样本 {m.get('oos_rows', '-')}",
+        f"- 训练股票数：{tech_report.get('stocks', 0)}；最新数据日：{tech_report.get('latest_date', '-')}",
+        "",
+        "### 滚动折（walk-forward）", "", "| 折 | 验证区间 | 训练行 | 验证行 | AUC | 准确率 | Rank IC |", "|---|---|---|---|---|---|---|",
+    ]
+    for f in tech_report.get("folds") or []:
+        md_lines.append(f"| {f['fold']} | {f['val_range'][0]}~{f['val_range'][1]} | {f['train_rows']} | {f['val_rows']} | {f['auc']} | {f['accuracy']} | {f['rank_ic']} |")
+    fi = tech_report.get("feature_importance") or {}
+    if fi:
+        md_lines += ["", "### 特征重要性 Top", ""] + [f"- {k}: {v:.3f}" for k, v in list(fi.items())[:10]]
+    md_lines += [
+        "", "## 6因子面板模型", "",
+        f"- 状态：{'启用' if factor_report.get('active') else '未启用'} — {factor_report.get('reason')}",
+        f"- 样本外：AUC {fm.get('auc', '-')} / 准确率 {fm.get('accuracy', '-')} / Rank IC {fm.get('rank_ic', '-')} / 验证样本 {fm.get('oos_rows', '-')}",
+    ]
+    (BASE / "reports" / "cn-ml-latest.md").write_text("\n".join(md_lines) + "\n", encoding="utf-8")
+    print(f"[cn-ml] active={report['active']} tech_auc={m.get('auc')} tech_ic={m.get('rank_ic')} factor_auc={fm.get('auc')} preds={len(combined)}")
+    return report
 
 
 # ----------------------------------------------------------------------------
@@ -1043,6 +1341,10 @@ def score_stocks(cands, strong_board_names, top_boards, topn=12, sentiment=None,
     """对候选个股（主力净流入榜 + 涨幅榜合并）打分并返回 Top N；第二阶段按 5 因子加权并生成信号卡。"""
     p2 = p2 or cn_phase2_cfg({})
     fw = _normalize_cn_weights(factor_weights or p2.get("factor_weights"), CN_FACTOR_KEYS)
+    ml_meta = load_cn_ml_meta()
+    ml_active = bool(ml_meta.get("active"))
+    ml_preds = ml_meta.get("predictions") or {}
+    ml_blend = max(0.0, min(0.5, float(ml_meta.get("blend", 0.25))))
     prelim = []
     for s in cands:
         name = s.get("name", "")
@@ -1123,7 +1425,25 @@ def score_stocks(cands, strong_board_names, top_boards, topn=12, sentiment=None,
         factors["news"] = round(news_score, 1)
         factors = {k: round(float(v), 1) for k, v in factors.items()}
         raw_score = round(s["pre_score"] + tech_pts, 1)
-        score = round(_clip(sum(fw[k] * factors.get(k, 50.0) / 100.0 for k in fw), 0, 100), 1)
+        rule_score = round(_clip(sum(fw[k] * factors.get(k, 50.0) / 100.0 for k in fw), 0, 100), 1)
+        score = rule_score
+        ml = {"active": False}
+        if ml_active:
+            rec = ml_preds.get(str(s["code"]))
+            prob = rec.get("prob") if isinstance(rec, dict) else rec
+            if prob is not None:
+                prob = float(prob)
+                score = round(_clip(rule_score * (1 - ml_blend) + prob * 100.0 * ml_blend, 0, 100), 1)
+                ml = {
+                    "active": True, "applied": True, "prob": round(prob, 4), "rule_score": rule_score,
+                    "blend": ml_blend, "tech_prob": rec.get("tech_prob") if isinstance(rec, dict) else None,
+                    "factor_prob": rec.get("factor_prob") if isinstance(rec, dict) else None,
+                    "ts": ml_meta.get("ts"),
+                }
+                if prob >= 0.58:
+                    tags.append(f"ML上涨概率{prob*100:.0f}%")
+                elif prob <= 0.42:
+                    tags.append(f"ML偏空({prob*100:.0f}%)")
         # 第一阶段：置信度 = 50% 分数强度 + 25% 板块/技术共振 + 25% 市场情绪契合度
         sent_score = float((sentiment or {}).get("score", 50))
         if sent_score >= 70:
@@ -1148,6 +1468,12 @@ def score_stocks(cands, strong_board_names, top_boards, topn=12, sentiment=None,
         align = _clip(align, 0, 100)
         strength = _clip(score, 0, 100)
         conf = round(_clip(0.50 * strength + 0.25 * align + 0.25 * sent_fit, 0, 100), 1)
+        if ml.get("active"):
+            mp = float(ml.get("prob", 0.5))
+            if mp >= 0.60:
+                conf = round(_clip(conf + 2.0, 0, 100), 1)
+            elif mp <= 0.40:
+                conf = round(_clip(conf - 4.0, 0, 100), 1)
         lv = "P3"
         p1_min_score = float((p2 or {}).get("p1_min_score", 78))
         if conf >= 75 and score >= p1_min_score and sent_score >= 50:
@@ -1204,7 +1530,7 @@ def score_stocks(cands, strong_board_names, top_boards, topn=12, sentiment=None,
             reasons.append("资金+涨幅综合评分居前")
         s3d = dict(s)
         s3d.pop("_pre_factors", None)
-        s3d.update({"score": score, "raw_score": raw_score, "factor_scores": factors, "factor_weights": fw,
+        s3d.update({"score": score, "rule_score": rule_score, "ml": ml, "factor_scores": factors, "factor_weights": fw,
                     "news": news, "tech": t, "tags": tags, "confidence": conf, "confidence_label": confidence_label(conf),
                     "level": lv, "level_label": level_label(lv), "plan": plan, "reasons": reasons[:3], "risks": risks[:2],
                     "invalidation": plan["invalidation"], "horizon": plan["horizon"]})
@@ -1547,6 +1873,9 @@ def eligible_p1(s, snap, ncfg):
         return False
     if fs.get("capital", 0) < 60:
         return False
+    ml = s.get("ml") or {}
+    if ml.get("active") and float(ml.get("prob", 0.5)) < float(ncfg.get("p1_min_ml_prob", 0.55)):
+        return False
     return True
 
 
@@ -1562,13 +1891,14 @@ def build_p1_card(s, snap):
     news_txt = f"{news.get('score', 50):.0f}（{news.get('label', '中性')}）"
     if news.get("items"):
         news_txt += f" · {news['items'][0].get('title', '')[:24]}"
+    ml = s.get("ml") or {}
     lines = [
         f"### 【P1 强机会】{s['name']}（{s['code']}）",
         f"> 评分 {s.get('score')}｜置信度 {s.get('confidence')}｜{ind}（{board_rank}）｜现价 {float(s.get('price', 0)):.2f}",
         f"**资金**：主力净流入 {_fmt_yi(s.get('main_net', 0))}（占比 {s.get('main_pct', 0):+.1f}%）｜量比 {float(s.get('vol_ratio') or 0):.1f}｜换手 {float(s.get('turnover') or 0):.1f}%",
-        f"**因子**：{fs_txt}",
+        f"**因子**：{fs_txt}" + (f"｜ML次日上涨概率 {float(ml.get('prob', 0))*100:.0f}%（LightGBM 滚动验证）" if ml.get("active") else ""),
         f"**技术**：RSI {t.get('rsi', '-')}｜20日涨幅 {t.get('chg20', '-')}%｜{'/'.join(s.get('tags', [])[:4]) or '—'}",
-        f"**公告舆情**：{news_txt}",
+        f"**公告舆情**：{news_txt}" + (f"\n**公告AI摘要**：{news['ai_label']}｜{news['ai_summary']}" if news.get("ai_summary") else ""),
         f"**逻辑**：{'；'.join(s.get('reasons', [])[:3]) or '资金+板块+技术共振'}",
         f"**计划**：{plan.get('direction', '-')}｜入场 {plan.get('entry', '-')}｜止损 {plan.get('stop', '-')}｜目标 {plan.get('tp1', '-')} / {plan.get('tp2', '-')}｜仓位 {plan.get('position', '-')}",
         f"**失效条件**：{s.get('invalidation', plan.get('invalidation', '-'))}",
@@ -1626,10 +1956,17 @@ def build_intraday_digest(snap, cfg):
             ur_txt = f"｜活跃股成交额前 {ur['amount_top_pct']:.1f}%"
         if ur.get("chg_pct") is not None:
             ur_txt += f"｜涨幅超越 {ur['chg_pct']:.0f}% 活跃股"
+        ml = x.get("ml") or {}
+        ml_txt = f"｜ML次日上涨概率 {float(ml.get('prob', 0))*100:.0f}%" if ml.get("active") else ""
+        news = x.get("news") or {}
         lines += [
-            f"{i}. **{x['name']}（{x['code']}）**｜评分 {x.get('score')}｜置信度 {x.get('confidence')}｜{x.get('level_label', '-')}",
+            f"{i}. **{x['name']}（{x['code']}）**｜评分 {x.get('score')}｜置信度 {x.get('confidence')}｜{x.get('level_label', '-')}{ml_txt}",
             f"   因子：{fs_txt}{ur_txt}",
             f"   逻辑：{'；'.join(x.get('reasons', [])[:2]) or '资金+趋势综合居前'}｜风险：{'；'.join(x.get('risks', [])[:2]) or '—'}",
+        ]
+        if news.get("ai_summary"):
+            lines.append(f"   公告AI：{news.get('ai_label', '中性')}｜{news['ai_summary']}")
+        lines += [
             f"   计划：{pl.get('direction', '-')}｜入场 {pl.get('entry', '-')}｜止损 {pl.get('stop', '-')}｜目标 {pl.get('tp1', '-')} / {pl.get('tp2', '-')}｜仓位 {pl.get('position', '-')}",
             f"   失效：{x.get('invalidation', pl.get('invalidation', '-'))}",
         ]
@@ -1749,6 +2086,18 @@ def cmd_notify(cfg, args):
         "alerted": p_alerted,
         "_cooldown": cooldown,
     }
+
+    # 第三阶段：对 P1 与观察池个股做公告标题 AI 摘要（当天缓存，失败不影响主流程）
+    ai_targets = ([p1_pick] if p1_pick else []) + rank_opportunities(snap, int(ncfg.get("digest_top_stocks", 3)))
+    seen_ai = set()
+    for s_ai in ai_targets:
+        if not s_ai or s_ai.get("code") in seen_ai:
+            continue
+        seen_ai.add(s_ai.get("code"))
+        try:
+            ai_summarize_stock_news(s_ai, cfg)
+        except Exception as e:
+            print(f"[cn-notify] 公告AI摘要失败(不影响推送): {e}", file=sys.stderr)
 
     # 盘中巡检顺便刷新 A股看板，让手机上能看到最新资金面/机会卡/成绩单
     try:
@@ -1907,7 +2256,7 @@ def build_forecast(snap):
             "cyb_txt": cyb_txt, "flow_txt": flow_txt}
 
 
-def build_close_markdown(snap, fc):
+def build_close_markdown(snap, fc, review=None):
     s = snap["sentiment"]
     L = []
     L.append(f"# CryptoRadar · A股收盘总结与次日预判 · {snap['date']}")
@@ -1974,11 +2323,13 @@ def build_close_markdown(snap, fc):
     L.append("")
     L.append("## 四、强势个股 Top10")
     L.append("")
-    L.append("| 排名 | 代码 | 名称 | 评分 | 等级 | 置信度 | 现价 | 涨跌幅 | 主力净流入 | 净占比 | 量比 | 行业 | 标签 |")
-    L.append("|---|---|---|---|---|---|---|---|---|---|---|---|---|")
+    L.append("| 排名 | 代码 | 名称 | 评分 | 等级 | 置信度 | ML概率 | 现价 | 涨跌幅 | 主力净流入 | 净占比 | 量比 | 行业 | 标签 |")
+    L.append("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
     for i, x in enumerate(snap["strong_stocks"][:10], 1):
+        mlx = x.get("ml") or {}
+        ml_txt = f"{float(mlx.get('prob', 0))*100:.0f}%" if mlx.get("active") else "-"
         L.append(
-            f"| {i} | {x['code']} | {x['name']} | {x['score']} | {x.get('level_label', '-')} | {x.get('confidence', '-')}({x.get('confidence_label', '-')}) | "
+            f"| {i} | {x['code']} | {x['name']} | {x['score']} | {x.get('level_label', '-')} | {x.get('confidence', '-')}({x.get('confidence_label', '-')}) | {ml_txt} | "
             f"{x['price']:.2f} | {x['chg']:+.2f}% | {x['main_net']/1e8:+.2f}亿 | {x['main_pct']:+.1f}% | {x['vol_ratio']:.1f} | {x['industry']} | {'/'.join(x['tags'][:3])} |"
         )
     L.append("")
@@ -2006,6 +2357,23 @@ def build_close_markdown(snap, fc):
             L.append("- 因子 IC（近窗口）：" + " / ".join(
                 f"{CN_FACTOR_NAMES.get(k, k)} {float(v):+.3f}" for k, v in fm["factor_ic"].items() if v is not None))
         L.append("")
+    mlm = load_cn_ml_meta()
+    if mlm:
+        tm = mlm.get("tech_model") or {}
+        mt = tm.get("metrics") or {}
+        L.append("### 4.3 LightGBM 因子组合（滚动训练 · 样本外验证）")
+        L.append("")
+        L.append(f"- 状态：{'启用（与规则评分融合，权重 {:.0f}%）'.format(float(mlm.get('blend', 0))*100) if mlm.get('active') else '未启用（' + str(mlm.get('reason', '-')) + '）'}")
+        if mt:
+            L.append(
+                f"- 日K价量模型样本外：AUC {mt.get('auc', '-')} / 准确率 {mt.get('accuracy', '-')} / Rank IC {mt.get('rank_ic', '-')} / "
+                f"Top10次日均值 {mt.get('top10_mean_ret', '-')}% vs 全样本 {mt.get('all_mean_ret', '-')}%（{mt.get('oos_dates', '-')} 个交易日，{tm.get('stocks', '-')} 只股票）"
+            )
+        fi = tm.get("feature_importance") or {}
+        if fi:
+            L.append("- 特征重要性 Top6：" + " / ".join(f"{k} {float(v):.2f}" for k, v in sorted(fi.items(), key=lambda kv: -float(kv[1]))[:6]))
+        L.append("- 回测/预测仅基于历史价量，样本外通过才启用；未通过时自动退回规则模型。")
+        L.append("")
     L.append("## 五、下一交易日预判")
     L.append("")
     L.append(f"- **情绪面结论**：{fc['concl']}")
@@ -2023,7 +2391,17 @@ def build_close_markdown(snap, fc):
     L.append(f"- **重点方向**：{ '、'.join(b['name'] for b in fc['strong'][:5]) }")
     L.append(f"- **操作思路（量化模板）**：{fc['plan']}")
     L.append("")
-    L.append("## 六、信号成绩单")
+    rv = review or load_cn_llm_review(snap.get("date"))
+    L.append("## 六、AI 机构复盘")
+    L.append("")
+    if rv.get("text"):
+        L.append(f"> 生成时间 {rv.get('ts', '-')} · 来源：{'大模型' if rv.get('source') == 'llm' else '规则降级'}（本段由大模型基于上方量化数据生成，仅作研究参考）")
+        L.append("")
+        L.append(rv["text"])
+    else:
+        L.append("- 暂无 AI 复盘（收盘任务运行后自动生成）")
+    L.append("")
+    L.append("## 七、信号成绩单")
     L.append("")
     try:
         hist = load_signal_history(signal_history_file("cn"))
@@ -2103,6 +2481,9 @@ def _close_push_text(snap, fc):
         kl = fc["key_levels"]
         lines.append(f"**上证关键位**：支撑 {kl['support1']:.0f} / {kl['support2']:.0f}，压力 {kl['resistance1']:.0f} / {kl['resistance2']:.0f}")
     lines.append(f"**操作思路**：{fc['plan']}")
+    rv = load_cn_llm_review(snap.get("date"))
+    if rv.get("text"):
+        lines.append(f"**AI 机构复盘**（{'大模型' if rv.get('source') == 'llm' else '规则降级'}）：{rv['text']}")
     deg = []
     if snap.get("boards_cached"):
         deg.append("板块使用缓存")
@@ -2113,6 +2494,169 @@ def _close_push_text(snap, fc):
     lines.append("")
     lines.append("完整报告见仓库 reports/cn-close.md；仅模型信号，不构成投资建议")
     return "\n\n".join(lines)
+
+def cn_ai_cfg(cfg):
+    ai = dict({
+        "enabled": True, "base_url": "https://wap.ruizhixiong.com/v1",
+        "model": "deepseek-v4.1-flash-1214", "api_key_env": "CRYPTO_RADAR_KEY",
+        "timeout_sec": 90, "review_max_tokens": 2400,
+    })
+    u = (cfg or {}).get("ai")
+    if isinstance(u, dict):
+        ai.update(u)
+    return ai
+
+
+def _cn_news_ai_file():
+    return BASE / "reports" / "cn_news_ai.json"
+
+
+def _cn_llm_review_file():
+    return BASE / "reports" / "cn_llm_review.json"
+
+
+def ai_summarize_stock_news(stock, cfg):
+    """对个股公告标题做 LLM 摘要（带当日缓存）；失败保持规则舆情，不影响主流程。"""
+    import radar_ai
+
+    news = stock.get("news") or {}
+    items = news.get("items") or []
+    if not items:
+        return news
+    code = str(stock.get("code") or "")
+    date = now_cn().strftime("%Y-%m-%d")
+    cache = _load_json_file(_cn_news_ai_file(), {})
+    key = f"{date}:{code}"
+    if key in cache:
+        news.update({k: cache[key].get(k) for k in ("ai_summary", "ai_label", "ai_source") if cache[key].get(k) is not None})
+        return news
+    titles = []
+    for it in items[:6]:
+        t = str(it.get("title") or "").strip()
+        d = str(it.get("date") or "")[:10]
+        if t:
+            titles.append(f"- {d} {t}")
+    if not titles:
+        return news
+    prompt = (
+        f"股票：{stock.get('name','')}（{code}）。以下是近 30 天公告标题（仅有标题，未读正文）：\n"
+        + "\n".join(titles)
+        + "\n\n请判断这些公告对股价的短期影响，严格输出两行：\n"
+        "第一行：情绪：偏利好 或 中性 或 偏利空\n"
+        "第二行：摘要：不超过 80 字，只概括最关键的 1-2 条，不要编造标题里没有的信息。"
+    )
+    text = radar_ai.llm_chat(cn_ai_cfg(cfg), "你是严谨的 A 股公告解读助手，只依据标题判断，不编造事实。", prompt, max_tokens=260, temperature=0.2)
+    rec = {"ai_source": "rule", "ai_label": news.get("label", "中性"), "ai_summary": "", "ts": now_cn().strftime("%Y-%m-%d %H:%M:%S")}
+    if text:
+        label = "中性"
+        if "偏利好" in text or "利好" in text and "偏利空" not in text:
+            label = "偏利好"
+        elif "偏利空" in text or "利空" in text and "偏利好" not in text:
+            label = "偏利空"
+        summary = text
+        if "摘要：" in text:
+            summary = text.split("摘要：", 1)[1].strip()
+        summary = " ".join(summary.split())
+        if summary:
+            rec.update({"ai_source": "llm", "ai_label": label, "ai_summary": summary[:180]})
+    cache[key] = rec
+    # 只保留最近 300 条
+    if len(cache) > 300:
+        for k in sorted(cache)[:-300]:
+            cache.pop(k, None)
+    try:
+        _save_json_file(_cn_news_ai_file(), cache)
+    except Exception:
+        pass
+    news.update({k: rec[k] for k in ("ai_summary", "ai_label", "ai_source") if rec.get(k)})
+    return news
+
+
+def load_cn_llm_review(date=None):
+    p = _cn_llm_review_file()
+    if not p.exists():
+        return {}
+    try:
+        j = json.loads(p.read_text(encoding="utf-8"))
+        if date and j.get("date") != date:
+            return {}
+        return j
+    except Exception:
+        return {}
+
+
+def ai_cn_daily_review(snap, fc, cfg, force=False):
+    """第三阶段：A股每日 AI 机构复盘（当天缓存，LLM 失败降级为规则摘要）。"""
+    import radar_ai
+
+    date = snap.get("date") or now_cn().strftime("%Y-%m-%d")
+    cached = load_cn_llm_review(date)
+    if cached.get("text") and cached.get("source") == "llm" and not force:
+        return cached
+    s = snap["sentiment"]
+    flow = snap.get("flow") or {}
+    risk = cn_risk_assessment(snap)
+    ml = load_cn_ml_meta()
+    tf = (ml.get("tech_model") or {}).get("metrics") or {}
+    lines = [
+        f"日期：{date}",
+        "指数：" + "；".join(f"{i['name']} {i['price']:.2f}({i['chg']:+.2f}%)" for i in snap.get("indices") or []),
+        f"情绪：{s.get('score')}（{s.get('label')}）；风险等级：{risk.get('level')}，建议仓位：{risk.get('max_position')}",
+    ]
+    if flow.get("ok"):
+        lines.append(f"两市主力净流入 {flow['main']/1e8:+.1f}亿（超大单 {flow['super']/1e8:+.1f}亿 / 大单 {flow['big']/1e8:+.1f}亿）")
+    else:
+        lines.append("两市主力资金：接口降级暂无")
+    if s.get("etf_net_yi") is not None:
+        lines.append(f"ETF样本净流入 {s['etf_net_yi']:+.1f}亿")
+    if s.get("margin_net_yi") is not None:
+        lines.append(f"融资净买入 {s['margin_net_yi']:+.1f}亿（余额环比 {s.get('margin_chg_pct','-')}）")
+    lines.append("强势板块 Top5：")
+    for b in (snap.get("strong_boards") or [])[:5]:
+        lines.append(f"- {b['name']} 涨跌{b['chg']:+.2f}% 主力{b['main_net']/1e8:+.1f}亿 近3日{b.get('main_net_3d', b['main_net'])/1e8:+.1f}亿({b.get('flow_pos_days_3d',0)}/{b.get('flow_days_3d',1)}日流入)")
+    lines.append("个股观察池（不追高）：")
+    for x in rank_opportunities(snap, 5):
+        pl = x.get("plan") or {}
+        mlx = x.get("ml") or {}
+        ml_txt = f" ML概率{mlx.get('prob',0)*100:.0f}%" if mlx.get("active") else ""
+        lines.append(f"- {x['name']}({x['code']}) 评分{x.get('score')} 置信{x.get('confidence')} 行业{x.get('industry')}{ml_txt} 计划:{pl.get('direction','-')} 止损{pl.get('stop','-')} 目标{pl.get('tp1','-')}")
+    if not rank_opportunities(snap, 1):
+        lines.append("- 暂无符合不追高条件的机会")
+    lines.append(f"LightGBM：{'启用' if ml.get('active') else '未启用'}；{ml.get('reason','')}；日K模型 OOS AUC {tf.get('auc','-')} / Rank IC {tf.get('rank_ic','-')} / Top10超额 {(tf.get('top10_mean_ret',0)-tf.get('all_mean_ret',0)):+.2f}%")
+    probs = fc.get("probs") or {}
+    lines.append(f"规则预判：{fc.get('concl','-')}；情景 偏多{probs.get('偏多','-')}%/震荡{probs.get('震荡','-')}%/偏空{probs.get('偏空','-')}%；操作思路：{fc.get('plan','-')}")
+    deg = []
+    if snap.get("boards_cached"):
+        deg.append("板块使用缓存")
+    if snap.get("stocks_source") == "sina":
+        deg.append("个股榜单使用新浪备用源")
+    if deg:
+        lines.append("数据降级：" + "；".join(deg))
+    prompt = (
+        "你是严谨的 A 股机构复盘助手。以下数据由系统自动计算（单位为人民币、公开行情）：\n\n"
+        + "\n".join(lines)
+        + "\n\n请写一段面向普通投资者的每日收盘复盘，分三部分（总字数 320~450 字）：\n"
+        "1) 资金与盘面：今天大资金在做什么、情绪和风险处于什么状态；\n"
+        "2) 主线与机会：哪 1-2 条主线最值得跟踪，观察池个股的共同逻辑与关键触发/失效条件（不得编造数据）；\n"
+        "3) 明日情景与纪律：偏多/震荡/偏空各自对应什么应对，强调仓位与止损。\n"
+        "要求：中文、具体、不说空话；结尾写“以上由模型基于公开数据生成，不构成投资建议”。"
+    )
+    text = radar_ai.llm_chat(cn_ai_cfg(cfg), "你是严谨的 A 股量化复盘助手，只依据提供的数据说话，不承诺收益、不编造数据。", prompt, max_tokens=int(cn_ai_cfg(cfg).get("review_max_tokens", 2400)), temperature=0.3)
+    if text:
+        source = "llm"
+        body = text
+    else:
+        source = "rule"
+        body = f"{fc.get('concl','')} 情景概率：偏多{probs.get('偏多','-')}% / 震荡{probs.get('震荡','-')}% / 偏空{probs.get('偏空','-')}%。操作思路：{fc.get('plan','-')}。大模型接口暂不可用，已降级为规则复盘；以上不构成投资建议。"
+    doc = {
+        "date": date, "ts": now_cn().strftime("%Y-%m-%d %H:%M:%S"), "source": source, "text": body,
+        "ml_active": bool(ml.get("active")), "ml_reason": ml.get("reason", ""),
+    }
+    _save_json_file(_cn_llm_review_file(), doc)
+    md_lines = [f"# CryptoRadar A股每日 AI 机构复盘 · {date}", "", f"- 生成时间：{doc['ts']}（北京时间）", f"- 来源：{'大模型' if source == 'llm' else '规则降级'}", "", body, ""]
+    (BASE / "reports" / "cn-daily-review.md").write_text("\n".join(md_lines), encoding="utf-8")
+    return doc
+
 
 def cmd_close(cfg, args):
     now = now_cn()
@@ -2137,13 +2681,14 @@ def cmd_close(cfg, args):
     _enrich_cn_prices(sig_hist, price_map)
     if update_signal_history(sig_hist, "cn", price_map, max_records=p1["history_max"]) or not hist_path.exists():
         save_signal_history(hist_path, sig_hist)
-    md = build_close_markdown(snap, fc)
+    review = ai_cn_daily_review(snap, fc, cfg, force=bool(getattr(args, "ai_review", False) or getattr(args, "force_ai", False)))
+    md = build_close_markdown(snap, fc, review)
     reports = BASE / "reports"
     reports.mkdir(exist_ok=True)
     (reports / "cn-close.md").write_text(md, encoding="utf-8")
     (reports / "cn-latest.md").write_text(md, encoding="utf-8")
     (BASE / "docs").mkdir(exist_ok=True)
-    (BASE / "docs" / "ashare.html").write_text(build_site_html(snap, fc), encoding="utf-8")
+    (BASE / "docs" / "ashare.html").write_text(build_site_html(snap, fc, review), encoding="utf-8")
     print(f"[cn-close] 已生成 reports/cn-close.md 与 docs/ashare.html")
     title = f"CryptoRadar A股收盘总结 {snap['date']}"
     text = _close_push_text(snap, fc)
@@ -2224,7 +2769,7 @@ def cn_risk_assessment(snap):
             "zt": zt_n, "dt": dt_n}
 
 
-def build_site_html(snap, fc=None):
+def build_site_html(snap, fc=None, review=None):
     from html import escape
 
     s = snap["sentiment"]
@@ -2241,6 +2786,17 @@ def build_site_html(snap, fc=None):
     ic_txt = ""
     if fm.get("factor_ic"):
         ic_txt = "｜滚动IC：" + " ".join(f"{CN_FACTOR_NAMES.get(k, k)}{float(v):+.3f}" for k, v in fm["factor_ic"].items() if v is not None)
+    mlm = load_cn_ml_meta()
+    ml_status_html = ""
+    if mlm:
+        mt = (mlm.get("tech_model") or {}).get("metrics") or {}
+        if mlm.get("active") and mt:
+            spread = float(mt.get("top10_mean_ret", 0)) - float(mt.get("all_mean_ret", 0))
+            ml_status_html = (
+                f'<br>LightGBM因子组合：启用（与规则评分融合 {float(mlm.get("blend", 0))*100:.0f}%）｜样本外 AUC {mt.get("auc", "-")} / Rank IC {mt.get("rank_ic", "-")} / Top10超额 {spread:+.2f}%'
+            )
+        else:
+            ml_status_html = f'<br>LightGBM因子组合：未启用（{escape(str(mlm.get("reason", "-")))}）'
     etf_txt = ("ETF样本净流入 {:+.1f}亿".format(risk["etf_yi"]) if risk.get("etf_yi") is not None else "ETF资金：暂无")
     margin_txt = ("融资净买入 {:+.1f}亿".format(risk["margin_yi"]) if risk.get("margin_yi") is not None else "融资：暂无")
     if risk.get("margin_chg_pct") is not None:
@@ -2259,6 +2815,7 @@ def build_site_html(snap, fc=None):
             "滚动IC自适应" if fm.get("source") == "rolling_ic" else "基础权重",
             fw["capital"], fw["momentum"], fw["volume"], fw["sector"], fw["technical"], fw["news"])
         + ('<br>因子模型：{}'.format(escape(ic_txt.lstrip("｜"))) if ic_txt else "")
+        + ml_status_html
         + '</div>'
         f'<div class="sm" style="color:#ff9f6b;margin-top:5px">风险提示：{escape("；".join(risk["notes"]))}</div>'
         + (('<div class="sm" style="color:#ff9f6b;margin-top:4px">数据降级：'
@@ -2294,6 +2851,9 @@ def build_site_html(snap, fc=None):
         conf_lbl = x.get("confidence_label", confidence_label(conf))
         tags = f'<span class="tg" style="color:{lv_c};border:1px solid {lv_c}">{escape(x.get("level_label", level_label(lv)))}</span>'
         tags += f'<span class="tg">置信度 {conf}（{escape(conf_lbl)}）</span>'
+        mlx = x.get("ml") or {}
+        if mlx.get("active"):
+            tags += f'<span class="tg" style="color:#58a6ff;border:1px solid #58a6ff">ML次日上涨 {float(mlx.get("prob", 0))*100:.0f}%</span>'
         tags += "".join(f'<span class="tg">{escape(t)}</span>' for t in x["tags"][:4])
         fs = x.get("factor_scores") or {}
         factor_line = ""
@@ -2311,6 +2871,8 @@ def build_site_html(snap, fc=None):
             )
             if news.get("items"):
                 factor_line += f'<div class="sm">公告：{escape(str(news["items"][0].get("title", ""))[:48])}</div>'
+            if news.get("ai_summary"):
+                factor_line += f'<div class="sm" style="color:#c9d1d9">公告AI（{escape(str(news.get("ai_label", "中性")))}）：{escape(str(news["ai_summary"]))}</div>'
         pl = x.get("plan") or {}
         plan_line = ""
         if pl:
@@ -2345,6 +2907,14 @@ def build_site_html(snap, fc=None):
     else:
         fc_html = f"""
 <div class="panel"><h2>📈 盘面判断</h2><p class="txt">{escape(fc['concl']) if fc else ''}</p></div>"""
+    rv = review or load_cn_llm_review(snap.get("date"))
+    review_html = ""
+    if rv.get("text"):
+        review_html = (
+            '<div class="panel"><h2>🤖 AI 机构复盘</h2>'
+            f'<div class="sm" style="margin-bottom:6px">生成 {escape(str(rv.get("ts", "-")))} · 来源：{"大模型" if rv.get("source") == "llm" else "规则降级（LLM暂不可用）"} · 仅基于上方公开数据生成，不构成投资建议</div>'
+            f'<p class="txt" style="white-space:pre-wrap">{escape(str(rv["text"]))}</p></div>'
+        )
 
     return f"""<!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8">
@@ -2398,8 +2968,9 @@ h1{{font-size:18px;margin:0 0 4px}} h2{{font-size:15px;margin:0 0 10px}} .sub{{f
 {''.join(stock_rows) or '<div class="sm">暂无数据</div>'}
 </div>
 {fc_html}
+{review_html}
 {history_html}
-<div class="foot">⚠️ 以上分数、交易计划与预判均由公开行情数据自动计算，仅用于学习研究，不构成任何投资建议。股市有风险，决策需独立判断。<br>模型：情绪分 = 指数/主力资金/涨停情绪/赚钱效应/成长/ETF资金/融资余额加权；个股 = 资金/动量/量能换手/主线板块/技术面/公告舆情 6 因子（支持滚动 IC 调权）；板块含近 3 日资金延续性；风险面板综合情绪、涨跌停、主力资金、ETF 与融资变化给出仓位上限参考。</div>
+<div class="foot">⚠️ 以上分数、交易计划、预判与 AI 复盘均由公开行情数据自动计算/生成，仅用于学习研究，不构成任何投资建议。股市有风险，决策需独立判断。<br>模型：情绪分 = 指数/主力资金/涨停情绪/赚钱效应/成长/ETF资金/融资余额加权；个股 = 资金/动量/量能换手/主线板块/技术面/公告舆情 6 因子（支持滚动 IC 调权）+ LightGBM 日K价量模型（滚动训练、样本外通过才启用）；板块含近 3 日资金延续性；风险面板综合情绪、涨跌停、主力资金、ETF 与融资变化给出仓位上限参考；公告与每日复盘支持大模型摘要（失败自动降级规则）。</div>
 </body></html>
 """
 
@@ -2559,6 +3130,11 @@ def cmd_backtest(cfg, args):
     return 0
 
 
+def cmd_ml(cfg, args):
+    rep = run_cn_ml(cfg, None)
+    return 0 if rep is not None else 1
+
+
 def cmd_watch(cfg, args):
     print(f"[cn-watch] 本地循环盯盘，每 {cfg['watch_interval_sec']} 秒一次，Ctrl+C 退出")
     args.force = True
@@ -2579,9 +3155,11 @@ def main():
     ap.add_argument("--close", action="store_true", help="收盘总结 + 下一交易日预判")
     ap.add_argument("--site", action="store_true", help="生成看板 docs/ashare.html")
     ap.add_argument("--backtest", action="store_true", help="指数因子 IC 与择时回测")
+    ap.add_argument("--ml", action="store_true", help="A股 LightGBM 因子组合滚动训练与样本外验证")
     ap.add_argument("--watch", action="store_true", help="本地循环盯盘")
     ap.add_argument("--dry-run", action="store_true", help="配合 --notify/--close：只打印不发送")
     ap.add_argument("--force", action="store_true", help="忽略交易时段/交易日检查")
+    ap.add_argument("--ai-review", action="store_true", help="强制重新生成当日 AI 机构复盘")
     args = ap.parse_args()
     load_env_file()
     cfg = load_cn_cfg()
@@ -2593,6 +3171,8 @@ def main():
         return cmd_site(cfg, args)
     if args.backtest:
         return cmd_backtest(cfg, args)
+    if args.ml:
+        return cmd_ml(cfg, args)
     if args.watch:
         return cmd_watch(cfg, args)
     ap.print_help()

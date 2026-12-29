@@ -1,12 +1,35 @@
 {
-  "exchanges": ["gate", "htx"],
+  "exchanges": [
+    "gate",
+    "htx"
+  ],
   "prefer_gate_rest": true,
-  "symbols": ["BTC/USDT", "ETH/USDT", "SOL/USDT", "BNB/USDT", "XRP/USDT", "DOGE/USDT"],
-  "timeframes": {"trend": "4h", "main": "1h", "entry": "15m"},
-  "weights": {"trend": 0.35, "main": 0.40, "entry": 0.25},
+  "symbols": [
+    "BTC/USDT",
+    "ETH/USDT",
+    "SOL/USDT",
+    "BNB/USDT",
+    "XRP/USDT",
+    "DOGE/USDT"
+  ],
+  "timeframes": {
+    "trend": "4h",
+    "main": "1h",
+    "entry": "15m"
+  },
+  "weights": {
+    "trend": 0.35,
+    "main": 0.4,
+    "entry": 0.25
+  },
   "candles": 300,
   "use_funding": true,
-  "thresholds": {"strong_bull": 72, "bull": 60, "bear": 40, "strong_bear": 28},
+  "thresholds": {
+    "strong_bull": 72,
+    "bull": 60,
+    "bear": 40,
+    "strong_bear": 28
+  },
   "risk": {
     "account_usdt": 10000,
     "risk_per_trade_pct": 1.0,
@@ -43,11 +66,17 @@
     "base_url": "https://wap.ruizhixiong.com/v1",
     "model": "deepseek-v4.1-flash-1214",
     "api_key_env": "CRYPTO_RADAR_KEY",
-    "timeout_sec": 180
+    "timeout_sec": 180,
+    "review_max_tokens": 2400
   },
   "phase1": {
     "enabled": true,
-    "cooldown_min": {"strong": 120, "alert": 30, "high_winrate": 60, "other": 30},
+    "cooldown_min": {
+      "strong": 120,
+      "alert": 30,
+      "high_winrate": 60,
+      "other": 30
+    },
     "p1_min_confidence": 72,
     "p2_min_confidence": 55,
     "max_push_events": 4,
@@ -55,12 +84,31 @@
   },
   "phase2": {
     "enabled": true,
-    "factor_weights": {"trend": 25, "macd": 15, "rsi": 15, "boll": 15, "volume": 15, "funding": 15},
+    "factor_weights": {
+      "trend": 25,
+      "macd": 15,
+      "rsi": 15,
+      "boll": 15,
+      "volume": 15,
+      "funding": 15
+    },
     "auto_weight": true,
     "ic_blend": 0.35,
     "min_ic_samples": 200,
     "ic_horizon_bars": 4,
     "max_weight_mult": 1.8
+  },
+  "ml": {
+    "enabled": true,
+    "horizon_bars": 24,
+    "bars": 1000,
+    "folds": 3,
+    "min_train_frac": 0.45,
+    "min_train_rows": 500,
+    "min_val_rows": 200,
+    "min_auc": 0.55,
+    "min_ic": -0.01,
+    "blend": 0.25
   },
   "notify": {
     "enabled": true,

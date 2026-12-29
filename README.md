@@ -45,7 +45,7 @@
 - **A股**：情绪分加入 ETF 主力资金流与融资余额/融资净买入因子；个股打分改为 资金/动量/量能换手/主线板块/技术面 5 因子权重（`cn_config.json → phase2.factor_weights`）；新增风险面板（情绪/涨跌停/主力资金/ETF/融资 → 风险等级与建议仓位）；`cnradar.py --backtest` 对指数日线做因子 IC 与简单择时回测，写 `reports/cn_factor_ic.json`。
 - **自动研究**：`.github/workflows/research.yml` 每交易日北京时间 16:15 自动跑加密 + A股回测与因子 IC 并提交报告，也可在 Actions 手动触发。
 
-## 第三阶段（机构化 A 股推送与因子升级）
+## 第二阶段补充（机构化 A 股推送与因子升级）
 
 - **盘中推送重构**：A股改为一条「资金雷达」（默认每 30 分钟或情绪/风险/主线变化时推 1 条），包含两市主力/超大单/大单、ETF/融资、主线板块 Top3（近 3 日资金延续性+龙头）和排除涨停追高的个股机会 Top3；个股涨停/普涨异动不再单独推送。
 - **P1 强机会卡**：同时满足评分≥82、置信度≥75、主力净占比≥8%、所属主线 Top3、未涨停且涨幅<7%、站上 MA20、RSI 50~80、公告舆情不偏空，才单独即时推；同票冷却 120 分钟，单轮 1 条、每日最多 4 条。
@@ -53,6 +53,17 @@
 - **新因子**：板块近 3 日主力净流入延续性（`reports/cn_board_history.json`）；新浪成交额前 1000 活跃股横截面分位；个股近 30 天公告标题规则化舆情因子（6 因子权重：资金 27 / 动量 15 / 量能 15 / 板块 20 / 技术 16 / 公告舆情 7）。
 - **滚动 IC 调权**：每日记录强势股因子快照 `reports/cn_factor_panel.json`，对相邻交易日计算横截面 Spearman IC，写入 `reports/cn_stock_factor_ic.json`；满足最少 3 组日期对/30 样本后按 30% 融合自动调权（单因子 0.71x~1.4x 限幅），否则使用基础权重。
 - **稳定性**：东方财富行情接口多节点轮换 + 板块缓存 + 个股新浪备用源；任何降级都会在推送与看板中明确标注。
+
+## 第三阶段（LightGBM 因子组合 + 大模型公告摘要与每日复盘）
+
+- **共享 LightGBM 工具（`radar_ml.py`）**：按时间 walk-forward 滚动训练，计算样本外 AUC、方向准确率、按日期分组 Rank IC、Top10 超额与特征重要性；只有样本外验证通过（AUC、Rank IC、Top10 超额同时达标）才 `active=True` 并与规则评分融合（默认 25% 权重），否则自动退回规则模型。模型文件为 `reports/crypto_lgbm.txt`、`reports/cn_lgbm.txt`，元数据为 `reports/crypto_ml.json`、`reports/cn_ml.json`。
+- **加密端**：`radar.py --ml` 训练并输出次日上涨概率，`analyze_symbol` 实时加载模型给每个币种附加 `ml.prob` 并纳入综合评分；看板展示 ML 概率与模型指标。`.github/workflows/research.yml` 每交易日 16:15 自动训练加密 + A股模型。
+- **A股端**：`cnradar.py --ml` 对 79 只活跃股日K价量特征滚动训练，输出 `reports/cn_ml.json` 并对观察池/强势股附加 `ml.prob`（P1 门槛仍由规则因子控制，ML 作为融合排序与概率参考）。当前样本外指标：AUC 0.507 / Rank IC 0.052 / Top10 次日均值 0.75% vs 全样本 0.27%（验证通过，已启用 25% 融合）。
+- **大模型调用（`radar_ai.py`）**：OpenAI 兼容接口，读取 GitHub Secret `CRYPTO_RADAR_KEY`（本地可放 `.env`）；配置在 `config.json` / `cn_config.json` 的 `ai` 段（默认 `base_url=https://wap.ruizhixiong.com/v1`、`model=deepseek-v4.1-flash-1214`、`review_max_tokens=2400`）。限流/超时自动重试 3 次，仍失败则降级为规则文本，不影响主流程。
+- **加密每日 AI 复盘**：`radar.py --review` 在 `monitor.yml` 每轮巡检后调用（每天只生成一次，当天成功生成后跳过；若降级为规则摘要则 30 分钟后重试）；复盘推送钉钉并写入 `reports/crypto-daily-review.md`，手机看板新增「AI 每日复盘」面板。
+- **A股公告 AI 摘要**：盘中巡检对 P1 强机会与观察池个股的近 30 天公告标题做 LLM 摘要，结果按 `日期:代码` 缓存到 `reports/cn_news_ai.json`，写入 P1 卡片、资金雷达和看板个股卡（标注 偏利好/中性/偏利空）。
+- **A股每日 AI 复盘**：收盘任务 `cnradar.py --close` 生成机构视角复盘，写入 `reports/cn-daily-review.md`、`reports/cn-llm_review.json`，并展示在钉钉收盘推送、`reports/cn-close.md`（第六节）与 `docs/ashare.html`（🤖 AI 机构复盘）。每天成功生成后缓存复用；手动强制重生成：`cnradar.py --close --force --dry-run --ai-review`。
+- **Secrets 清单**：GitHub 仓库 Settings → Secrets and variables → Actions 需配置 `DINGTALK_WEBHOOK`、`DINGTALK_SECRET`、`CRYPTO_RADAR_KEY`（三个工作流均已引用）；`requirements.txt` 已加入 `lightgbm`。
 
 ## 风险提示
 

@@ -1,0 +1,100 @@
+{
+  "date": "2026-12-29",
+  "ts": "2026-12-29 12:08:33",
+  "source": "llm",
+  "text": "一、市场与信号：BTC 49188.1（+1.75%）综合73.1、P1强信号、置信96.9、RSI61、ML 69%，是唯一可执行多头；ETH 1582.11、SOL 60.24、BNB 464.4 均P2看多，置信82.3–92.7，但BNB ML仅47%，信号背离；XRP 0.7717（-1.06%）、DOGE 0.04772 为P3中性，观望。纪律：仅BTC按P1分批，其余等升级；RSI 61–64未超买但偏高，不追涨，单币仓位设上限，24h涨幅回吐过半即减。\n\n二、新闻摘要：Aave提案加速4.77亿美元杠杆ETH平仓，并批准最高6300万美元和解Kelp漏洞债务——标题层面指向ETH去杠杆与潜在抛压，影响ETH及L2（推断）；HPP关闭主网迁移Base——L2收缩，影响ETH生态情绪；Strategy暂停BTC购买、回购2.43亿美元STRC——机构买盘节奏放缓，影响BTC情绪（标题层面）；Bitget Wallet否认被黑，影响有限。注：标题称BTC近48.5K，与表内49188.1不一致，以表内为准。\n\n三、观察清单：1）Aave治理投票与ETH去杠杆执行节奏；2）BTC能否守住48.5K标题口径并放量；3）BNB ML概率47%与置信度背离，观察补涨或转弱。\n\n以上仅为模型信号与新闻标题解读，不构成投资建议。",
+  "news": [
+    {
+      "title": "Aave proposal seeks to accelerate $477M leveraged ETH unwind",
+      "link": "https://cointelegraph.com/news/aave-proposal-seeks-to-accelerate-477m-leveraged-eth-unwind?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+      "source": "Cointelegraph.com News",
+      "time": "Tue, 29 Dec 2026 00:20:45 +0000"
+    },
+    {
+      "title": "Here’s what happened in crypto today",
+      "link": "https://cointelegraph.com/news/what-happened-in-crypto-today?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+      "source": "Cointelegraph.com News",
+      "time": "Mon, 28 Dec 2026 21:59:07 +0000"
+    },
+    {
+      "title": "Bitget Wallet denies breach after discovery of fake AI agent tools",
+      "link": "https://cointelegraph.com/news/bitget-wallet-denies-breach-discovery-fake-ai-agent-tools?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+      "source": "Cointelegraph.com News",
+      "time": "Mon, 28 Dec 2026 21:14:45 +0000"
+    },
+    {
+      "title": "Aave approves up to $63M to settle Kelp exploit debt on Ethereum",
+      "link": "https://cointelegraph.com/news/aave-approves-up-to-63m-settle-kelp-exploit-debt-ethereum?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+      "source": "Cointelegraph.com News",
+      "time": "Mon, 28 Dec 2026 20:56:12 +0000"
+    },
+    {
+      "title": "Ethereum L2 HPP to shut down mainnet, migrate to Base",
+      "link": "https://cointelegraph.com/news/ethereum-l2-hpp-shut-down-mainnet-migrate-base?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+      "source": "Cointelegraph.com News",
+      "time": "Mon, 28 Dec 2026 19:40:06 +0000"
+    },
+    {
+      "title": "Gold faces worst year since 2013, Bitcoin braces for back-to-back annual losses",
+      "link": "https://cointelegraph.com/news/gold-worst-year-since-2013-bitcoin-braces-back-to-back-annual-losses?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+      "source": "Cointelegraph.com News",
+      "time": "Mon, 28 Dec 2026 19:17:10 +0000"
+    },
+    {
+      "title": "Bitcoin holds near $48.5K as US strikes on Cuba weigh on stocks",
+      "link": "https://cointelegraph.com/markets/bitcoin-holds-48k-us-strikes-cuba-weigh-stocks?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+      "source": "Cointelegraph.com News",
+      "time": "Mon, 28 Dec 2026 16:43:29 +0000"
+    },
+    {
+      "title": "Strategy pauses Bitcoin purchases, buys back $243M in STRC shares",
+      "link": "https://cointelegraph.com/news/strategy-skips-bitcoin-buy-243m-strc-repurchase?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+      "source": "Cointelegraph.com News",
+      "time": "Mon, 28 Dec 2026 14:17:03 +0000"
+    }
+  ],
+  "signals": [
+    {
+      "symbol": "BTC/USDT",
+      "score": 73.1,
+      "label": "强烈看多",
+      "level": "P1",
+      "prob_text": "69%"
+    },
+    {
+      "symbol": "ETH/USDT",
+      "score": 70.4,
+      "label": "看多",
+      "level": "P2",
+      "prob_text": "60%"
+    },
+    {
+      "symbol": "SOL/USDT",
+      "score": 69.6,
+      "label": "看多",
+      "level": "P2",
+      "prob_text": "65%"
+    },
+    {
+      "symbol": "BNB/USDT",
+      "score": 67.5,
+      "label": "看多",
+      "level": "P2",
+      "prob_text": "47%"
+    },
+    {
+      "symbol": "XRP/USDT",
+      "score": 59.2,
+      "label": "中性",
+      "level": "P3",
+      "prob_text": "60%"
+    },
+    {
+      "symbol": "DOGE/USDT",
+      "score": 59.6,
+      "label": "中性",
+      "level": "P3",
+      "prob_text": "52%"
+    }
+  ]
+}

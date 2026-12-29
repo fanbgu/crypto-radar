@@ -1,0 +1,256 @@
+"""共享的 LightGBM 滚动训练 / 样本外验证 / 推理工具（可选依赖，缺失时自动降级）。
+
+设计原则：
+- 严格按时间切分（walk-forward），验证集永远在训练集之后，避免未来函数；
+- 小样本 / 无 LightGBM 时返回 active=False，不影响原有规则模型；
+- 同时给出 AUC、方向准确率、分组 Rank IC 和特征重要性，便于看板解释。
+"""
+from __future__ import annotations
+
+import numpy as np
+import pandas as pd
+from pathlib import Path
+
+try:  # LightGBM 为可选依赖，未安装时自动降级
+    import lightgbm as lgb
+except Exception:  # pragma: no cover
+    lgb = None
+
+DEFAULT_PARAMS = {
+    "objective": "binary",
+    "learning_rate": 0.05,
+    "num_leaves": 15,
+    "max_depth": 5,
+    "min_data_in_leaf": 30,
+    "bagging_fraction": 0.8,
+    "bagging_freq": 1,
+    "feature_fraction": 0.8,
+    "lambda_l2": 1.0,
+    "seed": 42,
+    "num_threads": 2,
+    "verbose": -1,
+}
+
+
+def _fit_lgb(X, y, params, n_estimators):
+    """用 LightGBM 原生 API 训练（不依赖 scikit-learn）。"""
+    p = dict(DEFAULT_PARAMS)
+    p.update(params or {})
+    n_rounds = int(p.pop("n_estimators", n_estimators))
+    dtrain = lgb.Dataset(X, label=y.astype(int), free_raw_data=True)
+    return lgb.train(p, dtrain, num_boost_round=n_rounds)
+
+
+def available():
+    return lgb is not None
+
+
+def _auc(y_true, prob):
+    y_true = np.asarray(y_true).astype(int)
+    prob = np.asarray(prob, dtype=float)
+    pos = y_true == 1
+    n1 = int(pos.sum())
+    n0 = int((~pos).sum())
+    if n1 == 0 or n0 == 0:
+        return None
+    ranks = pd.Series(prob).rank(method="average").to_numpy()
+    return float((ranks[pos].sum() - n1 * (n1 + 1) / 2.0) / (n1 * n0))
+
+
+def _rank_ic(df, pred_col, ret_col, date_col):
+    ics = []
+    for _, g in df.groupby(date_col):
+        if len(g) < 4:
+            continue
+        p = g[pred_col].rank().to_numpy()
+        r = g[ret_col].rank().to_numpy()
+        if np.std(p) < 1e-12 or np.std(r) < 1e-12:
+            continue
+        ics.append(float(np.corrcoef(p, r)[0, 1]))
+    if ics:
+        return float(np.mean(ics)), len(ics)
+    if len(df) >= 6:
+        p = df[pred_col].rank().to_numpy()
+        r = df[ret_col].rank().to_numpy()
+        if np.std(p) > 1e-12 and np.std(r) > 1e-12:
+            return float(np.corrcoef(p, r)[0, 1]), 1
+    return 0.0, 0
+
+
+def train_walk_forward(
+    df,
+    feature_cols,
+    label_col="y",
+    ret_col="ret",
+    date_col="date",
+    n_folds=3,
+    min_train_frac=0.45,
+    min_train_rows=200,
+    min_val_rows=60,
+    min_auc=0.53,
+    min_ic=0.01,
+    params=None,
+):
+    """按时间滚动训练并做样本外验证，返回 (model, report)。"""
+    report = {
+        "available": lgb is not None,
+        "active": False,
+        "reason": "",
+        "feature_cols": list(feature_cols),
+        "folds": [],
+        "metrics": {},
+        "feature_importance": {},
+    }
+    if lgb is None:
+        report["reason"] = "未安装 lightgbm"
+        return None, report
+    if df is None or len(df) == 0:
+        report["reason"] = "无训练数据"
+        return None, report
+    cols = [c for c in feature_cols if c in df.columns]
+    if len(cols) < 2:
+        report["reason"] = "可用特征不足"
+        return None, report
+    d = df.copy()
+    for c in cols + [label_col, ret_col]:
+        d[c] = pd.to_numeric(d[c], errors="coerce")
+    d = d.replace([np.inf, -np.inf], np.nan)
+    d = d.dropna(subset=cols + [label_col, ret_col])
+    if len(d) < min_train_rows + min_val_rows:
+        report["reason"] = f"样本不足({len(d)}<{min_train_rows + min_val_rows})"
+        return None, report
+    dates = sorted(d[date_col].dropna().unique().tolist())
+    if len(dates) < 6:
+        report["reason"] = f"交易日/时间片不足({len(dates)})"
+        return None, report
+    init_n = max(3, int(len(dates) * float(min_train_frac)))
+    remain = dates[init_n:]
+    if len(remain) < n_folds * 2:
+        n_folds = max(1, len(remain) // 2)
+    if n_folds < 1 or len(remain) < 2:
+        report["reason"] = "无法切分验证集"
+        return None, report
+    step = max(1, len(remain) // n_folds)
+    p = dict(DEFAULT_PARAMS)
+    p.update(params or {})
+    oos_parts = []
+    imps = []
+    for k in range(n_folds):
+        val_dates = remain[k * step:(k + 1) * step] if k < n_folds - 1 else remain[k * step:]
+        if not val_dates:
+            continue
+        val_start = val_dates[0]
+        train_dates = [x for x in dates if x < val_start]
+        tr = d[d[date_col].isin(train_dates)]
+        va = d[d[date_col].isin(val_dates)]
+        if len(tr) < min_train_rows or len(va) < 10:
+            continue
+        if tr[label_col].nunique() < 2:
+            continue
+        booster = _fit_lgb(tr[cols], tr[label_col], p, 160)
+        prob = np.asarray(booster.predict(va[cols]), dtype=float).reshape(-1)
+        va = va.copy()
+        va["_prob"] = prob
+        auc = _auc(va[label_col], prob)
+        acc = float(((prob >= 0.5).astype(int) == va[label_col].astype(int)).mean())
+        ic, n_ic_dates = _rank_ic(va, "_prob", ret_col, date_col)
+        fold = {
+            "fold": k + 1,
+            "train_rows": int(len(tr)),
+            "val_rows": int(len(va)),
+            "train_dates": int(len(train_dates)),
+            "val_dates": int(len(val_dates)),
+            "val_range": [str(val_dates[0]), str(val_dates[-1])],
+            "auc": round(auc, 4) if auc is not None else None,
+            "accuracy": round(acc, 4),
+            "rank_ic": round(ic, 4),
+            "ic_dates": int(n_ic_dates),
+        }
+        report["folds"].append(fold)
+        oos_parts.append(va)
+        try:
+            imps.append(booster.feature_importance(importance_type="gain").astype(float))
+        except Exception:
+            pass
+    if not oos_parts:
+        report["reason"] = "滚动验证没有可用折"
+        return None, report
+    oos = pd.concat(oos_parts, ignore_index=True)
+    auc_all = _auc(oos[label_col], oos["_prob"])
+    acc_all = float(((oos["_prob"] >= 0.5).astype(int) == oos[label_col].astype(int)).mean())
+    ic_all, ic_dates = _rank_ic(oos, "_prob", ret_col, date_col)
+    report["metrics"] = {
+        "oos_rows": int(len(oos)),
+        "oos_dates": int(oos[date_col].nunique()),
+        "auc": round(auc_all, 4) if auc_all is not None else None,
+        "accuracy": round(acc_all, 4),
+        "rank_ic": round(ic_all, 4),
+        "ic_dates": int(ic_dates),
+        "top10_mean_ret": round(float(oos.sort_values("_prob", ascending=False).head(max(1, len(oos) // 10))[ret_col].mean()), 4),
+        "all_mean_ret": round(float(oos[ret_col].mean()), 4),
+    }
+    if imps:
+        avg = np.mean([x / max(x.sum(), 1e-12) for x in imps], axis=0)
+        report["feature_importance"] = {
+            c: round(float(v), 4) for c, v in sorted(zip(cols, avg), key=lambda x: -x[1])[:12]
+        }
+    top_spread = float(oos.sort_values("_prob", ascending=False).head(max(1, len(oos) // 10))[ret_col].mean()) - float(oos[ret_col].mean())
+    enough = len(oos) >= min_val_rows and len(report["folds"]) >= 1
+    passed = (
+        enough
+        and auc_all is not None
+        and auc_all >= float(min_auc)
+        and ic_all >= float(min_ic)
+        and top_spread > 0
+    )
+    report["active"] = bool(passed)
+    if not enough:
+        report["reason"] = f"验证样本不足({len(oos)}<{min_val_rows})"
+    elif auc_all is None:
+        report["reason"] = "验证集类别单一"
+    elif not passed:
+        report["reason"] = (
+            f"样本外未达标(AUC {auc_all:.3f}/{min_auc}, IC {ic_all:+.3f}/{min_ic}, "
+            f"Top10超额 {top_spread:+.2f}%)"
+        )
+    else:
+        report["reason"] = "样本外验证通过"
+    # 最终模型：用全部可用历史训练，供下一交易日/下一周期推理
+    final_model = _fit_lgb(d[cols], d[label_col], p, 160)
+    report["trained_rows"] = int(len(d))
+    report["trained_dates"] = int(len(dates))
+    report["last_date"] = str(dates[-1])
+    return final_model, report
+
+
+def save_model(model, path):
+    if model is None or lgb is None:
+        return False
+    try:
+        model.save_model(str(path))
+        return True
+    except Exception:
+        return False
+
+
+def load_model(path):
+    if lgb is None or not path or not Path(path).exists():
+        return None
+    try:
+        return lgb.Booster(model_file=str(path))
+    except Exception:
+        return None
+
+
+def predict_prob(model, X):
+    if model is None:
+        return np.array([])
+    try:
+        if isinstance(X, pd.DataFrame):
+            X = X[[c for c in model.feature_name() if c in X.columns]]
+            # 保证列顺序与模型训练时一致
+            X = X.reindex(columns=model.feature_name())
+        out = model.predict(X)
+        return np.clip(np.asarray(out, dtype=float).reshape(-1), 0.0, 1.0)
+    except Exception:
+        return np.array([])

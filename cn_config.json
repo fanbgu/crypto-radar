@@ -1,9 +1,21 @@
 {
   "indices": [
-    { "secid": "1.000001", "name": "上证指数" },
-    { "secid": "0.399001", "name": "深证成指" },
-    { "secid": "0.399006", "name": "创业板指" },
-    { "secid": "1.000688", "name": "科创50" }
+    {
+      "secid": "1.000001",
+      "name": "上证指数"
+    },
+    {
+      "secid": "0.399001",
+      "name": "深证成指"
+    },
+    {
+      "secid": "0.399006",
+      "name": "创业板指"
+    },
+    {
+      "secid": "1.000688",
+      "name": "科创50"
+    }
   ],
   "rules": {
     "index_jump": 0.6,
@@ -16,7 +28,12 @@
   "site_top_boards": 8,
   "phase1": {
     "enabled": true,
-    "cooldown_min": {"strong": 120, "alert": 30, "high_winrate": 60, "other": 30},
+    "cooldown_min": {
+      "strong": 120,
+      "alert": 30,
+      "high_winrate": 60,
+      "other": 30
+    },
     "p1_min_confidence": 72,
     "p2_min_confidence": 55,
     "max_push_events": 6,
@@ -24,16 +41,58 @@
   },
   "phase2": {
     "enabled": true,
-    "sentiment_weights": {"index": 24, "flow": 20, "limit": 20, "breadth": 12, "growth": 4, "etf": 12, "margin": 8},
-    "factor_weights": {"capital": 27, "momentum": 15, "volume": 15, "sector": 20, "technical": 16, "news": 7},
+    "sentiment_weights": {
+      "index": 24,
+      "flow": 20,
+      "limit": 20,
+      "breadth": 12,
+      "growth": 4,
+      "etf": 12,
+      "margin": 8
+    },
+    "factor_weights": {
+      "capital": 27,
+      "momentum": 15,
+      "volume": 15,
+      "sector": 20,
+      "technical": 16,
+      "news": 7
+    },
     "p1_min_score": 82,
     "auto_ic": true,
-    "ic_blend": 0.30,
+    "ic_blend": 0.3,
     "min_ic_samples": 30,
     "min_ic_pairs": 3,
     "ic_lookback_pairs": 10,
     "ic_max_mult": 1.4,
     "ic_max_age_days": 30
+  },
+  "ml": {
+    "enabled": true,
+    "universe_size": 80,
+    "days": 120,
+    "workers": 8,
+    "folds": 3,
+    "min_train_frac": 0.45,
+    "min_train_rows": 800,
+    "min_val_rows": 200,
+    "min_auc": 0.5,
+    "min_ic": 0.02,
+    "blend": 0.25,
+    "factor_weight": 0.3,
+    "factor_folds": 2,
+    "factor_min_train_rows": 120,
+    "factor_min_val_rows": 40,
+    "factor_min_auc": 0.52,
+    "factor_min_ic": -0.01
+  },
+  "ai": {
+    "enabled": true,
+    "base_url": "https://wap.ruizhixiong.com/v1",
+    "model": "deepseek-v4.1-flash-1214",
+    "api_key_env": "CRYPTO_RADAR_KEY",
+    "timeout_sec": 90,
+    "review_max_tokens": 2400
   },
   "notify_v3": {
     "enabled": true,
@@ -46,7 +105,8 @@
     "p1_per_round": 1,
     "p1_daily_max": 4,
     "digest_top_boards": 3,
-    "digest_top_stocks": 3
+    "digest_top_stocks": 3,
+    "p1_min_ml_prob": 0.55
   },
   "watch_interval_sec": 15,
   "watchlist": []

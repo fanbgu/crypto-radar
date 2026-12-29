@@ -413,10 +413,36 @@ def apply_crypto_phase1(analyses, cfg):
             elif cm["score"] >= 68:
                 conf = round(_clip100(conf + 3), 1)
         a["crowding"] = cm
+        # 第三阶段：LightGBM 概率修正置信度（只做小幅调整，方向冲突时降权）
+        ml = a.get("ml") or {}
+        if ml.get("active") and ml.get("applied"):
+            mp = float(ml.get("prob", 0.5))
+            if direction > 0:
+                conf = round(_clip100(conf + (mp - 0.5) * 24.0), 1)
+                if mp < 0.45:
+                    risks_ml = f"LightGBM 上涨概率仅 {mp*100:.0f}%（与规则方向冲突）"
+                    conf = round(_clip100(conf - 4), 1)
+                else:
+                    risks_ml = ""
+            elif direction < 0:
+                conf = round(_clip100(conf + (0.5 - mp) * 24.0), 1)
+                if mp > 0.55:
+                    risks_ml = f"LightGBM 上涨概率 {mp*100:.0f}%（与做空方向冲突）"
+                    conf = round(_clip100(conf - 4), 1)
+                else:
+                    risks_ml = ""
+            else:
+                risks_ml = ""
+        else:
+            risks_ml = ""
         tf = a["timeframes"]["main"]
         parts = tf["parts"]
         reasons = [f"{p['name']}：{p['note']}" for p in sorted(parts, key=lambda p: -(p["pts"] / max(p["max"], 1)))[:3]]
+        if ml.get("active") and ml.get("applied"):
+            reasons.insert(0, f"LightGBM 未来{ml.get('horizon_bars', 4)}小时上涨概率 {float(ml.get('prob', 0.5))*100:.0f}%")
         risks = []
+        if risks_ml:
+            risks.append(risks_ml)
         if direction > 0 and a["rsi"] >= 75:
             risks.append(f"RSI {a['rsi']:.0f} 超买")
         if direction < 0 and a["rsi"] <= 25:
@@ -1154,6 +1180,14 @@ def analyze_symbol(md, symbol, cfg):
 
     combined = sum(weights[k] * res["timeframes"][k]["score"] for k in ("trend", "main", "entry"))
     combined = round(combined, 1)
+    res["rule_score"] = combined
+    # 第三阶段：LightGBM 因子组合（滚动训练，样本外通过才启用，按概率融合进综合分）
+    ml_info = predict_crypto_ml(res["timeframes"]["main"]["df"])
+    if ml_info.get("active"):
+        b = max(0.0, min(0.6, float(ml_info.get("blend", 0.25))))
+        combined = round(combined * (1.0 - b) + float(ml_info["prob"]) * 100.0 * b, 1)
+        ml_info["applied"] = True
+    res["ml"] = ml_info
     res["score"] = combined
     res["label"] = label_of(combined, th)
 
@@ -1909,6 +1943,298 @@ def _crypto_df_factor_columns(df):
     }
 
 
+CRYPTO_ML_FEATURES = [
+    "ret1", "ret4", "ret24", "ema20_dist", "ema50_dist", "ema_slope",
+    "macd_hist_bp", "macd_delta_bp", "rsi", "bb_pct", "vol_ratio",
+    "f_trend", "f_macd", "f_rsi", "f_boll", "f_volume",
+]
+
+
+def _crypto_ml_meta_file():
+    return BASE / "reports" / "crypto_ml.json"
+
+
+def _crypto_ml_model_file():
+    return BASE / "reports" / "crypto_lgbm.txt"
+
+
+def _crypto_ml_feature_frame(df):
+    """从带指标的 K 线构造与 LightGBM 对齐的特征矩阵（向量化，可用于历史与实时）。"""
+    if "rsi" not in df.columns:
+        df = add_indicators(df)
+    c = df["close"]
+    f = pd.DataFrame(index=df.index)
+    f["ret1"] = c.pct_change() * 100
+    f["ret4"] = c.pct_change(4) * 100
+    f["ret24"] = c.pct_change(24) * 100
+    f["ema20_dist"] = (c / df["ema20"] - 1.0) * 100
+    f["ema50_dist"] = (c / df["ema50"] - 1.0) * 100
+    f["ema_slope"] = df["ema20_slope"]
+    f["macd_hist_bp"] = df["macd_hist"] / c * 10000
+    f["macd_delta_bp"] = (df["macd_hist"] - df["macd_hist_prev"]) / c * 10000
+    f["rsi"] = df["rsi"]
+    f["bb_pct"] = df["bb_pct"]
+    f["vol_ratio"] = df["vol_ratio"]
+    f["atr_pct"] = df["atr"] / c * 100
+    f["vol20"] = c.pct_change().rolling(20).std() * 100
+    fac = _crypto_df_factor_columns(df)
+    for k, v in fac.items():
+        f["f_" + k] = v
+    return f.replace([np.inf, -np.inf], np.nan)
+
+
+_CRYPTO_ML_CACHE = {"ts": None, "meta": None, "model": None}
+
+
+def load_crypto_ml(max_age_hours=72):
+    """读取已保存的滚动 LightGBM 元数据与模型；过期/未通过验证返回 None。"""
+    p = _crypto_ml_meta_file()
+    if not p.exists():
+        return None
+    try:
+        meta = json.loads(p.read_text(encoding="utf-8"))
+        if not meta.get("active"):
+            return None
+        ts = datetime.strptime(meta.get("ts", ""), "%Y-%m-%d %H:%M:%S")
+        age_h = (now_cn().replace(tzinfo=None) - ts).total_seconds() / 3600.0
+        if age_h > max_age_hours:
+            return None
+        mp = BASE / "reports" / meta.get("model_file", "crypto_lgbm.txt")
+        if not mp.exists():
+            return None
+        if _CRYPTO_ML_CACHE["ts"] != meta.get("ts") or _CRYPTO_ML_CACHE["model"] is None:
+            import radar_ml
+            model = radar_ml.load_model(mp)
+            if model is None:
+                return None
+            _CRYPTO_ML_CACHE.update(ts=meta.get("ts"), meta=meta, model=model)
+        return _CRYPTO_ML_CACHE["meta"], _CRYPTO_ML_CACHE["model"]
+    except Exception:
+        return None
+
+
+def predict_crypto_ml(df):
+    """用滚动训练好的 LightGBM 对当前 1h 特征做推理，失败返回非活跃占位。"""
+    loaded = load_crypto_ml()
+    if not loaded:
+        return {"active": False, "reason": "ML模型未训练/未通过样本外验证/已过期"}
+    meta, model = loaded
+    try:
+        import radar_ml
+        feats = _crypto_ml_feature_frame(df)
+        row = feats.iloc[[-1]].dropna(axis=1, how="any")
+        cols = meta.get("feature_cols") or CRYPTO_ML_FEATURES
+        if any(c not in row.columns for c in cols):
+            return {"active": False, "reason": "实时特征缺失"}
+        prob = float(radar_ml.predict_prob(model, row[cols])[0])
+        return {
+            "active": True,
+            "applied": False,
+            "prob": round(prob, 4),
+            "blend": float(meta.get("blend", 0.25)),
+            "horizon_bars": int(meta.get("horizon_bars", 4)),
+            "ts": meta.get("ts"),
+            "metrics": meta.get("metrics") or {},
+        }
+    except Exception as e:
+        return {"active": False, "reason": f"ML推理失败: {type(e).__name__}"}
+
+
+def cmd_ml(md, cfg, args, symbols):
+    """第三阶段：加密 LightGBM 因子组合（1h K线特征，滚动训练 + 样本外验证）。"""
+    import radar_ml
+
+    mlcfg = cfg.get("ml", {}) if isinstance(cfg.get("ml"), dict) else {}
+    horizon = int(mlcfg.get("horizon_bars", 24))
+    bars = int(mlcfg.get("bars", 1000))
+    frames = []
+    latest_rows = {}
+    ts = now_cn().strftime("%Y-%m-%d %H:%M:%S")
+    lines = [f"# CryptoRadar 加密 LightGBM 滚动训练 · {ts}（北京时间）", ""]
+    for sym in symbols:
+        try:
+            df, exid = md.ohlcv(sym, "1h", limit=bars)
+        except Exception as e:
+            print(f"[ml] {sym} 行情失败: {e}", file=sys.stderr)
+            continue
+        df = add_indicators(df).reset_index(drop=True)
+        feats = _crypto_ml_feature_frame(df)
+        latest_rows[sym] = feats.iloc[[-1]]
+        fut = (df["close"].shift(-horizon) / df["close"] - 1.0) * 100.0
+        part = feats.copy()
+        part["date"] = df["ts"].astype("int64")
+        part["symbol"] = sym
+        part["ret"] = fut
+        part["y"] = (fut > 0).astype(float)
+        part.loc[fut.isna(), "y"] = np.nan
+        part = part.dropna(subset=CRYPTO_ML_FEATURES + ["ret", "y"])
+        frames.append(part)
+    report = {
+        "ts": ts, "active": False, "reason": "无数据", "blend": float(mlcfg.get("blend", 0.25)),
+        "horizon_bars": horizon, "feature_cols": CRYPTO_ML_FEATURES, "model_file": "crypto_lgbm.txt",
+    }
+    if frames:
+        allf = pd.concat(frames, ignore_index=True)
+        model, rep = radar_ml.train_walk_forward(
+            allf, CRYPTO_ML_FEATURES,
+            n_folds=int(mlcfg.get("folds", 3)),
+            min_train_frac=float(mlcfg.get("min_train_frac", 0.45)),
+            min_train_rows=int(mlcfg.get("min_train_rows", 500)),
+            min_val_rows=int(mlcfg.get("min_val_rows", 200)),
+            min_auc=float(mlcfg.get("min_auc", 0.55)),
+            min_ic=float(mlcfg.get("min_ic", -0.01)),
+        )
+        report.update(rep)
+        report.update({
+            "ts": ts, "blend": float(mlcfg.get("blend", 0.25)), "horizon_bars": horizon,
+            "feature_cols": CRYPTO_ML_FEATURES, "model_file": "crypto_lgbm.txt",
+        })
+        if model is not None:
+            radar_ml.save_model(model, _crypto_ml_model_file())
+        # 用最新一根 K 线给出各标的最新推理（只记录，不替代实时模型推理）
+        preds = {}
+        if report.get("active") and model is not None:
+            for sym, row in latest_rows.items():
+                try:
+                    if not row.isna().any(axis=1).iloc[0]:
+                        preds[sym] = round(float(radar_ml.predict_prob(model, row[CRYPTO_ML_FEATURES])[0]), 4)
+                except Exception:
+                    continue
+        report["latest_pred"] = preds
+    reports = BASE / "reports"
+    reports.mkdir(exist_ok=True)
+    _crypto_ml_meta_file().write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    _CRYPTO_ML_CACHE.update(ts=None, meta=None, model=None)
+    m = report.get("metrics") or {}
+    lines += [
+        f"- 状态：{'已启用（样本外验证通过）' if report.get('active') else '未启用（降级为规则模型）'} — {report.get('reason')}",
+        f"- 标的：{', '.join(symbols)}；周期 1h，预测未来 {horizon} 根（约 {horizon} 小时）上涨概率",
+        f"- 样本外：AUC {m.get('auc', '-')} / 方向准确率 {m.get('accuracy', '-')} / Rank IC {m.get('rank_ic', '-')} / 验证样本 {m.get('oos_rows', '-')}",
+        "",
+        "## 滚动折（walk-forward）",
+        "",
+        "| 折 | 验证区间 | 训练行 | 验证行 | AUC | 准确率 | Rank IC |",
+        "|---|---|---|---|---|---|---|",
+    ]
+    for f in report.get("folds") or []:
+        lines.append(f"| {f['fold']} | {f['val_range'][0]}~{f['val_range'][1]} | {f['train_rows']} | {f['val_rows']} | {f['auc']} | {f['accuracy']} | {f['rank_ic']} |")
+    fi = report.get("feature_importance") or {}
+    if fi:
+        lines += ["", "## 特征重要性 Top", ""]
+        lines += [f"- {k}: {v:.3f}" for k, v in list(fi.items())[:10]]
+    (reports / "crypto-ml-latest.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print(f"[ml] crypto active={report.get('active')} auc={m.get('auc')} ic={m.get('rank_ic')} preds={report.get('latest_pred')}")
+    return 0
+
+
+def cmd_review(md, cfg, args, symbols):
+    """第三阶段：加密每日 AI 复盘（大盘/信号/新闻标题摘要），每天生成一次并推送钉钉。"""
+    import radar_ai
+
+    reports = BASE / "reports"
+    reports.mkdir(exist_ok=True)
+    today = now_cn().strftime("%Y-%m-%d")
+    cache_path = reports / "crypto_daily_review.json"
+    cached = {}
+    if cache_path.exists():
+        try:
+            cached = json.loads(cache_path.read_text(encoding="utf-8"))
+        except Exception:
+            cached = {}
+    if not args.force and cached.get("date") == today and cached.get("text"):
+        if cached.get("source") == "llm":
+            print("[review] 今日加密 AI 复盘已生成，跳过重复调用")
+            return 0
+        # 规则降级结果不让它占满全天：距今不足 30 分钟则跳过，否则允许重试大模型
+        try:
+            ts = datetime.strptime(str(cached.get("ts", "")), "%Y-%m-%d %H:%M:%S")
+            if (now_cn().replace(tzinfo=None) - ts).total_seconds() < 1800:
+                print("[review] 今日复盘已降级生成，30 分钟后自动重试大模型")
+                return 0
+        except Exception:
+            pass
+    analyses = []
+    for sym in symbols:
+        try:
+            analyses.append(analyze_symbol(md, sym, cfg))
+        except Exception as e:
+            print(f"[review] {sym} 拉取失败: {e}", file=sys.stderr)
+    if not analyses:
+        return 1
+    apply_crypto_phase1(analyses, cfg)
+    ai_cfg = cfg.get("ai", {})
+    news = radar_ai.fetch_rss_headlines(
+        ai_cfg.get("rss_urls") or [
+            "https://www.coindesk.com/arc/outboundfeeds/rss/",
+            "https://cointelegraph.com/rss",
+        ],
+        keywords=[s.split("/")[0] for s in symbols] + ["crypto", "bitcoin", "ethereum", "sec", "etf", "fed"],
+        limit=int(ai_cfg.get("news_limit", 8)),
+    )
+    lines = []
+    for a in analyses:
+        p = a["plan"]
+        ml = a.get("ml") or {}
+        ml_txt = f" ML上涨概率{ml['prob']*100:.0f}%" if ml.get("active") else ""
+        lines.append(
+            f"{a['symbol']} 现价{a['price']:.6g} 24h{a['chg24h']:+.2f}% 综合分{a['score']}({a['label']}) "
+            f"等级{a.get('level_label','-')} 置信度{a.get('confidence','-')} RSI{a['rsi']:.0f} 策略{p['direction']}{ml_txt}"
+        )
+    news_lines = "\n".join(f"- [{n['source']}] {n['title']}" for n in news) or "（RSS 暂无可用新闻，仅依据行情数据复盘）"
+    prompt = (
+        "你是加密市场量化复盘助手。以下是系统实时计算的多因子信号与最新抓取的新闻标题：\n\n"
+        + "\n".join(lines)
+        + "\n\n新闻标题（仅标题，未读正文；如无法确认影响请明确说“标题层面”）：\n"
+        + news_lines
+        + "\n\n请输出中文每日复盘，分三段：\n"
+        "1) 市场与信号：哪些币偏多/偏空、关键位与仓位纪律（不要编造表外价格）；\n"
+        "2) 新闻摘要：把最相关的 2-4 条新闻各用一句话概括，并说明可能影响的币种（区分事实与推断）；\n"
+        "3) 今日风险与观察清单：2-3 条可执行观察点。\n"
+        "不超过 420 字，结尾写“以上仅为模型信号与新闻标题解读，不构成投资建议”。"
+    )
+    text = radar_ai.llm_chat(ai_cfg, "你是严谨的加密货币量化复盘助手，只依据提供的数据说话，不承诺收益。", prompt, max_tokens=int(ai_cfg.get("review_max_tokens", 2400)))
+    if text:
+        source = "llm"
+        summary = text
+    else:
+        source = "rule"
+        summary = (
+            f"今日规则复盘：{len(analyses)} 个标的中，偏多 {sum(1 for a in analyses if a['score'] >= cfg['thresholds']['bull'])} 个、"
+            f"偏空 {sum(1 for a in analyses if a['score'] <= cfg['thresholds']['bear'])} 个；"
+            f"信号等级 P1 {sum(1 for a in analyses if a.get('level') == 'P1')} 个。"
+            "大模型接口不可用时已自动降级为规则摘要；以上不构成投资建议。"
+        )
+    doc = {
+        "date": today, "ts": now_cn().strftime("%Y-%m-%d %H:%M:%S"), "source": source,
+        "text": summary, "news": news, "signals": [
+            {"symbol": a["symbol"], "score": a["score"], "label": a["label"], "level": a.get("level"),
+             "prob_text": (f"{a['ml']['prob']*100:.0f}%" if a.get("ml", {}).get("active") else "-")}
+            for a in analyses
+        ],
+    }
+    cache_path.write_text(json.dumps(doc, ensure_ascii=False, indent=2), encoding="utf-8")
+    md_lines = [f"# CryptoRadar 加密每日 AI 复盘 · {today}", "", f"- 生成时间：{doc['ts']}（北京时间）", f"- 来源：{'大模型' if source == 'llm' else '规则降级'}", "", summary, ""]
+    if news:
+        md_lines += ["## 新闻标题", ""] + [f"- [{n['source']}] {n['title']}" for n in news]
+    (reports / "crypto-daily-review.md").write_text("\n".join(md_lines) + "\n", encoding="utf-8")
+    if source == "llm":
+        title = f"CryptoRadar 加密每日复盘 {today}"
+        body = f"### CryptoRadar 加密每日复盘 · {today}\n\n{summary}"
+        if args.dry_run:
+            print("[dry-run] 加密每日复盘：\n" + body)
+            return 0
+        ok, msg = send_dingtalk(cfg, title, body)
+        print(f"[review] 钉钉推送{'成功' if ok else '失败'}: {msg}")
+        try:
+            with open(reports / "notify.log", "a", encoding="utf-8") as f:
+                f.write(f"[{doc['ts']}] daily-review push={'ok' if ok else 'fail '+str(msg)} source=llm\n")
+        except Exception:
+            pass
+        return 0 if ok else 1
+    print("[review] LLM 不可用，已生成规则降级报告（不推送）")
+    return 0
+
+
 def cmd_backtest(md, cfg, args, symbols):
     bt = cfg["backtest"]
     tf = bt.get("timeframe", "1h")
@@ -2219,6 +2545,21 @@ def crypto_phase2_panel(analyses, cfg):
         ic_html = (f'<div class="tags" style="margin-top:8px">{"".join(ic_items)}</div>'
                    f'<div class="note" style="margin-top:5px">{escape(bt_txt)}（{escape(str(rep.get("ts", "-")))}，{escape(str(rep.get("timeframe", "1h")))}·未来{rep.get("horizon_bars", 4)}根）</div>')
     weights_txt = " / ".join(f"{k} {fm.get(k, 0):.0f}%" for k in FACTOR_KEYS)
+    ml_html = ""
+    try:
+        mp = _crypto_ml_meta_file()
+        if mp.exists():
+            mj = json.loads(mp.read_text(encoding="utf-8"))
+            mm = mj.get("metrics") or {}
+            if mj.get("active"):
+                ml_html = (f'<div class="note" style="margin-top:5px;color:#16c784">🤖 LightGBM 因子组合已启用：'
+                           f'样本外 AUC {mm.get("auc", "-")}｜Rank IC {mm.get("rank_ic", "-")}｜'
+                           f'融合权重 {float(mj.get("blend", 0.25))*100:.0f}%（{escape(str(mj.get("ts", "-"))) }）</div>')
+            else:
+                ml_html = (f'<div class="note" style="margin-top:5px">🤖 LightGBM 因子组合未启用：'
+                           f'{escape(str(mj.get("reason", "样本外未达标")))}（降级为规则模型）</div>')
+    except Exception:
+        ml_html = ""
     return (
         '<div class="panel"><h2>🛡️ 风险面板 · 因子模型（第二阶段）</h2>'
         '<div class="tags">'
@@ -2228,7 +2569,7 @@ def crypto_phase2_panel(analyses, cfg):
         f'<span class="tag">平均拥挤度 {avg_crowd:.0f}（{crowd_lbl}）</span>'
         '</div>'
         f'<div class="note" style="margin-top:7px">当前生效因子权重（IC 自适应）：{escape(weights_txt)}</div>'
-        f'{ic_html}'
+        f'{ic_html}{ml_html}'
         '<div class="sm2" style="margin-top:6px">风险等级综合波动率、大盘状态、上涨广度与衍生品拥挤度；拥挤度≥68 追多会降置信，≤32 空头拥挤会提示轧空风险。</div>'
         '</div>'
     )
@@ -2297,6 +2638,12 @@ def build_site_html(analyses, cfg):
             cm_c = "#ea3943" if cm.get("label") == "多头拥挤" else ("#16c784" if cm.get("label") == "空头拥挤" else "#8b949e")
             crowd_tag = f'<span class="tag" style="color:{cm_c}">拥挤度 {cm.get("score", 50):.0f}（{escape(str(cm.get("label", "中性")))}）</span>'
         tf = a["timeframes"]
+        ml = a.get("ml") or {}
+        ml_tag = ""
+        if ml.get("active"):
+            ml_tag = f'<span class="tag" style="color:{"#16c784" if ml.get("prob", 0.5) >= 0.5 else "#ea3943"}">ML 上涨概率 {float(ml.get("prob", 0.5))*100:.0f}%</span>'
+            if abs(float(a.get("score", 0)) - float(a.get("rule_score", a.get("score", 0)))) > 0.4:
+                ml_tag += f'<span class="tag">规则分 {a.get("rule_score")}</span>'
         reasons = "；".join(a.get("reasons", [])[:2])
         risks = "；".join(a.get("risks", [])[:2])
         cards.append(
@@ -2305,7 +2652,7 @@ def build_site_html(analyses, cfg):
     <div class="score" style="color:{c}">{a['score']}<small>分</small></div></div>
   <div class="label" style="background:{c}22;color:{c}">{escape(a['label'])}</div>
   <div class="tags"><span class="tag" style="color:{lv_c};border:1px solid {lv_c}">{escape(a.get('level_label', level_label(lv)))}</span>
-    <span class="tag">置信度 {conf}（{escape(conf_lbl)}）</span><span class="tag">周期 {escape(a.get('horizon', '-'))}</span>{crowd_tag}</div>
+    <span class="tag">置信度 {conf}（{escape(conf_lbl)}）</span><span class="tag">周期 {escape(a.get('horizon', '-'))}</span>{crowd_tag}{ml_tag}</div>
   <div class="price-row"><span class="price">{escape(fmt_price(a['price']))}</span><span style="color:{chg_c}">{a['chg24h']:+.2f}%</span></div>
   <div class="tags"><span class="tag">RSI {a['rsi']:.0f}</span>{fund}<span class="tag">4h {tf['trend']['score']} / 1h {tf['main']['score']} / 15m {tf['entry']['score']}</span></div>
   <div class="note" style="margin-top:7px">理由：{escape(reasons or '-')}</div>
@@ -2324,6 +2671,22 @@ def build_site_html(analyses, cfg):
             f'1h 波动率 {escape(str(regime.get("vol", "-")))}</div>'
             f'<div class="sm2">状态决定信号权重：风险偏好上行偏多、下行偏空、震荡分化要求多周期共振；信号等级 P1 强信号 / P2 预警关注 / P3 观察。</div></div>'
         )
+    review_html = ""
+    try:
+        rp = BASE / "reports" / "crypto_daily_review.json"
+        if rp.exists():
+            rj = json.loads(rp.read_text(encoding="utf-8"))
+            rtxt = str(rj.get("text") or "").strip()
+            if rtxt:
+                rtxt_html = escape(rtxt).replace("\n", "<br>")
+                src = "大模型" if rj.get("source") == "llm" else "规则降级"
+                review_html = (
+                    '<div class="panel"><h2>🧠 加密每日 AI 复盘</h2>'
+                    f'<div class="note" style="line-height:1.8">{rtxt_html}</div>'
+                    f'<div class="sm2" style="margin-top:6px">生成于 {escape(str(rj.get("ts", "-")))} · 来源：{escape(src)} · 仅基于模型信号与新闻标题，不构成投资建议</div></div>'
+                )
+    except Exception:
+        review_html = ""
     return f"""<!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -2359,6 +2722,7 @@ h1{{font-size:19px;margin:0 0 4px}} h2{{font-size:15px;margin:0 0 8px}} .sub{{fo
 {run_ui_html('monitor', ts)}
 {regime_html}
 {crypto_phase2_panel(analyses, cfg)}
+{review_html}
 {history_html}
 <div class="grid">
 {body}
@@ -2407,7 +2771,10 @@ def main():
     ap.add_argument("--notify", action="store_true", help="巡检一轮，只在触发强烈信号/预警/回测占优形态时推钉钉")
     ap.add_argument("--notify-test", action="store_true", help="发一条钉钉测试消息验证 Webhook")
     ap.add_argument("--site", action="store_true", help="生成手机看板 docs/index.html 与 latest.md")
-    ap.add_argument("--dry-run", action="store_true", help="配合 --notify：只打印不发送")
+    ap.add_argument("--ml", action="store_true", help="LightGBM 因子组合滚动训练与样本外验证")
+    ap.add_argument("--review", action="store_true", help="生成并推送加密每日 AI 复盘")
+    ap.add_argument("--force", action="store_true", help="配合 --review：忽略当日缓存强制重新生成")
+    ap.add_argument("--dry-run", action="store_true", help="配合 --notify/--review：只打印不发送")
     ap.add_argument("--no-ai", action="store_true", help="本次不调用 AI 解读")
     ap.add_argument("--symbols", default="", help="覆盖 config 里的币种，逗号分隔，如 BTC/USDT,ETH/USDT")
     ap.add_argument("--config", default=None, help="config.json 路径")
@@ -2425,6 +2792,10 @@ def main():
         return cmd_watch(md, cfg, args, symbols)
     if args.backtest:
         return cmd_backtest(md, cfg, args, symbols)
+    if args.ml:
+        return cmd_ml(md, cfg, args, symbols)
+    if args.review:
+        return cmd_review(md, cfg, args, symbols)
     return cmd_scan(md, cfg, args, symbols)
 
 
