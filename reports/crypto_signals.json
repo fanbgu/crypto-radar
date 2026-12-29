@@ -795,8 +795,9 @@
       "checks": {
         "1h": {
           "hours": 1,
-          "ret": null,
-          "done": false
+          "ret": 0.16,
+          "done": true,
+          "evaluated_at": "2026-12-30T03:40:29.394019+08:00"
         },
         "4h": {
           "hours": 4,
@@ -839,8 +840,9 @@
       "checks": {
         "1h": {
           "hours": 1,
-          "ret": null,
-          "done": false
+          "ret": 0.54,
+          "done": true,
+          "evaluated_at": "2026-12-30T03:40:29.394019+08:00"
         },
         "4h": {
           "hours": 4,
