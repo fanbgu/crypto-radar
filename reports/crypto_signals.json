@@ -71,8 +71,9 @@
         },
         "4h": {
           "hours": 4,
-          "ret": null,
-          "done": false
+          "ret": -0.32,
+          "done": true,
+          "evaluated_at": "2026-12-29T17:18:55.293330+08:00"
         },
         "1d": {
           "hours": 24,
@@ -89,6 +90,94 @@
       ],
       "risks": [
         "多头拥挤（拥挤度 71）：追多性价比低"
+      ]
+    },
+    {
+      "id": "crypto-20261229171855-SOL/USDT",
+      "market": "crypto",
+      "ts": "2026-12-29T17:18:55.293330+08:00",
+      "symbol": "SOL/USDT",
+      "name": "SOL/USDT",
+      "secid": null,
+      "direction": 1,
+      "direction_label": "做多/看多",
+      "price": 59.91,
+      "score": 72.8,
+      "level": "P1",
+      "confidence": 85.1,
+      "tags": [
+        "强烈信号·强烈看多"
+      ],
+      "checks": {
+        "1h": {
+          "hours": 1,
+          "ret": null,
+          "done": false
+        },
+        "4h": {
+          "hours": 4,
+          "ret": null,
+          "done": false
+        },
+        "1d": {
+          "hours": 24,
+          "ret": null,
+          "done": false
+        }
+      },
+      "horizon": "4小时~2个交易日",
+      "reasons": [
+        "LightGBM 未来24小时上涨概率 83%",
+        "趋势：多头排列，EMA20 上行",
+        "布林：运行于中轨上方",
+        "资金费率：资金费率中性"
+      ],
+      "risks": [
+        "多头拥挤（拥挤度 77）：追多性价比低"
+      ]
+    },
+    {
+      "id": "crypto-20261229171855-BNB/USDT",
+      "market": "crypto",
+      "ts": "2026-12-29T17:18:55.293330+08:00",
+      "symbol": "BNB/USDT",
+      "name": "BNB/USDT",
+      "secid": null,
+      "direction": 1,
+      "direction_label": "做多/看多",
+      "price": 463.0,
+      "score": 73.4,
+      "level": "P1",
+      "confidence": 83.5,
+      "tags": [
+        "强烈信号·强烈看多"
+      ],
+      "checks": {
+        "1h": {
+          "hours": 1,
+          "ret": null,
+          "done": false
+        },
+        "4h": {
+          "hours": 4,
+          "ret": null,
+          "done": false
+        },
+        "1d": {
+          "hours": 24,
+          "ret": null,
+          "done": false
+        }
+      },
+      "horizon": "4小时~2个交易日",
+      "reasons": [
+        "LightGBM 未来24小时上涨概率 75%",
+        "RSI：RSI 55 强势区",
+        "布林：运行于中轨上方",
+        "资金费率：资金费率中性"
+      ],
+      "risks": [
+        "多头拥挤（拥挤度 77）：追多性价比低"
       ]
     }
   ]
