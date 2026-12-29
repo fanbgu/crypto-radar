@@ -58,6 +58,18 @@ jobs:
             echo "无变化"
           else
             git commit -m "chore: 更新A股盯盘数据 [skip ci] $(TZ=Asia/Shanghai date '+%Y-%m-%d %H:%M')"
-            git pull --rebase origin main || true
-            git push
+            # 生成文件冲突时以本次最新数据为准；失败自动重试
+            for i in 1 2 3; do
+              git fetch origin main
+              if ! git rebase -X theirs origin/main; then
+                git rebase --abort 2>/dev/null || true
+                sleep 2
+                continue
+              fi
+              if git push origin HEAD:main; then
+                echo "pushed"
+                break
+              fi
+              sleep 3
+            done
           fi

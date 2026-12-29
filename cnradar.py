@@ -1026,6 +1026,9 @@ def _close_push_text(snap, fc):
 
 def cmd_close(cfg, args):
     now = now_cn()
+    if not args.force and now.hour < 15:
+        print(f"[cn-close] {now:%m-%d %H:%M} 尚未收盘，跳过收盘总结")
+        return 0
     if not args.force and not is_trade_day(cfg):
         print(f"[cn-close] {now:%m-%d %H:%M} 今日休市，跳过收盘总结")
         return 0
