@@ -110,31 +110,65 @@ def _normalize_cn_weights(w, keys):
 # ----------------------------------------------------------------------------
 # 东财数据接口
 # ----------------------------------------------------------------------------
-def _get_json(url, params, timeout=15, tries=5):
-    """带节流 + 重试 + 备用域名（东财对短时高频请求会断开连接 / 个别节点偶发 502）"""
+_PUSH2_ALIASES = ["8.push2", "20.push2", "39.push2", "40.push2", "45.push2", "47.push2",
+                  "48.push2", "49.push2", "53.push2", "55.push2", "58.push2", "59.push2",
+                  "60.push2", "2.push2", "80.push2", "push2delay"]
+_PUSH2_LAST_GOOD = [None]
+
+
+def _get_json(url, params, timeout=10, tries=8):
+    """带节流 + 重试 + 多备用节点（东财单节点会断连/502，数字子域名各自独立可用）"""
     last = None
     urls = [url]
-    for base_host in ("https://push2.eastmoney.com",):
-        if url.startswith(base_host):
-            suffix = url[len(base_host):]
-            urls += [
-                "https://80.push2.eastmoney.com" + suffix,
-                "https://push2delay.eastmoney.com" + suffix,
-                "https://push2delay.eastmoney.com" + suffix,
-                "https://push2delay.eastmoney.com" + suffix,
-            ]
+    if url.startswith("https://push2.eastmoney.com"):
+        suffix = url[len("https://push2.eastmoney.com"):]
+        urls += [f"https://{h}.eastmoney.com{suffix}" for h in _PUSH2_ALIASES]
+    if len(urls) > 1:
+        good = _PUSH2_LAST_GOOD[0]
+        ordered = ([good] if good in urls else []) + [u for u in urls if u != good]
+    else:
+        ordered = urls
     for i in range(tries):
-        target = urls[min(i, len(urls) - 1)] if len(urls) > 1 else url
+        target = ordered[i % len(ordered)]
         try:
             _throttle()
             r = _SESSION.get(target, params=params, timeout=timeout, verify=True)
             r.raise_for_status()
-            return r.json()
+            data = r.json()
+            if len(urls) > 1:
+                _PUSH2_LAST_GOOD[0] = target
+            return data
         except Exception as e:  # noqa: PERF203
             last = e
+            if target == _PUSH2_LAST_GOOD[0]:
+                _PUSH2_LAST_GOOD[0] = None
             if i < tries - 1:
-                time.sleep(1.2 * (i + 1))
+                time.sleep(min(3.0, 0.6 * (i + 1)))
     raise RuntimeError(f"{url} 请求失败: {last}")
+
+
+def _load_boards_cache():
+    try:
+        p = BASE / "reports" / "cn_boards_cache.json"
+        if p.exists():
+            d = json.loads(p.read_text(encoding="utf-8"))
+            if isinstance(d, list) and d:
+                return d, d[0].get("ts")
+    except Exception:
+        pass
+    return None, None
+
+
+def _save_boards_cache(boards):
+    try:
+        p = BASE / "reports" / "cn_boards_cache.json"
+        p.parent.mkdir(exist_ok=True)
+        top = sorted(boards, key=lambda x: -x.get("main_net", 0))[:120]
+        stamp = now_cn().strftime("%Y-%m-%d %H:%M:%S")
+        rows = [{**b, "ts": stamp} for b in top]
+        p.write_text(json.dumps(rows, ensure_ascii=False, indent=1), encoding="utf-8")
+    except Exception as e:
+        print(f"[warn] 板块缓存写入失败: {e}", file=sys.stderr)
 
 
 def _cached_indices(cfg):
@@ -303,6 +337,92 @@ def fetch_stock_rank(fid="f62", pz=100, pn=1):
             }
         )
     return rows
+
+
+def _sina_get_json(url, timeout=12):
+    h = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)", "Referer": "https://finance.sina.com.cn/"}
+    r = _SESSION.get(url, headers=h, timeout=timeout)
+    r.raise_for_status()
+    return r.json()
+
+
+def fetch_stocks_sina():
+    """东财 clist 接口不可用时的备用个股数据源（新浪：涨幅榜/成交额榜 + 个股资金流）。"""
+    base = "https://vip.stock.finance.sina.com.cn/quotes_service/api/json_v2.php/"
+    quotes = {}
+    def _load_quotes(sort, num):
+        j = _sina_get_json(base + f"Market_Center.getHQNodeData?page=1&num={num}&sort={sort}&asc=0&node=hs_a&symbol=&_s_s_a=page")
+        out = []
+        for q in (j or []):
+            sym = str(q.get("symbol") or "")
+            if not sym.startswith(("sh", "sz")):
+                continue
+            code = str(q.get("code") or sym[2:])
+            row = {
+                "code": code,
+                "market": 1 if sym.startswith("sh") else 0,
+                "secid": f"{1 if sym.startswith('sh') else 0}.{code}",
+                "name": q.get("name") or "",
+                "price": _fnum(q.get("trade")),
+                "chg": _fnum(q.get("changepercent")),
+                "amount": _fnum(q.get("amount")),
+                "turnover": _fnum(q.get("turnoverratio")),
+                "vol_ratio": 0.0,
+                "main_net": 0.0,
+                "main_pct": 0.0,
+                "industry": "",
+            }
+            quotes.setdefault(code, row)
+            out.append(row)
+        return out
+    try:
+        _load_quotes("amount", 100)
+    except Exception:
+        pass
+    try:
+        gainers_raw = _load_quotes("changepercent", 50)
+    except Exception:
+        gainers_raw = []
+    flows = {}
+    try:
+        jf = _sina_get_json(base + "MoneyFlow.ssl_bkzj_ssggzj?page=1&num=120&sort=netamount&asc=0")
+        for f in (jf or []):
+            sym = str(f.get("symbol") or "")
+            if not sym.startswith(("sh", "sz")):
+                continue
+            code = str(sym[2:])
+            q = quotes.get(code, {})
+            amount = _fnum(q.get("amount")) or _fnum(f.get("amount"))
+            main_net = _fnum(f.get("r0_net")) or _fnum(f.get("netamount"))
+            ratio = _fnum(f.get("r0_ratio"))
+            if ratio <= 0:
+                ratio = _fnum(f.get("ratioamount"))
+            row = {
+                "code": code,
+                "market": 1 if sym.startswith("sh") else 0,
+                "secid": f"{1 if sym.startswith('sh') else 0}.{code}",
+                "name": f.get("name") or q.get("name") or "",
+                "price": _fnum(q.get("price")) or _fnum(f.get("trade")),
+                "chg": _fnum(q.get("chg")) if q else 0.0,
+                "amount": amount,
+                "turnover": _fnum(q.get("turnover")),
+                "vol_ratio": 0.0,
+                "main_net": main_net,
+                "main_pct": ratio * 100.0,
+                "industry": "",
+            }
+            if not row["chg"]:
+                row["chg"] = _fnum(f.get("changeratio")) * 100.0
+            flows[code] = row
+    except Exception as e:
+        print(f"[warn] 新浪个股资金流获取失败: {e}", file=sys.stderr)
+    inflow = sorted(flows.values(), key=lambda x: -x["main_net"])[:100]
+    gainers = []
+    for row in gainers_raw:
+        if row["code"] in flows:
+            continue
+        gainers.append(dict(row))
+    return inflow, gainers
 
 
 def fetch_zt_pool(date_str=None):
@@ -841,8 +961,18 @@ def collect_snapshot(cfg, with_stocks=True, stock_kline=True, board_pages=6):
     if not indices:
         raise RuntimeError("指数行情获取失败")
     boards = fetch_all_boards(max_pages=board_pages)
+    boards_cached = False
+    boards_cache_ts = None
+    if not boards:
+        boards, boards_cache_ts = _load_boards_cache()
+        if boards:
+            boards_cached = True
+            print(f"[warn] 板块实时接口不可用，回退到缓存板块数据（{boards_cache_ts}）", file=sys.stderr)
     if not boards:
         raise RuntimeError("板块资金数据获取失败（东财接口可能临时限频）")
+    else:
+        if not boards_cached:
+            _save_boards_cache(boards)
     board_scored = score_boards(boards)
     zt = fetch_zt_pool()
     flow = fetch_market_flow()
@@ -864,6 +994,8 @@ def collect_snapshot(cfg, with_stocks=True, stock_kline=True, board_pages=6):
         "date": now_cn().strftime("%Y-%m-%d"),
         "indices": indices,
         "boards": board_scored,
+        "boards_cached": boards_cached,
+        "boards_cache_ts": boards_cache_ts,
         "strong_boards": strong_boards,
         "concept": concept,
         "zt": zt,
@@ -877,6 +1009,7 @@ def collect_snapshot(cfg, with_stocks=True, stock_kline=True, board_pages=6):
     }
     if with_stocks:
         inflow, gainers = [], []
+        stocks_source = "eastmoney"
         try:
             inflow = fetch_stock_rank("f62", 100, 1)
         except Exception as e:
@@ -884,7 +1017,15 @@ def collect_snapshot(cfg, with_stocks=True, stock_kline=True, board_pages=6):
         try:
             gainers = fetch_stock_rank("f3", 50, 1)
         except Exception as e:
-            print(f"[warn] 涨幅榜获取失败（用主力榜继续）: {e}", file=sys.stderr)
+            print(f"[warn] 涨幅榜获取失败: {e}", file=sys.stderr)
+        if not inflow and not gainers:
+            try:
+                inflow, gainers = fetch_stocks_sina()
+                stocks_source = "sina"
+                print(f"[warn] 东财个股榜不可用，改用新浪备用源（资金流{len(inflow)}只/涨幅{len(gainers)}只）", file=sys.stderr)
+            except Exception as e:
+                print(f"[warn] 新浪备用源也失败: {e}", file=sys.stderr)
+        snapshot["stocks_source"] = stocks_source
         merged = {}
         for s in inflow + gainers:
             merged[s["code"]] = s
@@ -1580,7 +1721,12 @@ def build_site_html(snap, fc=None):
             fw["capital"], fw["momentum"], fw["volume"], fw["sector"], fw["technical"])
         + '</div>'
         f'<div class="sm" style="color:#ff9f6b;margin-top:5px">风险提示：{escape("；".join(risk["notes"]))}</div>'
-        '</div>'
+        + (('<div class="sm" style="color:#ff9f6b;margin-top:4px">数据降级：'
+            + ("板块使用缓存（" + escape(str(snap.get("boards_cache_ts") or "上次")) + "）" if snap.get("boards_cached") else "")
+            + ("；" if snap.get("boards_cached") and snap.get("stocks_source") == "sina" else "")
+            + ("个股榜单使用新浪备用源" if snap.get("stocks_source") == "sina" else "")
+            + '</div>') if (snap.get("boards_cached") or snap.get("stocks_source") == "sina") else "")
+        + '</div>'
     )
 
     idx_cards = []
