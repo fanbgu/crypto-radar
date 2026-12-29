@@ -25,8 +25,28 @@
   "phase2": {
     "enabled": true,
     "sentiment_weights": {"index": 24, "flow": 20, "limit": 20, "breadth": 12, "growth": 4, "etf": 12, "margin": 8},
-    "factor_weights": {"capital": 29, "momentum": 17, "volume": 17, "sector": 21, "technical": 16},
-    "p1_min_score": 78
+    "factor_weights": {"capital": 27, "momentum": 15, "volume": 15, "sector": 20, "technical": 16, "news": 7},
+    "p1_min_score": 82,
+    "auto_ic": true,
+    "ic_blend": 0.30,
+    "min_ic_samples": 30,
+    "min_ic_pairs": 3,
+    "ic_lookback_pairs": 10,
+    "ic_max_mult": 1.4,
+    "ic_max_age_days": 30
+  },
+  "notify_v3": {
+    "enabled": true,
+    "digest_interval_min": 30,
+    "p1_min_score": 82,
+    "p1_min_confidence": 75,
+    "p1_min_main_pct": 8.0,
+    "p1_max_chg": 7.0,
+    "p1_cooldown_min": 120,
+    "p1_per_round": 1,
+    "p1_daily_max": 4,
+    "digest_top_boards": 3,
+    "digest_top_stocks": 3
   },
   "watch_interval_sec": 15,
   "watchlist": []
