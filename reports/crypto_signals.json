@@ -715,8 +715,9 @@
         },
         "4h": {
           "hours": 4,
-          "ret": null,
-          "done": false
+          "ret": -0.81,
+          "done": true,
+          "evaluated_at": "2026-12-30T06:22:59.542734+08:00"
         },
         "1d": {
           "hours": 24,
@@ -760,8 +761,9 @@
         },
         "4h": {
           "hours": 4,
-          "ret": null,
-          "done": false
+          "ret": -1.59,
+          "done": true,
+          "evaluated_at": "2026-12-30T06:22:59.542734+08:00"
         },
         "1d": {
           "hours": 24,
