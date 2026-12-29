@@ -9,6 +9,7 @@
 - 云端：`.github/workflows/monitor.yml`，每 5 分钟自动 `radar.py --notify` → `radar.py --site`（钉钉触发阈值不变，只是巡检更勤）
 - 手机看板：`https://fanbgu.github.io/crypto-radar/`（页面带「🔄 刷新页面」和「▶ 立即运行一轮（GitHub）」按钮）
 - 本地：`.\.venv\Scripts\python.exe radar.py`（扫描）/ `--site` / `--notify` / `--watch` / `--backtest`
+- 高频巡检：GitHub Actions 自带 cron 最短只能 5 分钟，且经常延迟；在 Cloudflare Worker（`worker/worker.js`）配置 Cron Trigger `* * * * *` 后，每分钟检查一次、上一轮结束才触发下一轮（实际约 2~3 分钟一轮），页面每 2 分钟自动刷新；GitHub 自带 5 分钟定时仍保留作兜底
 
 ## 二、A股盯盘（cnradar.py）
 

@@ -1,6 +1,8 @@
 // CryptoRadar 运行中转（Cloudflare Worker 免费版即可）
 // 作用：让公开的手机看板能安全地触发 GitHub Actions，并读取实时进度。
 // 部署后在 Worker 的 Settings → Variables and Secrets 里加 Secret：GH_TOKEN = 你的 GitHub PAT（建议细粒度、只给本仓库 Actions: Read and write）
+// 高频巡检：在 Worker 的 Settings → Triggers → Cron Triggers 添加 `* * * * *`（每分钟检查一次；
+// 只有上一轮已结束才触发新的一轮，避免排队，实际每约 2~3 分钟跑一轮加密盯盘）。
 //
 // 接口：
 //   POST /run?wf=monitor|ashare          触发一轮 workflow_dispatch，返回 run_id
@@ -72,7 +74,29 @@ async function buildStatus(env, run) {
   };
 }
 
+// 高频巡检：Cron 每分钟调用；上一轮 monitor 还在排队/运行则跳过，空闲才触发新的一轮
+async function triggerMonitor(env) {
+  if (!env.GH_TOKEN) {
+    console.error('GH_TOKEN secret 未配置，无法定时触发');
+    return { ok: false, error: 'missing GH_TOKEN' };
+  }
+  const l = await gh(env, '/repos/' + REPO + '/actions/workflows/' + WFS.monitor + '/runs?per_page=5');
+  const runs = (l.json && l.json.workflow_runs) || [];
+  const active = runs.some((x) => ['in_progress', 'queued', 'waiting', 'pending', 'requested'].includes(x.status));
+  if (active) return { ok: true, skipped: true };
+  const d = await gh(env, '/repos/' + REPO + '/actions/workflows/' + WFS.monitor + '/dispatches', {
+    method: 'POST',
+    body: JSON.stringify({ ref: 'main' }),
+  });
+  const ok = d.status === 204 || d.status === 201 || d.status === 200;
+  if (!ok) console.error('定时触发 monitor 失败: HTTP ' + d.status + ' ' + (d.text || '').slice(0, 200));
+  return { ok, status: d.status };
+}
+
 export default {
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(triggerMonitor(env));
+  },
   async fetch(req, env) {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
     const u = new URL(req.url);
