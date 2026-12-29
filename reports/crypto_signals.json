@@ -540,6 +540,50 @@
       "risks": [
         "LightGBM 上涨概率 74%（与做空方向冲突）"
       ]
+    },
+    {
+      "id": "crypto-20261230001258-BNB/USDT",
+      "market": "crypto",
+      "ts": "2026-12-30T00:12:58.607460+08:00",
+      "symbol": "BNB/USDT",
+      "name": "BNB/USDT",
+      "secid": null,
+      "direction": -1,
+      "direction_label": "做空/看空",
+      "price": 456.4,
+      "score": 35.0,
+      "level": "P2",
+      "confidence": 91.6,
+      "tags": [
+        "跌破近20根1h低点 456.8"
+      ],
+      "checks": {
+        "1h": {
+          "hours": 1,
+          "ret": null,
+          "done": false
+        },
+        "4h": {
+          "hours": 4,
+          "ret": null,
+          "done": false
+        },
+        "1d": {
+          "hours": 24,
+          "ret": null,
+          "done": false
+        }
+      },
+      "horizon": "4小时~2个交易日",
+      "reasons": [
+        "LightGBM 未来24小时上涨概率 40%",
+        "资金费率：资金费率中性",
+        "量能：缩量回调",
+        "布林：触及下轨，超卖区"
+      ],
+      "risks": [
+        "暂无极端风险因子"
+      ]
     }
   ]
 }
