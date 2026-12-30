@@ -207,6 +207,30 @@
           "news": 50.0
         }
       },
+      "600850": {
+        "name": "电科数字",
+        "price": 16.95,
+        "factors": {
+          "capital": 77.0,
+          "momentum": 99.9,
+          "volume": 50.0,
+          "sector": 0.0,
+          "technical": 100.0,
+          "news": 50.0
+        }
+      },
+      "300674": {
+        "name": "宇信科技",
+        "price": 22.89,
+        "factors": {
+          "capital": 99.1,
+          "momentum": 54.2,
+          "volume": 50.0,
+          "sector": 0.0,
+          "technical": 80.0,
+          "news": 40.0
+        }
+      },
       "002812": {
         "name": "恩捷股份",
         "price": 43.29,
@@ -231,6 +255,18 @@
           "news": 40.0
         }
       },
+      "002709": {
+        "name": "天赐材料",
+        "price": 25.47,
+        "factors": {
+          "capital": 98.1,
+          "momentum": 65.2,
+          "volume": 50.0,
+          "sector": 0.0,
+          "technical": 20.0,
+          "news": 91.6
+        }
+      },
       "300779": {
         "name": "惠城环保",
         "price": 32.39,
@@ -243,11 +279,23 @@
           "news": 70.0
         }
       },
+      "000688": {
+        "name": "国城矿业",
+        "price": 19.7,
+        "factors": {
+          "capital": 81.3,
+          "momentum": 99.9,
+          "volume": 50.0,
+          "sector": 0.0,
+          "technical": 80.0,
+          "news": 36.0
+        }
+      },
       "002842": {
         "name": "翔鹭钨业",
         "price": 22.19,
         "factors": {
-          "capital": 84.6,
+          "capital": 88.7,
           "momentum": 100.0,
           "volume": 50.0,
           "sector": 0.0,
@@ -255,27 +303,27 @@
           "news": 40.0
         }
       },
-      "301053": {
-        "name": "远信工业",
-        "price": 28.25,
+      "603876": {
+        "name": "鼎胜新材",
+        "price": 12.27,
         "factors": {
-          "capital": 73.1,
-          "momentum": 94.0,
+          "capital": 81.4,
+          "momentum": 100.0,
           "volume": 50.0,
           "sector": 0.0,
-          "technical": 80.0,
+          "technical": 60.0,
           "news": 50.0
         }
       },
-      "300674": {
-        "name": "宇信科技",
-        "price": 23.2,
+      "002378": {
+        "name": "章源钨业",
+        "price": 16.7,
         "factors": {
-          "capital": 100.0,
-          "momentum": 61.7,
+          "capital": 83.8,
+          "momentum": 100.0,
           "volume": 50.0,
           "sector": 0.0,
-          "technical": 20.0,
+          "technical": 60.0,
           "news": 40.0
         }
       },
@@ -289,54 +337,6 @@
           "sector": 0.0,
           "technical": 20.0,
           "news": 40.0
-        }
-      },
-      "603876": {
-        "name": "鼎胜新材",
-        "price": 12.27,
-        "factors": {
-          "capital": 81.4,
-          "momentum": 100.0,
-          "volume": 50.0,
-          "sector": 0.0,
-          "technical": 20.0,
-          "news": 50.0
-        }
-      },
-      "002378": {
-        "name": "章源钨业",
-        "price": 16.7,
-        "factors": {
-          "capital": 83.8,
-          "momentum": 100.0,
-          "volume": 50.0,
-          "sector": 0.0,
-          "technical": 20.0,
-          "news": 40.0
-        }
-      },
-      "000688": {
-        "name": "国城矿业",
-        "price": 19.7,
-        "factors": {
-          "capital": 81.1,
-          "momentum": 99.9,
-          "volume": 50.0,
-          "sector": 0.0,
-          "technical": 20.0,
-          "news": 36.0
-        }
-      },
-      "600850": {
-        "name": "电科数字",
-        "price": 16.95,
-        "factors": {
-          "capital": 77.0,
-          "momentum": 99.9,
-          "volume": 50.0,
-          "sector": 0.0,
-          "technical": 20.0,
-          "news": 50.0
         }
       }
     }
