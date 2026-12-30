@@ -43,8 +43,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 48714.4,
-      "last_update_ts": "2026-12-31 01:14:02"
+      "last_price": 48755.6,
+      "last_update_ts": "2026-12-31 01:15:58"
     },
     {
       "id": "crypto:2026-12-30:ETH/USDT:1",
@@ -88,8 +88,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 1570.13,
-      "last_update_ts": "2026-12-31 01:14:02"
+      "last_price": 1571.36,
+      "last_update_ts": "2026-12-31 01:15:58"
     },
     {
       "id": "crypto:2026-12-30:SOL/USDT:1",
@@ -174,14 +174,14 @@
       "first_price": 460.7,
       "best_score": 63.4,
       "max_favorable_pct": 0.46,
-      "max_adverse_pct": -0.54,
+      "max_adverse_pct": -0.56,
       "outcome_ret_pct": null,
       "outcome_net_pct": null,
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 458.2,
-      "last_update_ts": "2026-12-31 01:14:02"
+      "last_price": 458.0,
+      "last_update_ts": "2026-12-31 01:15:58"
     },
     {
       "id": "crypto:2026-12-30:XRP/USDT:-1",
@@ -225,8 +225,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 0.7466,
-      "last_update_ts": "2026-12-31 01:14:02"
+      "last_price": 0.7464,
+      "last_update_ts": "2026-12-31 01:15:58"
     },
     {
       "id": "crypto:2026-12-30:DOGE/USDT:-1",
@@ -271,7 +271,7 @@
       "exit_reason": null,
       "closed_at": null,
       "last_price": 0.04627,
-      "last_update_ts": "2026-12-31 01:14:02"
+      "last_update_ts": "2026-12-31 01:15:58"
     },
     {
       "id": "crypto:2026-12-31:XRP/USDT:-1",
@@ -280,22 +280,22 @@
       "symbol": "XRP/USDT",
       "name": "XRP/USDT",
       "direction": -1,
-      "price": 0.7466,
-      "entry": 0.7466,
-      "stop": 0.752749,
-      "tp1": 0.737377,
-      "tp2": 0.731228,
-      "score": 33.9,
+      "price": 0.7464,
+      "entry": 0.7464,
+      "stop": 0.752549,
+      "tp1": 0.737177,
+      "tp2": 0.731028,
+      "score": 34.0,
       "rule_score": 33.4,
-      "confidence": 67.5,
-      "ml_prob": 0.3544,
-      "meta_prob": 0.3544,
+      "confidence": 70.0,
+      "ml_prob": 0.3577,
+      "meta_prob": 0.3577,
       "level": "P2",
       "regime": "风险偏好上行",
       "sector": "crypto",
       "tags": [
-        "微观结构：盘口失衡 +0.61｜主动买盘 97%｜大单流 +0.95｜跨所基差 +0.000%",
-        "LightGBM 校准胜率 35% / 预期净收益 -0.29%",
+        "微观结构：盘口失衡 +0.77｜主动买盘 95%｜大单流 +0.93｜跨所基差 +0.000%",
+        "LightGBM 校准胜率 36% / 预期净收益 -0.34%",
         "资金费率：资金费率中性"
       ],
       "cost_pct": 0.2,
@@ -305,7 +305,7 @@
       "is_candidate": true,
       "status": "open",
       "first_ts": "2026-12-31 00:01:33",
-      "last_ts": "2026-12-31 01:14:27",
+      "last_ts": "2026-12-31 01:16:36",
       "first_price": 0.7495,
       "best_score": 37.1,
       "max_favorable_pct": 0.0,
@@ -328,17 +328,17 @@
       "stop": 0.047061,
       "tp1": 0.045084,
       "tp2": 0.044293,
-      "score": 37.1,
+      "score": 37.0,
       "rule_score": 36.4,
-      "confidence": 67.4,
-      "ml_prob": 0.3904,
-      "meta_prob": 0.3904,
+      "confidence": 67.6,
+      "ml_prob": 0.3896,
+      "meta_prob": 0.3896,
       "level": "P2",
       "regime": "风险偏好上行",
       "sector": "crypto",
       "tags": [
-        "微观结构：盘口失衡 +0.15｜主动买盘 41%｜大单流 -0.18｜跨所基差 +0.022%",
-        "LightGBM 校准胜率 39% / 预期净收益 -0.58%",
+        "微观结构：盘口失衡 +0.18｜主动买盘 37%｜大单流 -0.26｜跨所基差 +0.022%",
+        "LightGBM 校准胜率 39% / 预期净收益 -0.60%",
         "资金费率：资金费率中性"
       ],
       "cost_pct": 0.2,
@@ -348,7 +348,7 @@
       "is_candidate": true,
       "status": "open",
       "first_ts": "2026-12-31 00:45:21",
-      "last_ts": "2026-12-31 01:14:27",
+      "last_ts": "2026-12-31 01:16:36",
       "first_price": 0.04628,
       "best_score": 39.3,
       "max_favorable_pct": 0.0,
@@ -360,7 +360,7 @@
       "closed_at": null
     }
   ],
-  "updated_at": "2026-12-31 01:14:27",
+  "updated_at": "2026-12-31 01:16:36",
   "meta": {
     "source": "radar.cmd_notify"
   }

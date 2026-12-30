@@ -4,3 +4,4 @@
 {"ts": "2026-12-30 20:42:25", "symbol": "BTC/USDT", "name": "BTC/USDT", "decision": "ML否决", "reason": "ML胜率低于否决阈值", "score": 60.9, "level": "P3", "pushed": false}
 {"ts": "2026-12-30 22:18:24", "symbol": "DOGE/USDT", "name": "DOGE/USDT", "decision": "ML否决", "reason": "ML胜率低于否决阈值", "score": 61.1, "level": "P3", "pushed": false}
 {"ts": "2026-12-30 22:40:20", "symbol": "XRP/USDT", "name": "XRP/USDT", "decision": "进入推送队列", "reason": "P2｜分数突变 51.2→36.2", "score": 36.2, "level": "P2", "pushed": true}
+{"ts": "2026-12-31 01:16:36", "symbol": "BNB/USDT", "name": "BNB/USDT", "decision": "风控拦截", "reason": "组合风控/仓位限制", "score": 38.4, "level": "P3", "pushed": false}
