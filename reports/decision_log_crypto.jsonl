@@ -8,3 +8,4 @@
 {"ts": "2026-12-31 01:18:24", "symbol": "DOGE/USDT", "name": "DOGE/USDT", "decision": "风控拦截", "reason": "组合风控/仓位限制", "score": 37.0, "level": "P3", "pushed": false}
 {"ts": "2026-12-31 01:40:29", "symbol": "XRP/USDT", "name": "XRP/USDT", "decision": "进入推送队列", "reason": "P2｜跌破近20根1h低点 0.7452", "score": 33.4, "level": "P2", "pushed": true}
 {"ts": "2026-12-31 01:46:32", "symbol": "XRP/USDT", "name": "XRP/USDT", "decision": "冷却抑制", "reason": "同类信号仍在推送冷却窗口", "score": 33.4, "level": "P2", "pushed": false}
+{"ts": "2026-12-31 01:52:24", "symbol": "SOL/USDT", "name": "SOL/USDT", "decision": "风控拦截", "reason": "组合风控/仓位限制", "score": 39.8, "level": "P3", "pushed": false}
