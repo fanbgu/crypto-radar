@@ -2,14 +2,14 @@
   "cn": {
     "market": "cn",
     "status": "ok",
-    "ts": "2026-12-30 17:39:15",
-    "count": 14,
+    "ts": "2026-12-30 17:41:33",
+    "count": 6,
     "failures": 0,
     "consecutive_failures": 0,
     "degraded": false,
     "note": "",
-    "latency_sec": null,
-    "last_ok_ts": "2026-12-30 17:39:15",
+    "latency_sec": 35.2,
+    "last_ok_ts": "2026-12-30 17:41:33",
     "extra": {
       "sources": [
         "东方财富指数/板块",
@@ -21,5 +21,5 @@
       "guard_total_pct": 0.0
     }
   },
-  "updated_at": "2026-12-30 17:39:15"
+  "updated_at": "2026-12-30 17:41:33"
 }
