@@ -231,8 +231,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 0.7449,
-      "last_update_ts": "2026-12-31 02:33:59"
+      "last_price": 0.745,
+      "last_update_ts": "2026-12-31 02:35:51"
     },
     {
       "id": "crypto:2026-12-30:DOGE/USDT:-1",
@@ -276,8 +276,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 0.04603,
-      "last_update_ts": "2026-12-31 02:33:59"
+      "last_price": 0.04604,
+      "last_update_ts": "2026-12-31 02:35:51"
     },
     {
       "id": "crypto:2026-12-31:XRP/USDT:-1",
@@ -315,14 +315,14 @@
       "first_price": 0.7495,
       "best_score": 37.1,
       "max_favorable_pct": 0.04,
-      "max_adverse_pct": -0.51,
+      "max_adverse_pct": -0.53,
       "outcome_ret_pct": null,
       "outcome_net_pct": null,
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 0.7449,
-      "last_update_ts": "2026-12-31 02:33:59"
+      "last_price": 0.745,
+      "last_update_ts": "2026-12-31 02:35:51"
     },
     {
       "id": "crypto:2026-12-31:DOGE/USDT:-1",
@@ -366,8 +366,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 0.04603,
-      "last_update_ts": "2026-12-31 02:33:59"
+      "last_price": 0.04604,
+      "last_update_ts": "2026-12-31 02:35:51"
     },
     {
       "id": "crypto:2026-12-31:BNB/USDT:-1",
@@ -411,8 +411,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 456.4,
-      "last_update_ts": "2026-12-31 02:33:59"
+      "last_price": 456.3,
+      "last_update_ts": "2026-12-31 02:35:51"
     },
     {
       "id": "crypto:2026-12-31:SOL/USDT:-1",
@@ -456,11 +456,11 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 58.94,
-      "last_update_ts": "2026-12-31 02:33:59"
+      "last_price": 58.9,
+      "last_update_ts": "2026-12-31 02:35:51"
     }
   ],
-  "updated_at": "2026-12-31 02:33:59",
+  "updated_at": "2026-12-31 02:35:51",
   "meta": {
     "source": "radar.cmd_notify"
   }
