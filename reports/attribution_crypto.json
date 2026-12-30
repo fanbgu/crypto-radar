@@ -36,15 +36,15 @@
       "last_ts": "2026-12-30 17:33:12",
       "first_price": 48784.8,
       "best_score": 66.8,
-      "max_favorable_pct": 0.75,
+      "max_favorable_pct": 0.95,
       "max_adverse_pct": -0.39,
       "outcome_ret_pct": null,
       "outcome_net_pct": null,
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 49072.7,
-      "last_update_ts": "2026-12-30 22:54:02"
+      "last_price": 49206.7,
+      "last_update_ts": "2026-12-30 22:56:07"
     },
     {
       "id": "crypto:2026-12-30:ETH/USDT:1",
@@ -88,8 +88,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 1588.32,
-      "last_update_ts": "2026-12-30 22:54:02"
+      "last_price": 1589.29,
+      "last_update_ts": "2026-12-30 22:56:07"
     },
     {
       "id": "crypto:2026-12-30:SOL/USDT:1",
@@ -134,7 +134,7 @@
       "exit_reason": null,
       "closed_at": null,
       "last_price": 60.61,
-      "last_update_ts": "2026-12-30 22:54:02"
+      "last_update_ts": "2026-12-30 22:56:07"
     },
     {
       "id": "crypto:2026-12-30:BNB/USDT:1",
@@ -178,8 +178,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 461.7,
-      "last_update_ts": "2026-12-30 22:54:02"
+      "last_price": 461.9,
+      "last_update_ts": "2026-12-30 22:56:07"
     },
     {
       "id": "crypto:2026-12-30:XRP/USDT:-1",
@@ -217,17 +217,17 @@
       "first_price": 0.7524,
       "best_score": 36.2,
       "max_favorable_pct": 0.0,
-      "max_adverse_pct": -0.62,
+      "max_adverse_pct": -0.65,
       "outcome_ret_pct": null,
       "outcome_net_pct": null,
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 0.7571,
-      "last_update_ts": "2026-12-30 22:54:02"
+      "last_price": 0.7573,
+      "last_update_ts": "2026-12-30 22:56:07"
     }
   ],
-  "updated_at": "2026-12-30 22:54:02",
+  "updated_at": "2026-12-30 22:56:07",
   "meta": {
     "source": "radar.cmd_notify"
   }
