@@ -1268,6 +1268,94 @@
         "主力净占比 +15.4%",
         "公告催化：天赐材料:关于与宁德时代签订采购合作协议的公告"
       ]
+    },
+    {
+      "id": "cn-20261230144457-002709",
+      "market": "cn",
+      "ts": "2026-12-30T14:44:57.531625+08:00",
+      "symbol": "002709",
+      "name": "天赐材料",
+      "secid": "0.002709",
+      "direction": 1,
+      "direction_label": "做多/看多",
+      "price": 25.45,
+      "score": 81.2,
+      "level": "P2",
+      "confidence": 73.8,
+      "tags": [
+        "站上MA20",
+        "均线多头",
+        "RSI63健康",
+        "主力大幅流入",
+        "公告利好",
+        "ML动量强度83%",
+        "资金雷达观察池"
+      ],
+      "checks": {
+        "1d": {
+          "hours": 24,
+          "ret": null,
+          "done": false
+        },
+        "3d": {
+          "hours": 72,
+          "ret": null,
+          "done": false
+        },
+        "5d": {
+          "hours": 120,
+          "ret": null,
+          "done": false
+        }
+      },
+      "category": "digest",
+      "reasons": [
+        "主力净占比 +13.0%",
+        "均线多头/站上MA20",
+        "公告催化：天赐材料:关于与宁德时代签订采购合作协议的公告"
+      ]
+    },
+    {
+      "id": "cn-20261230144457-002842",
+      "market": "cn",
+      "ts": "2026-12-30T14:44:57.531625+08:00",
+      "symbol": "002842",
+      "name": "翔鹭钨业",
+      "secid": "0.002842",
+      "direction": 1,
+      "direction_label": "做多/看多",
+      "price": 21.84,
+      "score": 72.8,
+      "level": "P2",
+      "confidence": 66.4,
+      "tags": [
+        "大涨",
+        "站上MA20",
+        "RSI52健康",
+        "主力大幅流入",
+        "资金雷达观察池"
+      ],
+      "checks": {
+        "1d": {
+          "hours": 24,
+          "ret": null,
+          "done": false
+        },
+        "3d": {
+          "hours": 72,
+          "ret": null,
+          "done": false
+        },
+        "5d": {
+          "hours": 120,
+          "ret": null,
+          "done": false
+        }
+      },
+      "category": "digest",
+      "reasons": [
+        "主力净占比 +22.7%"
+      ]
     }
   ]
 }
