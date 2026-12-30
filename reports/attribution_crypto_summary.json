@@ -1,6 +1,6 @@
 {
   "market": "crypto",
-  "updated_at": "2026-12-30 23:31:33",
+  "updated_at": "2026-12-30 23:33:21",
   "total": 5,
   "closed": 0,
   "open": 5,
@@ -142,8 +142,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 48914.1,
-      "last_update_ts": "2026-12-30 23:31:00"
+      "last_price": 48898.7,
+      "last_update_ts": "2026-12-30 23:32:50"
     },
     {
       "id": "crypto:2026-12-30:ETH/USDT:1",
@@ -187,8 +187,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 1582.72,
-      "last_update_ts": "2026-12-30 23:31:00"
+      "last_price": 1581.86,
+      "last_update_ts": "2026-12-30 23:32:50"
     },
     {
       "id": "crypto:2026-12-30:SOL/USDT:1",
@@ -232,8 +232,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 60.12,
-      "last_update_ts": "2026-12-30 23:31:00"
+      "last_price": 60.1,
+      "last_update_ts": "2026-12-30 23:32:50"
     },
     {
       "id": "crypto:2026-12-30:BNB/USDT:1",
@@ -277,8 +277,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 461.0,
-      "last_update_ts": "2026-12-30 23:31:00"
+      "last_price": 460.7,
+      "last_update_ts": "2026-12-30 23:32:50"
     },
     {
       "id": "crypto:2026-12-30:XRP/USDT:-1",
@@ -287,22 +287,22 @@
       "symbol": "XRP/USDT",
       "name": "XRP/USDT",
       "direction": -1,
-      "price": 0.7527,
-      "entry": 0.7527,
+      "price": 0.7525,
+      "entry": 0.7525,
       "stop": 0.7605,
-      "tp1": 0.741,
-      "tp2": 0.7332,
-      "score": 37.6,
-      "rule_score": 38.5,
-      "confidence": 67.8,
-      "ml_prob": 0.3495,
-      "meta_prob": 0.3495,
+      "tp1": 0.7405,
+      "tp2": 0.7325,
+      "score": 36.7,
+      "rule_score": 37.2,
+      "confidence": 68.3,
+      "ml_prob": 0.3502,
+      "meta_prob": 0.3502,
       "level": "P2",
       "regime": "风险偏好上行",
       "sector": "crypto",
       "tags": [
-        "微观结构：盘口失衡 +0.63｜主动买盘 23%｜大单流 -0.56｜跨所基差 -0.027%",
-        "LightGBM 校准胜率 35% / 预期净收益 -0.17%",
+        "微观结构：盘口失衡 +0.67｜主动买盘 23%｜大单流 -0.54｜跨所基差 +0.000%",
+        "LightGBM 校准胜率 35% / 预期净收益 -0.16%",
         "资金费率：资金费率中性"
       ],
       "cost_pct": 0.2,
@@ -312,7 +312,7 @@
       "is_candidate": true,
       "status": "open",
       "first_ts": "2026-12-30 22:40:20",
-      "last_ts": "2026-12-30 23:31:33",
+      "last_ts": "2026-12-30 23:33:21",
       "first_price": 0.7524,
       "best_score": 38.9,
       "max_favorable_pct": 0.0,

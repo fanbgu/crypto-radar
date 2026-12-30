@@ -19,16 +19,18 @@
     "streak_breach": false,
     "cooldown_hours": 12.0,
     "reasons": [],
-    "updated_at": "2026-12-30 23:32:07"
+    "updated_at": "2026-12-30 23:33:52"
   },
   "paused": false,
   "risk_scale": 1.0,
   "max_total_position_pct": 60.0,
-  "total_position_pct": 0.0,
-  "group_positions": {},
+  "total_position_pct": 30.0,
+  "group_positions": {
+    "alt": 30.0
+  },
   "dropped": [],
   "capped": [],
-  "updated_at": "2026-12-30 23:32:07",
+  "updated_at": "2026-12-30 23:33:52",
   "correlation": {
     "window": 48,
     "avg_corr": 0.87,
