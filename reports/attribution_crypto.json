@@ -225,14 +225,14 @@
       "first_price": 0.7524,
       "best_score": 38.9,
       "max_favorable_pct": 1.29,
-      "max_adverse_pct": -0.03,
+      "max_adverse_pct": -1.12,
       "outcome_ret_pct": null,
       "outcome_net_pct": null,
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 0.7493,
-      "last_update_ts": "2026-12-31 06:08:51"
+      "last_price": 0.7582,
+      "last_update_ts": "2026-12-31 06:11:02"
     },
     {
       "id": "crypto:2026-12-30:DOGE/USDT:-1",
@@ -270,14 +270,14 @@
       "first_price": 0.04633,
       "best_score": 39.4,
       "max_favorable_pct": 1.94,
-      "max_adverse_pct": -0.47,
+      "max_adverse_pct": -1.01,
       "outcome_ret_pct": null,
       "outcome_net_pct": null,
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 0.04622,
-      "last_update_ts": "2026-12-31 06:08:51"
+      "last_price": 0.0468,
+      "last_update_ts": "2026-12-31 06:11:02"
     },
     {
       "id": "crypto:2026-12-31:XRP/USDT:-1",
@@ -356,20 +356,22 @@
       "horizon": "4小时~2个交易日",
       "model_version": "crypto_model_v3",
       "is_candidate": true,
-      "status": "open",
+      "status": "closed",
       "first_ts": "2026-12-31 00:45:21",
       "last_ts": "2026-12-31 02:08:33",
       "first_price": 0.04628,
       "best_score": 39.3,
       "max_favorable_pct": 1.32,
-      "max_adverse_pct": -0.43,
-      "outcome_ret_pct": null,
-      "outcome_net_pct": null,
-      "win": null,
-      "exit_reason": null,
-      "closed_at": null,
-      "last_price": 0.04622,
-      "last_update_ts": "2026-12-31 06:08:51"
+      "max_adverse_pct": -1.65,
+      "outcome_ret_pct": -1.027,
+      "outcome_net_pct": -1.227,
+      "win": false,
+      "exit_reason": "stop",
+      "closed_at": "2026-12-31 06:11:02",
+      "last_price": 0.0468,
+      "last_update_ts": "2026-12-31 06:11:02",
+      "exit_price": 0.046513,
+      "push_notified": true
     },
     {
       "id": "crypto:2026-12-31:BNB/USDT:-1",
@@ -466,7 +468,7 @@
       "push_notified": true
     }
   ],
-  "updated_at": "2026-12-31 06:08:51",
+  "updated_at": "2026-12-31 06:11:02",
   "meta": {
     "source": "radar.cmd_notify"
   }
