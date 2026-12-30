@@ -1,6 +1,6 @@
 {
   "market": "crypto",
-  "updated_at": "2026-12-31 07:08:26",
+  "updated_at": "2026-12-31 07:10:21",
   "total": 10,
   "closed": 8,
   "open": 2,
@@ -408,8 +408,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 0.7551,
-      "last_update_ts": "2026-12-31 07:07:51"
+      "last_price": 0.7556,
+      "last_update_ts": "2026-12-31 07:09:57"
     },
     {
       "id": "crypto:2026-12-30:DOGE/USDT:-1",
@@ -453,8 +453,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 0.04678,
-      "last_update_ts": "2026-12-31 07:07:51"
+      "last_price": 0.04671,
+      "last_update_ts": "2026-12-31 07:09:57"
     },
     {
       "id": "crypto:2026-12-31:XRP/USDT:-1",
