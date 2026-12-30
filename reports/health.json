@@ -21,5 +21,26 @@
       "guard_total_pct": 0.0
     }
   },
-  "updated_at": "2026-12-30 17:41:33"
+  "updated_at": "2026-12-30 17:43:27",
+  "crypto": {
+    "market": "crypto",
+    "status": "ok",
+    "ts": "2026-12-30 17:43:27",
+    "count": 6,
+    "failures": 0,
+    "consecutive_failures": 0,
+    "degraded": false,
+    "note": "",
+    "latency_sec": 31.3,
+    "last_ok_ts": "2026-12-30 17:43:27",
+    "extra": {
+      "sources": [
+        "gate-rest",
+        "Gate衍生品",
+        "OKX基差"
+      ],
+      "guard_total_pct": 0.0,
+      "paused": false
+    }
+  }
 }
