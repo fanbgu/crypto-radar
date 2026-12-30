@@ -1281,6 +1281,50 @@
       "risks": [
         "多头拥挤（拥挤度 75）：追多性价比低"
       ]
+    },
+    {
+      "id": "crypto-20261230132900-SOL/USDT",
+      "market": "crypto",
+      "ts": "2026-12-30T13:29:00.150909+08:00",
+      "symbol": "SOL/USDT",
+      "name": "SOL/USDT",
+      "secid": null,
+      "direction": 1,
+      "direction_label": "做多/看多",
+      "price": 60.18,
+      "score": 70.7,
+      "level": "P2",
+      "confidence": 84.4,
+      "tags": [
+        "回测占优·多头形态"
+      ],
+      "checks": {
+        "1h": {
+          "hours": 1,
+          "ret": null,
+          "done": false
+        },
+        "4h": {
+          "hours": 4,
+          "ret": null,
+          "done": false
+        },
+        "1d": {
+          "hours": 24,
+          "ret": null,
+          "done": false
+        }
+      },
+      "horizon": "4小时~2个交易日",
+      "reasons": [
+        "LightGBM 未来24小时上涨概率 45%",
+        "MACD：MACD 红柱，动能增强",
+        "RSI：RSI 62 强势区",
+        "量能：放量上涨(量比 1.7)"
+      ],
+      "risks": [
+        "多头拥挤（拥挤度 79）：追多性价比低"
+      ]
     }
   ]
 }
