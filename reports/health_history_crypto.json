@@ -1,6 +1,6 @@
 {
   "market": "crypto",
-  "updated_at": "2026-12-30 20:38:27",
+  "updated_at": "2026-12-30 20:40:12",
   "items": [
     {
       "ts": "2026-12-30 17:43:27",
@@ -1539,6 +1539,24 @@
       "failures": 0,
       "degraded": false,
       "latency_sec": 35.6,
+      "note": "",
+      "extra": {
+        "sources": [
+          "gate-rest",
+          "Gate衍生品",
+          "OKX基差"
+        ],
+        "guard_total_pct": 0.0,
+        "paused": false
+      }
+    },
+    {
+      "ts": "2026-12-30 20:40:12",
+      "status": "ok",
+      "count": 6,
+      "failures": 0,
+      "degraded": false,
+      "latency_sec": 24.1,
       "note": "",
       "extra": {
         "sources": [
