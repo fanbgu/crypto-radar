@@ -231,8 +231,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 0.7415,
-      "last_update_ts": "2026-12-31 03:35:57"
+      "last_price": 0.7416,
+      "last_update_ts": "2026-12-31 03:37:57"
     },
     {
       "id": "crypto:2026-12-30:DOGE/USDT:-1",
@@ -276,8 +276,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 0.04555,
-      "last_update_ts": "2026-12-31 03:35:57"
+      "last_price": 0.04557,
+      "last_update_ts": "2026-12-31 03:37:57"
     },
     {
       "id": "crypto:2026-12-31:XRP/USDT:-1",
@@ -321,8 +321,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 0.7415,
-      "last_update_ts": "2026-12-31 03:35:57"
+      "last_price": 0.7416,
+      "last_update_ts": "2026-12-31 03:37:57"
     },
     {
       "id": "crypto:2026-12-31:DOGE/USDT:-1",
@@ -366,8 +366,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 0.04555,
-      "last_update_ts": "2026-12-31 03:35:57"
+      "last_price": 0.04557,
+      "last_update_ts": "2026-12-31 03:37:57"
     },
     {
       "id": "crypto:2026-12-31:BNB/USDT:-1",
@@ -411,8 +411,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 454.3,
-      "last_update_ts": "2026-12-31 03:35:57"
+      "last_price": 454.4,
+      "last_update_ts": "2026-12-31 03:37:57"
     },
     {
       "id": "crypto:2026-12-31:SOL/USDT:-1",
@@ -457,10 +457,10 @@
       "exit_reason": null,
       "closed_at": null,
       "last_price": 58.58,
-      "last_update_ts": "2026-12-31 03:35:57"
+      "last_update_ts": "2026-12-31 03:37:57"
     }
   ],
-  "updated_at": "2026-12-31 03:35:57",
+  "updated_at": "2026-12-31 03:37:57",
   "meta": {
     "source": "radar.cmd_notify"
   }
