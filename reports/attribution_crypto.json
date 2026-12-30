@@ -231,8 +231,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 0.7568,
-      "last_update_ts": "2026-12-31 07:38:01"
+      "last_price": 0.7561,
+      "last_update_ts": "2026-12-31 07:40:01"
     },
     {
       "id": "crypto:2026-12-30:DOGE/USDT:-1",
@@ -276,8 +276,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 0.04692,
-      "last_update_ts": "2026-12-31 07:38:01"
+      "last_price": 0.04688,
+      "last_update_ts": "2026-12-31 07:40:01"
     },
     {
       "id": "crypto:2026-12-31:XRP/USDT:-1",
@@ -468,7 +468,7 @@
       "push_notified": true
     }
   ],
-  "updated_at": "2026-12-31 07:38:01",
+  "updated_at": "2026-12-31 07:40:01",
   "meta": {
     "source": "radar.cmd_notify"
   }
