@@ -1,6 +1,6 @@
 {
   "market": "crypto",
-  "updated_at": "2026-12-30 22:52:31",
+  "updated_at": "2026-12-30 22:54:35",
   "total": 5,
   "closed": 0,
   "open": 5,
@@ -142,8 +142,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 48940.5,
-      "last_update_ts": "2026-12-30 22:52:01"
+      "last_price": 49072.7,
+      "last_update_ts": "2026-12-30 22:54:02"
     },
     {
       "id": "crypto:2026-12-30:ETH/USDT:1",
@@ -187,8 +187,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 1586.0,
-      "last_update_ts": "2026-12-30 22:52:01"
+      "last_price": 1588.32,
+      "last_update_ts": "2026-12-30 22:54:02"
     },
     {
       "id": "crypto:2026-12-30:SOL/USDT:1",
@@ -232,8 +232,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 60.52,
-      "last_update_ts": "2026-12-30 22:52:01"
+      "last_price": 60.61,
+      "last_update_ts": "2026-12-30 22:54:02"
     },
     {
       "id": "crypto:2026-12-30:BNB/USDT:1",
@@ -277,8 +277,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 460.8,
-      "last_update_ts": "2026-12-30 22:52:01"
+      "last_price": 461.7,
+      "last_update_ts": "2026-12-30 22:54:02"
     },
     {
       "id": "crypto:2026-12-30:XRP/USDT:-1",
@@ -316,14 +316,14 @@
       "first_price": 0.7524,
       "best_score": 36.2,
       "max_favorable_pct": 0.0,
-      "max_adverse_pct": -0.49,
+      "max_adverse_pct": -0.62,
       "outcome_ret_pct": null,
       "outcome_net_pct": null,
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 0.7558,
-      "last_update_ts": "2026-12-30 22:52:01"
+      "last_price": 0.7571,
+      "last_update_ts": "2026-12-30 22:54:02"
     }
   ]
 }
