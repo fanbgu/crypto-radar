@@ -1,6 +1,6 @@
 {
   "market": "crypto",
-  "updated_at": "2026-12-31 02:18:36",
+  "updated_at": "2026-12-31 02:20:21",
   "total": 10,
   "closed": 4,
   "open": 6,
@@ -398,8 +398,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 0.7417,
-      "last_update_ts": "2026-12-31 02:18:14"
+      "last_price": 0.7421,
+      "last_update_ts": "2026-12-31 02:19:56"
     },
     {
       "id": "crypto:2026-12-30:DOGE/USDT:-1",
@@ -443,8 +443,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 0.04583,
-      "last_update_ts": "2026-12-31 02:18:14"
+      "last_price": 0.04586,
+      "last_update_ts": "2026-12-31 02:19:56"
     },
     {
       "id": "crypto:2026-12-31:XRP/USDT:-1",
@@ -482,14 +482,14 @@
       "first_price": 0.7495,
       "best_score": 37.1,
       "max_favorable_pct": 0.04,
-      "max_adverse_pct": -0.08,
+      "max_adverse_pct": -0.13,
       "outcome_ret_pct": null,
       "outcome_net_pct": null,
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 0.7417,
-      "last_update_ts": "2026-12-31 02:18:14"
+      "last_price": 0.7421,
+      "last_update_ts": "2026-12-31 02:19:56"
     },
     {
       "id": "crypto:2026-12-31:DOGE/USDT:-1",
@@ -533,8 +533,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 0.04583,
-      "last_update_ts": "2026-12-31 02:18:14"
+      "last_price": 0.04586,
+      "last_update_ts": "2026-12-31 02:19:56"
     },
     {
       "id": "crypto:2026-12-31:BNB/USDT:-1",
@@ -578,8 +578,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 454.8,
-      "last_update_ts": "2026-12-31 02:18:14"
+      "last_price": 455.2,
+      "last_update_ts": "2026-12-31 02:19:56"
     },
     {
       "id": "crypto:2026-12-31:SOL/USDT:-1",
@@ -617,14 +617,14 @@
       "first_price": 58.86,
       "best_score": 38.0,
       "max_favorable_pct": 0.12,
-      "max_adverse_pct": -0.03,
+      "max_adverse_pct": -0.22,
       "outcome_ret_pct": null,
       "outcome_net_pct": null,
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 58.61,
-      "last_update_ts": "2026-12-31 02:18:14"
+      "last_price": 58.72,
+      "last_update_ts": "2026-12-31 02:19:56"
     }
   ]
 }
