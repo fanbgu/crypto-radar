@@ -9,6 +9,10 @@
       "window": 0,
       "equity": 100.0,
       "max_drawdown_pct": 0.0,
+      "daily_pnl_pct": 0.0,
+      "daily_closed": 0,
+      "daily_loss_breach": false,
+      "max_daily_loss_pct": 2.5,
       "consecutive_losses": 0,
       "paused": false,
       "risk_scale": 1.0,
@@ -16,7 +20,7 @@
       "streak_breach": false,
       "cooldown_hours": 24.0,
       "reasons": [],
-      "updated_at": "2026-12-30 17:42:09"
+      "updated_at": "2026-12-30 20:03:44"
     },
     "paused": false,
     "risk_scale": 1.0,
@@ -25,11 +29,11 @@
     "group_positions": {},
     "dropped": [],
     "capped": [],
-    "updated_at": "2026-12-30 17:42:09",
+    "updated_at": "2026-12-30 20:03:44",
     "sector_positions": {},
     "sector_counts": {}
   },
-  "updated_at": "2026-12-30 20:05:59",
+  "updated_at": "2026-12-30 20:03:44",
   "crypto": {
     "enabled": true,
     "market": "crypto",
