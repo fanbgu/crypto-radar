@@ -25,8 +25,9 @@
       "checks": {
         "1d": {
           "hours": 24,
-          "ret": null,
-          "done": false
+          "ret": 1.79,
+          "done": true,
+          "evaluated_at": "2026-12-30T13:18:09.105545+08:00"
         },
         "3d": {
           "hours": 72,
@@ -1006,6 +1007,52 @@
       "category": "digest",
       "reasons": [
         "主力净占比 +36.1%"
+      ]
+    },
+    {
+      "id": "cn-20261230131809-002439",
+      "market": "cn",
+      "ts": "2026-12-30T13:18:09.105545+08:00",
+      "symbol": "002439",
+      "name": "启明星辰",
+      "secid": "0.002439",
+      "direction": 1,
+      "direction_label": "做多/看多",
+      "price": 21.18,
+      "score": 64.3,
+      "level": "P2",
+      "confidence": 63.4,
+      "tags": [
+        "大涨",
+        "站上MA20",
+        "均线多头",
+        "20日新高",
+        "RSI77健康",
+        "主力大幅流入",
+        "资金雷达观察池"
+      ],
+      "checks": {
+        "1d": {
+          "hours": 24,
+          "ret": null,
+          "done": false
+        },
+        "3d": {
+          "hours": 72,
+          "ret": null,
+          "done": false
+        },
+        "5d": {
+          "hours": 120,
+          "ret": null,
+          "done": false
+        }
+      },
+      "category": "digest",
+      "reasons": [
+        "主力净占比 +21.2%",
+        "均线多头/站上MA20",
+        "20日新高"
       ]
     }
   ]
