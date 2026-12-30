@@ -71,8 +71,9 @@
       "checks": {
         "1d": {
           "hours": 24,
-          "ret": null,
-          "done": false
+          "ret": 3.12,
+          "done": true,
+          "evaluated_at": "2026-12-30T14:36:56.236986+08:00"
         },
         "3d": {
           "hours": 72,
