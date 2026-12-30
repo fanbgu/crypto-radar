@@ -19,7 +19,7 @@
     "streak_breach": false,
     "cooldown_hours": 12.0,
     "reasons": [],
-    "updated_at": "2026-12-31 02:02:51"
+    "updated_at": "2026-12-31 02:05:15"
   },
   "paused": false,
   "risk_scale": 1.0,
@@ -30,23 +30,23 @@
   },
   "dropped": [
     {
-      "symbol": "BNB/USDT",
+      "symbol": "XRP/USDT",
       "reason": "相关性组[alt]上限 40%"
     },
     {
-      "symbol": "DOGE/USDT",
+      "symbol": "BNB/USDT",
       "reason": "相关性组[alt]上限 40%"
     }
   ],
   "capped": [
     {
-      "symbol": "XRP/USDT",
+      "symbol": "SOL/USDT",
       "from": 22.5,
       "to": 17.5,
       "reason": "相关性组[alt]上限 40%"
     }
   ],
-  "updated_at": "2026-12-31 02:02:51",
+  "updated_at": "2026-12-31 02:05:15",
   "correlation": {
     "window": 48,
     "avg_corr": 0.88,
