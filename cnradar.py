@@ -2393,7 +2393,8 @@ def cmd_notify(cfg, args):
     }
 
     # 第三阶段：对 P1 与观察池个股做公告标题 AI 摘要（当天缓存，失败不影响主流程）
-    ai_targets = ([p1_pick] if p1_pick else []) + rank_cn_opportunities(snap, ncfg)[:5]
+    opp_pool = rank_cn_opportunities(snap, ncfg)
+    ai_targets = ([p1_pick] if p1_pick else []) + opp_pool[:5]
     seen_ai = set()
     for s_ai in ai_targets:
         if not s_ai or s_ai.get("code") in seen_ai:
@@ -2417,6 +2418,46 @@ def cmd_notify(cfg, args):
 
     digest_text = build_intraday_digest(snap, cfg)
     p1_text = build_p1_card(p1_pick, snap) if p1_pick else ""
+
+    if not args.dry_run:
+        try:
+            import radar_decisions
+            decision_rows = []
+            if p1_pick:
+                decision_rows.append({
+                    "symbol": p1_pick.get("code"), "name": p1_pick.get("name"),
+                    "decision": "进入推送队列", "reason": "P1强机会门槛、流动性、主线与冷却检查均通过",
+                    "score": p1_pick.get("score"), "level": "P1", "pushed": True,
+                })
+            for s in (snap.get("strong_stocks") or [])[:30]:
+                if s.get("trade_blocked"):
+                    decision_rows.append({
+                        "symbol": s.get("code"), "name": s.get("name"), "decision": "风控拦截",
+                        "reason": "组合仓位/日内亏损/个股风控限制，不进入交易信号",
+                        "score": s.get("score"), "level": s.get("level"), "pushed": False,
+                    })
+            if digest_due:
+                decision_rows.append({
+                    "symbol": "MARKET", "name": "盘中资金雷达", "decision": "进入推送队列",
+                    "reason": f"资金摘要到期/触发，候选 {len(opp_pool or [])} 只", "score": sc,
+                    "level": snap.get("sentiment", {}).get("label"), "pushed": True,
+                })
+            for s in (opp_pool or [])[:10]:
+                decision_rows.append({
+                    "symbol": s.get("code"), "name": s.get("name"),
+                    "decision": "雷达候选" if digest_due else "摘要冷却",
+                    "reason": "进入资金雷达机会池" + ("" if digest_due else "；未到摘要推送间隔或缺少触发变化"),
+                    "score": s.get("score"), "level": s.get("level"), "pushed": False,
+                })
+            if not p1_pick and not digest_due:
+                decision_rows.append({
+                    "symbol": "MARKET", "name": "盘中资金雷达", "decision": "摘要冷却",
+                    "reason": f"距上次资金摘要不足 {ncfg.get('digest_interval_min', 30)} 分钟，且无重大情绪/主线变化",
+                    "score": sc, "level": snap.get("sentiment", {}).get("label"), "pushed": False,
+                })
+            radar_decisions.record_round("cn", decision_rows)
+        except Exception:
+            pass
 
     if args.dry_run:
         print("[dry-run] 将发送钉钉消息：\n" + "-" * 60)
@@ -3358,10 +3399,10 @@ def build_site_html(snap, fc=None, review=None, cfg=None):
 
     extra_cn_panels = ""
     try:
-        import radar_risk as _rr, radar_health as _rh, radar_registry as _rg, radar_attrib as _ra, radar_governance as _gov
+        import radar_risk as _rr, radar_health as _rh, radar_registry as _rg, radar_attrib as _ra, radar_governance as _gov, radar_decisions as _rd
         extra_cn_panels = (_rr.risk_panel_html("cn") + _rh.health_panel_html("cn")
                            + _ra.tracking_panel_html("cn") + _ra.manual_positions_panel_html("cn")
-                           + _ra.history_panel_html("cn") + _gov.governance_panel_html()
+                           + _ra.history_panel_html("cn") + _rd.panel_html("cn") + _gov.governance_panel_html()
                            + _rg.registry_panel_html("cn"))
     except Exception as _e:
         print(f"[warn] A股看板风控/健康面板生成失败: {_e}", file=sys.stderr)

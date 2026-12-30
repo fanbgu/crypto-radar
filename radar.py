@@ -2032,6 +2032,7 @@ def cmd_notify(md, cfg, args, symbols):
         print(f"[notify] 归因记录/报告更新失败(不影响推送): {e}", file=sys.stderr)
 
     events_raw = []
+    decision_rows = []
     new_state = {}
     for a in analyses:
         sym = a["symbol"]
@@ -2054,6 +2055,15 @@ def cmd_notify(md, cfg, args, symbols):
         new_state[sym] = cur
         # ML 否决 / 组合风控暂停的标的：只更新状态，不产生任何推送事件
         if a.get("ml_veto") or a.get("trade_blocked"):
+            why = []
+            if a.get("ml_veto"):
+                why.append("ML胜率低于否决阈值")
+            if a.get("trade_blocked"):
+                why.append("组合风控/仓位限制")
+            decision_rows.append({
+                "symbol": sym, "name": sym, "decision": "ML否决" if a.get("ml_veto") else "风控拦截",
+                "reason": "；".join(why), "score": a.get("score"), "level": a.get("level"), "pushed": False,
+            })
             continue
 
         groups = []
@@ -2103,6 +2113,9 @@ def cmd_notify(md, cfg, args, symbols):
             if not cooling:
                 active.append((cat, tag))
         if not active:
+            decision_rows.append({"symbol": sym, "name": sym, "decision": "冷却抑制",
+                                  "reason": "同类信号仍在推送冷却窗口", "score": a.get("score"),
+                                  "level": a.get("level"), "pushed": False})
             continue
         cats = {c for c, _ in active}
         dir_code = a.get("direction_code", 0)
@@ -2119,10 +2132,16 @@ def cmd_notify(md, cfg, args, symbols):
         # 尊重阶段1/组合风控的最终定级：P3 不推送，P2 最多只能按 P2 推送
         a_lv = str(a.get("level") or "P3")
         if a_lv == "P3":
+            decision_rows.append({"symbol": sym, "name": sym, "decision": "分级不足",
+                                  "reason": "最终风险等级为 P3，按配置只观察不推送", "score": a.get("score"),
+                                  "level": a_lv, "pushed": False})
             continue
         if a_lv == "P2" and grade == "P1":
             grade = "P2"
         if grade == "P3":
+            decision_rows.append({"symbol": sym, "name": sym, "decision": "分级不足",
+                                  "reason": "置信度/形态强度未达到 P2 推送门槛", "score": a.get("score"),
+                                  "level": a_lv, "pushed": False})
             continue
         tags = [tag for _, tag in active]
         events.append((sym, a, tags, active, grade))
@@ -2136,7 +2155,20 @@ def cmd_notify(md, cfg, args, symbols):
         for sym, a, tags, active, grade in dropped:
             for cat, _ in active:
                 cooldown[f"{sym}:{cat}"] = now.isoformat()
+            decision_rows.append({"symbol": sym, "name": sym, "decision": "冷却抑制",
+                                  "reason": f"单轮推送上限 {max_push} 条，排队信号转入冷却", "score": a.get("score"),
+                                  "level": grade, "pushed": False})
         print(f"[notify] 触发过多，本轮只推前 {max_push} 条，其余 {len(dropped)} 条已抑制", file=sys.stderr)
+    for sym, a, tags, active, grade in events:
+        decision_rows.append({"symbol": sym, "name": sym, "decision": "进入推送队列",
+                              "reason": f"{grade}｜" + "、".join(tags[:3]), "score": a.get("score"),
+                              "level": grade, "pushed": True})
+    try:
+        if not args.dry_run and decision_rows:
+            import radar_decisions
+            radar_decisions.record_round("crypto", decision_rows)
+    except Exception:
+        pass
 
     closed_lines = []
     for r in (closed_fresh or [])[:6]:
@@ -3190,10 +3222,10 @@ def build_site_html(analyses, cfg):
 
     body = "\n".join(cards)
     try:
-        import radar_risk as _rr, radar_health as _rh, radar_registry as _rg, radar_attrib as _ra
+        import radar_risk as _rr, radar_health as _rh, radar_registry as _rg, radar_attrib as _ra, radar_decisions as _rd
         extra_panels = (_rr.risk_panel_html("crypto") + _rh.health_panel_html("crypto")
                         + _ra.tracking_panel_html("crypto") + _ra.manual_positions_panel_html("crypto")
-                        + _ra.history_panel_html("crypto") + _rg.registry_panel_html("crypto"))
+                        + _ra.history_panel_html("crypto") + _rd.panel_html("crypto") + _rg.registry_panel_html("crypto"))
     except Exception:
         extra_panels = ""
     regime_html = ""
