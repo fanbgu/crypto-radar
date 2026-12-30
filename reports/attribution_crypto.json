@@ -43,8 +43,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 48762.7,
-      "last_update_ts": "2026-12-31 00:52:58"
+      "last_price": 48711.4,
+      "last_update_ts": "2026-12-31 00:54:54"
     },
     {
       "id": "crypto:2026-12-30:ETH/USDT:1",
@@ -88,8 +88,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 1574.24,
-      "last_update_ts": "2026-12-31 00:52:58"
+      "last_price": 1570.69,
+      "last_update_ts": "2026-12-31 00:54:54"
     },
     {
       "id": "crypto:2026-12-30:SOL/USDT:1",
@@ -180,8 +180,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 459.5,
-      "last_update_ts": "2026-12-31 00:52:58"
+      "last_price": 458.8,
+      "last_update_ts": "2026-12-31 00:54:54"
     },
     {
       "id": "crypto:2026-12-30:XRP/USDT:-1",
@@ -225,8 +225,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 0.7485,
-      "last_update_ts": "2026-12-31 00:52:58"
+      "last_price": 0.7478,
+      "last_update_ts": "2026-12-31 00:54:54"
     },
     {
       "id": "crypto:2026-12-30:DOGE/USDT:-1",
@@ -270,8 +270,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 0.04633,
-      "last_update_ts": "2026-12-31 00:52:58"
+      "last_price": 0.04627,
+      "last_update_ts": "2026-12-31 00:54:54"
     },
     {
       "id": "crypto:2026-12-31:XRP/USDT:-1",
@@ -280,22 +280,22 @@
       "symbol": "XRP/USDT",
       "name": "XRP/USDT",
       "direction": -1,
-      "price": 0.7485,
-      "entry": 0.7485,
-      "stop": 0.759183,
-      "tp1": 0.732476,
-      "tp2": 0.721793,
-      "score": 34.7,
-      "rule_score": 33.9,
-      "confidence": 70.5,
-      "ml_prob": 0.3718,
-      "meta_prob": 0.3718,
+      "price": 0.7478,
+      "entry": 0.7478,
+      "stop": 0.758483,
+      "tp1": 0.731776,
+      "tp2": 0.721093,
+      "score": 32.6,
+      "rule_score": 30.9,
+      "confidence": 71.4,
+      "ml_prob": 0.3768,
+      "meta_prob": 0.3768,
       "level": "P2",
       "regime": "风险偏好上行",
       "sector": "crypto",
       "tags": [
-        "微观结构：盘口失衡 +0.63｜主动买盘 71%｜大单流 +0.42｜跨所基差 +0.013%",
-        "LightGBM 校准胜率 37% / 预期净收益 +0.03%",
+        "微观结构：盘口失衡 +0.75｜主动买盘 77%｜大单流 +0.56｜跨所基差 +0.013%",
+        "LightGBM 校准胜率 38% / 预期净收益 +0.06%",
         "资金费率：资金费率中性"
       ],
       "cost_pct": 0.2,
@@ -305,7 +305,7 @@
       "is_candidate": true,
       "status": "open",
       "first_ts": "2026-12-31 00:01:33",
-      "last_ts": "2026-12-31 00:53:33",
+      "last_ts": "2026-12-31 00:55:27",
       "first_price": 0.7495,
       "best_score": 37.1,
       "max_favorable_pct": 0.0,
@@ -323,22 +323,22 @@
       "symbol": "DOGE/USDT",
       "name": "DOGE/USDT",
       "direction": -1,
-      "price": 0.04633,
-      "entry": 0.04633,
-      "stop": 0.047163,
-      "tp1": 0.04508,
-      "tp2": 0.044247,
-      "score": 39.3,
-      "rule_score": 39.5,
-      "confidence": 65.4,
-      "ml_prob": 0.388,
-      "meta_prob": 0.388,
+      "price": 0.04627,
+      "entry": 0.04627,
+      "stop": 0.047103,
+      "tp1": 0.04502,
+      "tp2": 0.044187,
+      "score": 37.7,
+      "rule_score": 37.3,
+      "confidence": 65.8,
+      "ml_prob": 0.3888,
+      "meta_prob": 0.3888,
       "level": "P2",
       "regime": "风险偏好上行",
       "sector": "crypto",
       "tags": [
-        "微观结构：盘口失衡 -0.01｜主动买盘 57%｜大单流 +0.16｜跨所基差 +0.000%",
-        "LightGBM 校准胜率 39% / 预期净收益 -0.51%",
+        "微观结构：盘口失衡 +0.00｜主动买盘 77%｜大单流 +0.55｜跨所基差 +0.000%",
+        "LightGBM 校准胜率 39% / 预期净收益 -0.53%",
         "资金费率：资金费率中性"
       ],
       "cost_pct": 0.2,
@@ -348,7 +348,7 @@
       "is_candidate": true,
       "status": "open",
       "first_ts": "2026-12-31 00:45:21",
-      "last_ts": "2026-12-31 00:53:33",
+      "last_ts": "2026-12-31 00:55:27",
       "first_price": 0.04628,
       "best_score": 39.3,
       "max_favorable_pct": 0.0,
@@ -360,7 +360,7 @@
       "closed_at": null
     }
   ],
-  "updated_at": "2026-12-31 00:53:33",
+  "updated_at": "2026-12-31 00:55:27",
   "meta": {
     "source": "radar.cmd_notify"
   }
