@@ -43,8 +43,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 48392.7,
-      "last_update_ts": "2026-12-31 01:57:55"
+      "last_price": 48414.5,
+      "last_update_ts": "2026-12-31 02:00:00"
     },
     {
       "id": "crypto:2026-12-30:ETH/USDT:1",
@@ -229,8 +229,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 0.743,
-      "last_update_ts": "2026-12-31 01:57:55"
+      "last_price": 0.7433,
+      "last_update_ts": "2026-12-31 02:00:00"
     },
     {
       "id": "crypto:2026-12-30:DOGE/USDT:-1",
@@ -274,8 +274,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 0.04598,
-      "last_update_ts": "2026-12-31 01:57:55"
+      "last_price": 0.04603,
+      "last_update_ts": "2026-12-31 02:00:00"
     },
     {
       "id": "crypto:2026-12-31:XRP/USDT:-1",
@@ -284,22 +284,22 @@
       "symbol": "XRP/USDT",
       "name": "XRP/USDT",
       "direction": -1,
-      "price": 0.743,
-      "entry": 0.743,
-      "stop": 0.749432,
-      "tp1": 0.733352,
-      "tp2": 0.72692,
-      "score": 30.2,
-      "rule_score": 27.1,
-      "confidence": 82.6,
-      "ml_prob": 0.3959,
-      "meta_prob": 0.3959,
+      "price": 0.7433,
+      "entry": 0.7433,
+      "stop": 0.74929,
+      "tp1": 0.734316,
+      "tp2": 0.728326,
+      "score": 33.9,
+      "rule_score": 32.3,
+      "confidence": 80.7,
+      "ml_prob": 0.3853,
+      "meta_prob": 0.3853,
       "level": "P2",
       "regime": "震荡/分化",
       "sector": "crypto",
       "tags": [
-        "微观结构：盘口失衡 +0.77｜主动买盘 79%｜大单流 +0.59｜跨所基差 +0.000%",
-        "LightGBM 校准胜率 40% / 预期净收益 -0.37%",
+        "微观结构：盘口失衡 +0.77｜主动买盘 66%｜大单流 +0.37｜跨所基差 -0.054%",
+        "LightGBM 校准胜率 39% / 预期净收益 -0.45%",
         "资金费率：资金费率中性"
       ],
       "cost_pct": 0.2,
@@ -309,7 +309,7 @@
       "is_candidate": true,
       "status": "open",
       "first_ts": "2026-12-31 00:01:33",
-      "last_ts": "2026-12-31 01:58:19",
+      "last_ts": "2026-12-31 02:00:29",
       "first_price": 0.7495,
       "best_score": 37.1,
       "max_favorable_pct": 0.0,
@@ -362,8 +362,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 0.04598,
-      "last_update_ts": "2026-12-31 01:57:55"
+      "last_price": 0.04603,
+      "last_update_ts": "2026-12-31 02:00:00"
     },
     {
       "id": "crypto:2026-12-31:BNB/USDT:-1",
@@ -408,7 +408,7 @@
       "exit_reason": null,
       "closed_at": null,
       "last_price": 455.4,
-      "last_update_ts": "2026-12-31 01:57:55"
+      "last_update_ts": "2026-12-31 02:00:00"
     },
     {
       "id": "crypto:2026-12-31:SOL/USDT:-1",
@@ -417,22 +417,22 @@
       "symbol": "SOL/USDT",
       "name": "SOL/USDT",
       "direction": -1,
-      "price": 58.86,
-      "entry": 58.86,
-      "stop": 59.51,
-      "tp1": 57.88,
-      "tp2": 57.23,
+      "price": 58.84,
+      "entry": 58.84,
+      "stop": 59.45,
+      "tp1": 57.92,
+      "tp2": 57.31,
       "score": 38.0,
       "rule_score": 40.8,
-      "confidence": 83.0,
-      "ml_prob": 0.295,
-      "meta_prob": 0.295,
+      "confidence": 82.4,
+      "ml_prob": 0.2944,
+      "meta_prob": 0.2944,
       "level": "P2",
       "regime": "震荡/分化",
       "sector": "crypto",
       "tags": [
-        "微观结构：盘口失衡 +0.16｜主动买盘 15%｜大单流 -0.80｜跨所基差 +0.034%",
-        "LightGBM 校准胜率 30% / 预期净收益 -1.29%",
+        "微观结构：盘口失衡 +0.52｜主动买盘 12%｜大单流 -0.79｜跨所基差 +0.034%",
+        "LightGBM 校准胜率 29% / 预期净收益 -1.12%",
         "资金费率：资金费率中性"
       ],
       "cost_pct": 0.2,
@@ -442,7 +442,7 @@
       "is_candidate": true,
       "status": "open",
       "first_ts": "2026-12-31 01:58:19",
-      "last_ts": "2026-12-31 01:58:19",
+      "last_ts": "2026-12-31 02:00:29",
       "first_price": 58.86,
       "best_score": 38.0,
       "max_favorable_pct": 0.0,
@@ -454,7 +454,7 @@
       "closed_at": null
     }
   ],
-  "updated_at": "2026-12-31 01:58:19",
+  "updated_at": "2026-12-31 02:00:29",
   "meta": {
     "source": "radar.cmd_notify"
   }
