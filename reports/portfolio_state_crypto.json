@@ -4,49 +4,34 @@
   "account": {
     "market": "crypto",
     "enabled": true,
-    "closed_samples": 3,
-    "window": 3,
-    "equity": 96.75,
-    "max_drawdown_pct": -3.25,
-    "daily_pnl_pct": -2.07,
-    "daily_closed": 2,
-    "daily_loss_breach": false,
+    "closed_samples": 4,
+    "window": 4,
+    "equity": 95.69,
+    "max_drawdown_pct": -4.31,
+    "daily_pnl_pct": -3.16,
+    "daily_closed": 3,
+    "daily_loss_breach": true,
     "max_daily_loss_pct": 3.0,
-    "consecutive_losses": 3,
-    "paused": false,
-    "risk_scale": 1.0,
+    "consecutive_losses": 4,
+    "paused": true,
+    "risk_scale": 0.0,
     "dd_breach": false,
-    "streak_breach": false,
+    "streak_breach": true,
     "cooldown_hours": 12.0,
-    "reasons": [],
-    "updated_at": "2026-12-31 02:10:51"
+    "reasons": [
+      "当日已平仓累计 -3.16%，触及日内亏损上限 -3.0%，今日停止开新仓",
+      "连亏 4 笔达到上限"
+    ],
+    "updated_at": "2026-12-31 02:13:03"
   },
-  "paused": false,
-  "risk_scale": 1.0,
+  "paused": true,
+  "risk_scale": 0.0,
   "max_total_position_pct": 60.0,
-  "total_position_pct": 40.0,
-  "group_positions": {
-    "alt": 40.0
-  },
-  "dropped": [
-    {
-      "symbol": "SOL/USDT",
-      "reason": "相关性组[alt]上限 40%"
-    },
-    {
-      "symbol": "DOGE/USDT",
-      "reason": "相关性组[alt]上限 40%"
-    }
-  ],
-  "capped": [
-    {
-      "symbol": "XRP/USDT",
-      "from": 22.5,
-      "to": 17.5,
-      "reason": "相关性组[alt]上限 40%"
-    }
-  ],
-  "updated_at": "2026-12-31 02:10:51",
+  "total_position_pct": 0.0,
+  "group_positions": {},
+  "dropped": [],
+  "capped": [],
+  "updated_at": "2026-12-31 02:13:03",
   "correlation": {
     "window": 48,
     "avg_corr": 0.88,
@@ -115,7 +100,5 @@
     ],
     "updated_at": "2026-12-31 02:00:29",
     "source": "gate-spot-1h"
-  },
-  "sector_positions": {},
-  "sector_counts": {}
+  }
 }
