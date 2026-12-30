@@ -183,6 +183,30 @@
           "news": 50.0
         }
       },
+      "002474": {
+        "name": "榕基软件",
+        "price": 7.6,
+        "factors": {
+          "capital": 100.0,
+          "momentum": 99.9,
+          "volume": 50.0,
+          "sector": 0.0,
+          "technical": 100.0,
+          "news": 50.0
+        }
+      },
+      "002709": {
+        "name": "天赐材料",
+        "price": 25.35,
+        "factors": {
+          "capital": 95.0,
+          "momentum": 60.2,
+          "volume": 50.0,
+          "sector": 0.0,
+          "technical": 80.0,
+          "news": 91.6
+        }
+      },
       "002439": {
         "name": "启明星辰",
         "price": 21.3,
@@ -195,6 +219,18 @@
           "news": 50.0
         }
       },
+      "300674": {
+        "name": "宇信科技",
+        "price": 23.04,
+        "factors": {
+          "capital": 100.0,
+          "momentum": 57.9,
+          "volume": 50.0,
+          "sector": 0.0,
+          "technical": 80.0,
+          "news": 40.0
+        }
+      },
       "600850": {
         "name": "电科数字",
         "price": 16.95,
@@ -205,18 +241,6 @@
           "sector": 0.0,
           "technical": 100.0,
           "news": 50.0
-        }
-      },
-      "300674": {
-        "name": "宇信科技",
-        "price": 22.77,
-        "factors": {
-          "capital": 100.0,
-          "momentum": 51.3,
-          "volume": 50.0,
-          "sector": 0.0,
-          "technical": 80.0,
-          "news": 40.0
         }
       },
       "002812": {
@@ -267,16 +291,16 @@
           "news": 70.0
         }
       },
-      "002709": {
-        "name": "天赐材料",
-        "price": 25.39,
+      "000688": {
+        "name": "国城矿业",
+        "price": 19.7,
         "factors": {
-          "capital": 95.0,
-          "momentum": 61.9,
+          "capital": 81.1,
+          "momentum": 99.9,
           "volume": 50.0,
           "sector": 0.0,
-          "technical": 20.0,
-          "news": 91.6
+          "technical": 80.0,
+          "news": 36.0
         }
       },
       "000839": {
@@ -313,30 +337,6 @@
           "sector": 0.0,
           "technical": 60.0,
           "news": 40.0
-        }
-      },
-      "002474": {
-        "name": "榕基软件",
-        "price": 7.6,
-        "factors": {
-          "capital": 100.0,
-          "momentum": 99.9,
-          "volume": 50.0,
-          "sector": 0.0,
-          "technical": 20.0,
-          "news": 50.0
-        }
-      },
-      "000688": {
-        "name": "国城矿业",
-        "price": 19.7,
-        "factors": {
-          "capital": 81.1,
-          "momentum": 99.9,
-          "volume": 25.0,
-          "sector": 0.0,
-          "technical": 80.0,
-          "news": 36.0
         }
       }
     }
