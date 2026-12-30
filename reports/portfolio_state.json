@@ -33,7 +33,7 @@
     "sector_positions": {},
     "sector_counts": {}
   },
-  "updated_at": "2026-12-31 00:59:52",
+  "updated_at": "2026-12-31 01:01:57",
   "crypto": {
     "enabled": true,
     "market": "crypto",
@@ -55,7 +55,7 @@
       "streak_breach": false,
       "cooldown_hours": 12.0,
       "reasons": [],
-      "updated_at": "2026-12-31 00:59:52"
+      "updated_at": "2026-12-31 01:01:57"
     },
     "paused": false,
     "risk_scale": 1.0,
@@ -73,7 +73,7 @@
         "reason": "相关性组[alt]上限 40%"
       }
     ],
-    "updated_at": "2026-12-31 00:59:52",
+    "updated_at": "2026-12-31 01:01:57",
     "correlation": {
       "window": 48,
       "avg_corr": 0.87,
