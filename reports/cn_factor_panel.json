@@ -171,16 +171,28 @@
       }
     },
     "2026-12-30": {
-      "002734": {
-        "name": "利民股份",
-        "price": 11.02,
+      "301292": {
+        "name": "海科新源",
+        "price": 45.32,
         "factors": {
-          "capital": 72.8,
-          "momentum": 83.6,
+          "capital": 92.9,
+          "momentum": 99.9,
+          "volume": 25.0,
+          "sector": 0.0,
+          "technical": 100.0,
+          "news": 50.0
+        }
+      },
+      "603026": {
+        "name": "石大胜华",
+        "price": 48.35,
+        "factors": {
+          "capital": 61.3,
+          "momentum": 100.0,
           "volume": 50.0,
           "sector": 0.0,
           "technical": 100.0,
-          "news": 74.0
+          "news": 50.0
         }
       },
       "600654": {
@@ -195,39 +207,15 @@
           "news": 50.0
         }
       },
-      "301292": {
-        "name": "海科新源",
-        "price": 44.91,
+      "603876": {
+        "name": "鼎胜新材",
+        "price": 12.27,
         "factors": {
-          "capital": 86.5,
-          "momentum": 94.5,
-          "volume": 25.0,
-          "sector": 0.0,
-          "technical": 20.0,
-          "news": 50.0
-        }
-      },
-      "688489": {
-        "name": "三未信安",
-        "price": 67.06,
-        "factors": {
-          "capital": 80.9,
-          "momentum": 70.2,
-          "volume": 50.0,
-          "sector": 0.0,
-          "technical": 20.0,
-          "news": 40.0
-        }
-      },
-      "002439": {
-        "name": "启明星辰",
-        "price": 21.3,
-        "factors": {
-          "capital": 100.0,
+          "capital": 80.6,
           "momentum": 100.0,
           "volume": 50.0,
           "sector": 0.0,
-          "technical": 20.0,
+          "technical": 60.0,
           "news": 50.0
         }
       },
@@ -243,15 +231,27 @@
           "news": 50.0
         }
       },
-      "000721": {
-        "name": "西安饮食",
-        "price": 9.54,
+      "002812": {
+        "name": "恩捷股份",
+        "price": 42.76,
         "factors": {
-          "capital": 87.3,
-          "momentum": 100.0,
+          "capital": 86.2,
+          "momentum": 86.7,
           "volume": 50.0,
           "sector": 0.0,
           "technical": 20.0,
+          "news": 28.0
+        }
+      },
+      "000151": {
+        "name": "中成股份",
+        "price": 9.08,
+        "factors": {
+          "capital": 67.2,
+          "momentum": 94.0,
+          "volume": 50.0,
+          "sector": 0.0,
+          "technical": 60.0,
           "news": 50.0
         }
       },
@@ -267,23 +267,11 @@
           "news": 70.0
         }
       },
-      "603876": {
-        "name": "鼎胜新材",
-        "price": 12.27,
-        "factors": {
-          "capital": 77.0,
-          "momentum": 100.0,
-          "volume": 50.0,
-          "sector": 0.0,
-          "technical": 20.0,
-          "news": 50.0
-        }
-      },
       "000839": {
         "name": "国安股份",
         "price": 2.6,
         "factors": {
-          "capital": 77.6,
+          "capital": 78.8,
           "momentum": 100.0,
           "volume": 50.0,
           "sector": 0.0,
@@ -291,13 +279,49 @@
           "news": 40.0
         }
       },
-      "000151": {
-        "name": "中成股份",
-        "price": 9.13,
+      "600850": {
+        "name": "电科数字",
+        "price": 16.95,
         "factors": {
-          "capital": 67.2,
+          "capital": 76.4,
+          "momentum": 99.9,
+          "volume": 50.0,
+          "sector": 0.0,
+          "technical": 20.0,
+          "news": 50.0
+        }
+      },
+      "002439": {
+        "name": "启明星辰",
+        "price": 20.8,
+        "factors": {
+          "capital": 100.0,
+          "momentum": 74.4,
+          "volume": 25.0,
+          "sector": 0.0,
+          "technical": 20.0,
+          "news": 50.0
+        }
+      },
+      "003029": {
+        "name": "吉大正元",
+        "price": 28.56,
+        "factors": {
+          "capital": 72.1,
           "momentum": 100.0,
           "volume": 50.0,
+          "sector": 0.0,
+          "technical": 20.0,
+          "news": 40.0
+        }
+      },
+      "000721": {
+        "name": "西安饮食",
+        "price": 9.3,
+        "factors": {
+          "capital": 96.6,
+          "momentum": 72.7,
+          "volume": 25.0,
           "sector": 0.0,
           "technical": 20.0,
           "news": 50.0
@@ -313,30 +337,6 @@
           "sector": 0.0,
           "technical": 20.0,
           "news": 50.0
-        }
-      },
-      "003029": {
-        "name": "吉大正元",
-        "price": 28.56,
-        "factors": {
-          "capital": 68.5,
-          "momentum": 100.0,
-          "volume": 50.0,
-          "sector": 0.0,
-          "technical": 20.0,
-          "news": 40.0
-        }
-      },
-      "603169": {
-        "name": "兰石重装",
-        "price": 7.6,
-        "factors": {
-          "capital": 77.3,
-          "momentum": 99.9,
-          "volume": 25.0,
-          "sector": 0.0,
-          "technical": 20.0,
-          "news": 6.0
         }
       }
     }

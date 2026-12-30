@@ -922,6 +922,91 @@
         "均线多头/站上MA20",
         "20日新高"
       ]
+    },
+    {
+      "id": "cn-20261230130046-002812",
+      "market": "cn",
+      "ts": "2026-12-30T13:00:46.398595+08:00",
+      "symbol": "002812",
+      "name": "恩捷股份",
+      "secid": "0.002812",
+      "direction": 1,
+      "direction_label": "做多/看多",
+      "price": 42.76,
+      "score": 52.9,
+      "level": "P3",
+      "confidence": 48.5,
+      "tags": [
+        "大涨",
+        "主力大幅流入",
+        "公告利空",
+        "资金雷达观察池",
+        "备选观察个股"
+      ],
+      "checks": {
+        "1d": {
+          "hours": 24,
+          "ret": null,
+          "done": false
+        },
+        "3d": {
+          "hours": 72,
+          "ret": null,
+          "done": false
+        },
+        "5d": {
+          "hours": 120,
+          "ret": null,
+          "done": false
+        }
+      },
+      "category": "digest",
+      "reasons": [
+        "主力净占比 +24.1%"
+      ]
+    },
+    {
+      "id": "cn-20261230130046-000151",
+      "market": "cn",
+      "ts": "2026-12-30T13:00:46.398595+08:00",
+      "symbol": "000151",
+      "name": "中成股份",
+      "secid": "0.000151",
+      "direction": 1,
+      "direction_label": "做多/看多",
+      "price": 9.08,
+      "score": 52.8,
+      "level": "P3",
+      "confidence": 46.4,
+      "tags": [
+        "大涨",
+        "站上MA20",
+        "RSI57健康",
+        "主力大幅流入",
+        "资金雷达观察池",
+        "备选观察个股"
+      ],
+      "checks": {
+        "1d": {
+          "hours": 24,
+          "ret": null,
+          "done": false
+        },
+        "3d": {
+          "hours": 72,
+          "ret": null,
+          "done": false
+        },
+        "5d": {
+          "hours": 120,
+          "ret": null,
+          "done": false
+        }
+      },
+      "category": "digest",
+      "reasons": [
+        "主力净占比 +36.1%"
+      ]
     }
   ]
 }
