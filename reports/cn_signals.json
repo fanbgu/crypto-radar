@@ -1054,6 +1054,94 @@
         "均线多头/站上MA20",
         "20日新高"
       ]
+    },
+    {
+      "id": "cn-20261230133255-002709",
+      "market": "cn",
+      "ts": "2026-12-30T13:32:55.309326+08:00",
+      "symbol": "002709",
+      "name": "天赐材料",
+      "secid": "0.002709",
+      "direction": 1,
+      "direction_label": "做多/看多",
+      "price": 25.58,
+      "score": 79.4,
+      "level": "P2",
+      "confidence": 78.0,
+      "tags": [
+        "主力大幅流入",
+        "主线:电池",
+        "公告利好",
+        "ML动量强度83%",
+        "资金雷达观察池"
+      ],
+      "checks": {
+        "1d": {
+          "hours": 24,
+          "ret": null,
+          "done": false
+        },
+        "3d": {
+          "hours": 72,
+          "ret": null,
+          "done": false
+        },
+        "5d": {
+          "hours": 120,
+          "ret": null,
+          "done": false
+        }
+      },
+      "category": "digest",
+      "reasons": [
+        "所属主线板块",
+        "主力净占比 +13.8%",
+        "公告催化：天赐材料:关于与宁德时代签订采购合作协议的公告"
+      ]
+    },
+    {
+      "id": "cn-20261230133255-300073",
+      "market": "cn",
+      "ts": "2026-12-30T13:32:55.309326+08:00",
+      "symbol": "300073",
+      "name": "当升科技",
+      "secid": "0.300073",
+      "direction": 1,
+      "direction_label": "做多/看多",
+      "price": 35.48,
+      "score": 68.4,
+      "level": "P2",
+      "confidence": 72.5,
+      "tags": [
+        "主力大幅流入",
+        "主线:电池",
+        "公告利好",
+        "ML动量强度84%",
+        "资金雷达观察池"
+      ],
+      "checks": {
+        "1d": {
+          "hours": 24,
+          "ret": null,
+          "done": false
+        },
+        "3d": {
+          "hours": 72,
+          "ret": null,
+          "done": false
+        },
+        "5d": {
+          "hours": 120,
+          "ret": null,
+          "done": false
+        }
+      },
+      "category": "digest",
+      "reasons": [
+        "所属主线板块",
+        "主力净占比 +11.6%",
+        "公告催化：当升科技:关于子公司常州当升签订建设项目工程总承包合"
+      ]
     }
   ]
 }
