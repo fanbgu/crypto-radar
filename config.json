@@ -101,13 +101,20 @@
   "ml": {
     "enabled": true,
     "horizon_bars": 24,
-    "bars": 1000,
-    "folds": 3,
-    "min_train_frac": 0.45,
-    "min_train_rows": 500,
-    "min_val_rows": 200,
+    "horizons": [
+      24,
+      36,
+      48
+    ],
+    "bars": 4000,
+    "folds": 4,
+    "min_train_frac": 0.35,
+    "min_train_rows": 1000,
+    "min_val_rows": 400,
     "min_auc": 0.55,
-    "min_ic": -0.01,
+    "min_ic": 0.02,
+    "min_top_lift": 0.03,
+    "min_good_folds": 3,
     "blend": 0.25
   },
   "notify": {

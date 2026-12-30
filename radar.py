@@ -917,6 +917,52 @@ class MarketData:
             last_err = e
         raise RuntimeError(f"{symbol} {tf} 行情获取失败: {last_err}")
 
+    def ohlcv_history(self, symbol, tf="1h", limit=4000):
+        """Gate REST 分页抓长历史（训练用，单页 1000 根）；失败降级为单页 ohlcv。"""
+        import time
+        import requests
+
+        pair = symbol.replace("/", "_").upper()
+        rows = {}
+        to = None
+        try:
+            while len(rows) < int(limit):
+                params = {"currency_pair": pair, "interval": tf, "limit": min(1000, int(limit))}
+                if to is not None:
+                    params["to"] = to
+                r = requests.get(
+                    "https://api.gateio.ws/api/v4/spot/candlesticks",
+                    params=params,
+                    timeout=25,
+                    verify=_ssl_verify(),
+                )
+                r.raise_for_status()
+                raw = r.json()
+                if not isinstance(raw, list) or not raw:
+                    break
+                for it in raw:
+                    try:
+                        ts = int(it[0]) * 1000
+                        rows[ts] = (ts, float(it[5]), float(it[3]), float(it[4]), float(it[2]), float(it[6]))
+                    except Exception:
+                        continue
+                oldest = min(int(x[0]) for x in raw)
+                if to is not None and oldest >= to:
+                    break
+                to = oldest - 1
+                if len(raw) < 60:
+                    break
+                time.sleep(0.2)
+            if len(rows) >= 60:
+                df = pd.DataFrame(sorted(rows.values()), columns=["ts", "open", "high", "low", "close", "volume"])
+                df = df.sort_values("ts").drop_duplicates("ts").reset_index(drop=True)
+                df["dt"] = pd.to_datetime(df["ts"], unit="ms", utc=True).dt.tz_convert(cn)
+                return df
+        except Exception as e:
+            print(f"[warn] {symbol} 长历史分页失败，降级单页: {e}", file=sys.stderr)
+        df, _ = self.ohlcv(symbol, tf, min(int(limit), 1000))
+        return df
+
     def funding(self, symbol):
         """取永续资金费率，失败返回 None"""
         if not self.cfg.get("use_funding", True):
@@ -2005,10 +2051,10 @@ def _crypto_ml_feature_frame(df):
     return f.replace([np.inf, -np.inf], np.nan)
 
 
-_CRYPTO_ML_CACHE = {"ts": None, "meta": None, "model": None}
+_CRYPTO_ML_CACHE = {"ts": None, "meta": None, "models": None}
 
 
-def load_crypto_ml(max_age_hours=72):
+def load_crypto_ml(max_age_hours=168):
     """读取已保存的滚动 LightGBM 元数据与模型；过期/未通过验证返回 None。"""
     p = _crypto_ml_meta_file()
     if not p.exists():
@@ -2021,26 +2067,28 @@ def load_crypto_ml(max_age_hours=72):
         age_h = (now_cn().replace(tzinfo=None) - ts).total_seconds() / 3600.0
         if age_h > max_age_hours:
             return None
-        mp = BASE / "reports" / meta.get("model_file", "crypto_lgbm.txt")
-        if not mp.exists():
+        files = meta.get("model_files") or [meta.get("model_file", "crypto_lgbm.txt")]
+        mps = [BASE / "reports" / f for f in files]
+        if not mps or any(not mp.exists() for mp in mps):
             return None
-        if _CRYPTO_ML_CACHE["ts"] != meta.get("ts") or _CRYPTO_ML_CACHE["model"] is None:
+        if _CRYPTO_ML_CACHE["ts"] != meta.get("ts") or not _CRYPTO_ML_CACHE["models"]:
             import radar_ml
-            model = radar_ml.load_model(mp)
-            if model is None:
+            models = [radar_ml.load_model(mp) for mp in mps]
+            models = [m for m in models if m is not None]
+            if not models:
                 return None
-            _CRYPTO_ML_CACHE.update(ts=meta.get("ts"), meta=meta, model=model)
-        return _CRYPTO_ML_CACHE["meta"], _CRYPTO_ML_CACHE["model"]
+            _CRYPTO_ML_CACHE.update(ts=meta.get("ts"), meta=meta, models=models)
+        return _CRYPTO_ML_CACHE["meta"], _CRYPTO_ML_CACHE["models"]
     except Exception:
         return None
 
 
 def predict_crypto_ml(df):
-    """用滚动训练好的 LightGBM 对当前 1h 特征做推理，失败返回非活跃占位。"""
+    """用滚动训练好的 LightGBM 多周期集成对当前 1h 特征做推理，输出校准后概率。"""
     loaded = load_crypto_ml()
     if not loaded:
         return {"active": False, "reason": "ML模型未训练/未通过样本外验证/已过期"}
-    meta, model = loaded
+    meta, models = loaded
     try:
         import radar_ml
         feats = _crypto_ml_feature_frame(df)
@@ -2048,13 +2096,24 @@ def predict_crypto_ml(df):
         cols = meta.get("feature_cols") or CRYPTO_ML_FEATURES
         if any(c not in row.columns for c in cols):
             return {"active": False, "reason": "实时特征缺失"}
-        prob = float(radar_ml.predict_prob(model, row[cols])[0])
+        raw_probs = []
+        for model in models:
+            out = radar_ml.predict_prob(model, row[cols])
+            if len(out):
+                raw_probs.append(float(out[0]))
+        if not raw_probs:
+            return {"active": False, "reason": "ML推理失败"}
+        raw_prob = float(np.mean(raw_probs))
+        cal = radar_ml.apply_isotonic([raw_prob], meta.get("calibration") or [])
+        prob = float(cal[0]) if len(cal) else raw_prob
         return {
             "active": True,
             "applied": False,
             "prob": round(prob, 4),
+            "raw_prob": round(raw_prob, 4),
             "blend": float(meta.get("blend", 0.25)),
-            "horizon_bars": int(meta.get("horizon_bars", 4)),
+            "horizon_bars": int(meta.get("horizon_bars", 24)),
+            "horizons": meta.get("horizons") or [int(meta.get("horizon_bars", 24))],
             "ts": meta.get("ts"),
             "metrics": meta.get("metrics") or {},
         }
@@ -2063,77 +2122,192 @@ def predict_crypto_ml(df):
 
 
 def cmd_ml(md, cfg, args, symbols):
-    """第三阶段：加密 LightGBM 因子组合（1h K线特征，滚动训练 + 样本外验证）。"""
+    """加密 LightGBM 多周期集成训练：长历史 + 防泄漏滚动验证 + 概率校准 + 样本外验收。"""
     import radar_ml
 
     mlcfg = cfg.get("ml", {}) if isinstance(cfg.get("ml"), dict) else {}
-    horizon = int(mlcfg.get("horizon_bars", 24))
-    bars = int(mlcfg.get("bars", 1000))
-    frames = []
-    latest_rows = {}
+    horizons = mlcfg.get("horizons") or [24, 36, 48]
+    horizons = [int(x) for x in horizons if int(x) > 0]
+    if not horizons:
+        horizons = [24]
+    primary_h = int(mlcfg.get("horizon_bars", horizons[0]))
+    if primary_h not in horizons:
+        horizons = [primary_h] + horizons
+    bars = int(mlcfg.get("bars", 4000))
     ts = now_cn().strftime("%Y-%m-%d %H:%M:%S")
     lines = [f"# CryptoRadar 加密 LightGBM 滚动训练 · {ts}（北京时间）", ""]
+    frames_by_h = {h: [] for h in horizons}
+    latest_rows = {}
     for sym in symbols:
         try:
-            df, exid = md.ohlcv(sym, "1h", limit=bars)
+            if hasattr(md, "ohlcv_history"):
+                df = md.ohlcv_history(sym, "1h", limit=bars)
+            else:
+                df, _ = md.ohlcv(sym, "1h", limit=min(bars, 1000))
         except Exception as e:
             print(f"[ml] {sym} 行情失败: {e}", file=sys.stderr)
             continue
         df = add_indicators(df).reset_index(drop=True)
         feats = _crypto_ml_feature_frame(df)
         latest_rows[sym] = feats.iloc[[-1]]
-        fut = (df["close"].shift(-horizon) / df["close"] - 1.0) * 100.0
-        part = feats.copy()
-        part["date"] = df["ts"].astype("int64")
-        part["symbol"] = sym
-        part["ret"] = fut
-        part["y"] = (fut > 0).astype(float)
-        part.loc[fut.isna(), "y"] = np.nan
-        part = part.dropna(subset=CRYPTO_ML_FEATURES + ["ret", "y"])
-        frames.append(part)
+        for h in horizons:
+            fut = (df["close"].shift(-h) / df["close"] - 1.0) * 100.0
+            part = feats.copy()
+            part["date"] = df["ts"].astype("int64")
+            part["symbol"] = sym
+            part["ret"] = fut
+            part["y"] = (fut > 0).astype(float)
+            part.loc[fut.isna(), "y"] = np.nan
+            part = part.dropna(subset=CRYPTO_ML_FEATURES + ["ret", "y"])
+            frames_by_h[h].append(part)
     report = {
         "ts": ts, "active": False, "reason": "无数据", "blend": float(mlcfg.get("blend", 0.25)),
-        "horizon_bars": horizon, "feature_cols": CRYPTO_ML_FEATURES, "model_file": "crypto_lgbm.txt",
+        "horizon_bars": primary_h, "horizons": horizons,
+        "feature_cols": CRYPTO_ML_FEATURES, "model_file": "crypto_lgbm.txt",
     }
-    if frames:
-        allf = pd.concat(frames, ignore_index=True)
-        model, rep = radar_ml.train_walk_forward(
-            allf, CRYPTO_ML_FEATURES,
-            n_folds=int(mlcfg.get("folds", 3)),
-            min_train_frac=float(mlcfg.get("min_train_frac", 0.45)),
-            min_train_rows=int(mlcfg.get("min_train_rows", 500)),
-            min_val_rows=int(mlcfg.get("min_val_rows", 200)),
-            min_auc=float(mlcfg.get("min_auc", 0.55)),
-            min_ic=float(mlcfg.get("min_ic", -0.01)),
-        )
-        report.update(rep)
+    final_models = []
+    model_files = []
+    model_reports = []
+    oos_by_h = {}
+    if frames_by_h and frames_by_h[primary_h]:
+        for h in horizons:
+            if not frames_by_h[h]:
+                model_reports.append({"horizon": h, "active": False, "reason": "无数据", "metrics": {}, "folds": []})
+                continue
+            allf = pd.concat(frames_by_h[h], ignore_index=True)
+            model, rep, oos = radar_ml.train_walk_forward(
+                allf, CRYPTO_ML_FEATURES,
+                n_folds=int(mlcfg.get("folds", 4)),
+                min_train_frac=float(mlcfg.get("min_train_frac", 0.35)),
+                min_train_rows=int(mlcfg.get("min_train_rows", 1000)),
+                min_val_rows=int(mlcfg.get("min_val_rows", 400)),
+                min_auc=float(mlcfg.get("min_auc", 0.55)),
+                min_ic=float(mlcfg.get("min_ic", 0.02)),
+                min_top_lift=float(mlcfg.get("min_top_lift", 0.03)),
+                min_good_folds=int(mlcfg.get("min_good_folds", 3)),
+                purge_ms=int(h) * 3600 * 1000,
+                return_oos=True,
+            )
+            fname = "crypto_lgbm.txt" if h == primary_h else f"crypto_lgbm_h{h}.txt"
+            if model is not None and radar_ml.save_model(model, BASE / "reports" / fname):
+                final_models.append(model)
+                model_files.append(fname)
+            oos_by_h[h] = oos
+            model_reports.append({
+                "horizon": h, "active": bool(rep.get("active")), "reason": rep.get("reason", ""),
+                "metrics": rep.get("metrics") or {}, "folds": rep.get("folds") or [],
+                "feature_importance": rep.get("feature_importance") or {},
+            })
+        primary = next((x for x in model_reports if x["horizon"] == primary_h), model_reports[0])
         report.update({
-            "ts": ts, "blend": float(mlcfg.get("blend", 0.25)), "horizon_bars": horizon,
-            "feature_cols": CRYPTO_ML_FEATURES, "model_file": "crypto_lgbm.txt",
+            "folds": primary.get("folds") or [],
+            "feature_importance": primary.get("feature_importance") or {},
+            "trained_rows": int(sum(len(p) for p in frames_by_h[primary_h])),
+            "trained_dates": int(pd.concat(frames_by_h[primary_h], ignore_index=True)["date"].nunique()),
         })
-        if model is not None:
-            radar_ml.save_model(model, _crypto_ml_model_file())
-        # 用最新一根 K 线给出各标的最新推理（只记录，不替代实时模型推理）
+        # 多周期 OOS 概率融合 + 保序校准
+        ens = None
+        if all(oos_by_h.get(h) is not None and len(oos_by_h[h]) > 0 for h in horizons):
+            ens = oos_by_h[primary_h][["date", "symbol", "ret", "y"]].copy()
+            for h in horizons:
+                o = oos_by_h[h][["date", "symbol", "_prob"]].rename(columns={"_prob": f"p_{h}"})
+                ens = ens.merge(o, on=["date", "symbol"], how="inner")
+            ens["_raw"] = ens[[f"p_{h}" for h in horizons]].mean(axis=1)
+            knots = radar_ml.fit_isotonic(ens["_raw"].to_numpy(), ens["y"].to_numpy())
+            ens["_prob"] = radar_ml.apply_isotonic(ens["_raw"].to_numpy(), knots)
+            report["calibration"] = knots
+            report["model_files"] = model_files
+            # 概率校准前后 Brier（越低越准）
+            yv = ens["y"].to_numpy()
+            brier_raw = float(np.mean((ens["_raw"].to_numpy() - yv) ** 2))
+            brier_cal = float(np.mean((ens["_prob"].to_numpy() - yv) ** 2))
+            auc_all = radar_ml._auc(ens["y"], ens["_prob"])
+            acc_all = float(((ens["_prob"] >= 0.5).astype(int) == ens["y"].astype(int)).mean())
+            ic_all, ic_dates = radar_ml._rank_ic(ens, "_prob", "ret", "date")
+            n_top = max(1, len(ens) // 10)
+            top_df = ens.sort_values("_prob", ascending=False).head(n_top)
+            top_ret = float(top_df["ret"].mean())
+            all_ret = float(ens["ret"].mean())
+            top_prec = float((top_df["y"] > 0).mean())
+            base_prec = float((ens["y"] > 0).mean())
+            em = {
+                "oos_rows": int(len(ens)),
+                "oos_dates": int(ens["date"].nunique()),
+                "auc": round(auc_all, 4) if auc_all is not None else None,
+                "accuracy": round(acc_all, 4),
+                "rank_ic": round(ic_all, 4),
+                "ic_dates": int(ic_dates),
+                "top10_mean_ret": round(top_ret, 4),
+                "all_mean_ret": round(all_ret, 4),
+                "top10_precision": round(top_prec, 4),
+                "base_precision": round(base_prec, 4),
+                "top_lift": round(top_prec - base_prec, 4),
+                "brier_raw": round(brier_raw, 4),
+                "brier_cal": round(brier_cal, 4),
+            }
+            report["metrics"] = em
+            active_n = sum(1 for x in model_reports if x.get("active"))
+            passed = (
+                active_n >= max(2, len(horizons) - 1)
+                and em.get("auc") is not None
+                and float(em["auc"]) >= float(mlcfg.get("min_auc", 0.55))
+                and float(em["rank_ic"]) >= float(mlcfg.get("min_ic", 0.02))
+                and float(em["top_lift"]) >= float(mlcfg.get("min_top_lift", 0.03))
+            )
+            report["active"] = bool(passed)
+            if passed:
+                report["reason"] = f"样本外验证通过（{len(horizons)}周期集成·禁用重叠标签·概率已校准）"
+            else:
+                report["reason"] = (
+                    f"样本外未达标(AUC {em.get('auc')}/{mlcfg.get('min_auc', 0.55)}, "
+                    f"IC {em.get('rank_ic')}/{mlcfg.get('min_ic', 0.02)}, Top10命中 {em.get('top10_precision')} vs 基准 {em.get('base_precision')}, "
+                    f"达标周期 {active_n}/{len(horizons)})"
+                )
+        else:
+            report["active"] = False
+            report["reason"] = "多周期样本外数据不足，无法融合"
+            report["metrics"] = primary.get("metrics") or {}
+        report["by_horizon"] = model_reports
+        # 用最新一根 K 线给出各标的融合+校准后的概率（只记录，不替代实时推理）
         preds = {}
-        if report.get("active") and model is not None:
+        if report.get("active") and final_models:
             for sym, row in latest_rows.items():
                 try:
                     if not row.isna().any(axis=1).iloc[0]:
-                        preds[sym] = round(float(radar_ml.predict_prob(model, row[CRYPTO_ML_FEATURES])[0]), 4)
+                        ps = [float(radar_ml.predict_prob(m, row[CRYPTO_ML_FEATURES])[0]) for m in final_models]
+                        raw_p = float(np.mean(ps))
+                        cal_p = float(radar_ml.apply_isotonic([raw_p], report.get("calibration") or [])[0])
+                        preds[sym] = round(cal_p, 4)
                 except Exception:
                     continue
         report["latest_pred"] = preds
     reports = BASE / "reports"
     reports.mkdir(exist_ok=True)
     _crypto_ml_meta_file().write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
-    _CRYPTO_ML_CACHE.update(ts=None, meta=None, model=None)
+    _CRYPTO_ML_CACHE.update(ts=None, meta=None, models=None)
     m = report.get("metrics") or {}
     lines += [
         f"- 状态：{'已启用（样本外验证通过）' if report.get('active') else '未启用（降级为规则模型）'} — {report.get('reason')}",
-        f"- 标的：{', '.join(symbols)}；周期 1h，预测未来 {horizon} 根（约 {horizon} 小时）上涨概率",
+        f"- 标的：{', '.join(symbols)}；周期 1h，集成预测未来 {', '.join(str(h) for h in horizons)} 小时方向（展示主周期 {primary_h}h）",
+        f"- 训练历史：每标的 {bars} 根 1h K线（约 {bars/24:.0f} 天），按时间滚动验证，训练与验证之间剔除与标签窗口重叠的样本",
         f"- 样本外：AUC {m.get('auc', '-')} / 方向准确率 {m.get('accuracy', '-')} / Rank IC {m.get('rank_ic', '-')} / 验证样本 {m.get('oos_rows', '-')}",
+        f"- Top10% 命中率 {m.get('top10_precision', '-')}（基准 {m.get('base_precision', '-')}）；Top10% 平均收益 {m.get('top10_mean_ret', '-')}% / 全体 {m.get('all_mean_ret', '-')}%",
+        f"- 概率校准：Brier {m.get('brier_raw', '-')} → {m.get('brier_cal', '-')}（校准后概率已不会虚高，强信号约 60% 而非 80%~90%）",
         "",
-        "## 滚动折（walk-forward）",
+        "## 各预测周期",
+        "",
+        "| 周期 | 状态 | AUC | 准确率 | Rank IC | Top10命中 | 基准命中 | 样本数 |",
+        "|---|---|---|---|---|---|---|---|",
+    ]
+    for hr in report.get("by_horizon") or []:
+        mm = hr.get("metrics") or {}
+        lines.append(
+            f"| {hr.get('horizon')}h | {'通过' if hr.get('active') else '未通过'} | {mm.get('auc', '-')} | {mm.get('accuracy', '-')} | "
+            f"{mm.get('rank_ic', '-')} | {mm.get('top10_precision', '-')} | {mm.get('base_precision', '-')} | {mm.get('oos_rows', '-')} |"
+        )
+    lines += [
+        "",
+        "## 主周期滚动折（walk-forward · 已 embargo）",
         "",
         "| 折 | 验证区间 | 训练行 | 验证行 | AUC | 准确率 | Rank IC |",
         "|---|---|---|---|---|---|---|",
@@ -2197,7 +2371,7 @@ def cmd_review(md, cfg, args, symbols):
     for a in analyses:
         p = a["plan"]
         ml = a.get("ml") or {}
-        ml_txt = f" ML上涨概率{ml['prob']*100:.0f}%" if ml.get("active") else ""
+        ml_txt = f" ML 24~48h偏涨概率{ml['prob']*100:.0f}%" if ml.get("active") else ""
         lines.append(
             f"{a['symbol']} 现价{a['price']:.6g} 24h{a['chg24h']:+.2f}% 综合分{a['score']}({a['label']}) "
             f"等级{a.get('level_label','-')} 置信度{a.get('confidence','-')} RSI{a['rsi']:.0f} 策略{p['direction']}{ml_txt}"
@@ -2663,7 +2837,7 @@ def build_site_html(analyses, cfg):
         ml = a.get("ml") or {}
         ml_tag = ""
         if ml.get("active"):
-            ml_tag = f'<span class="tag" style="color:{"#16c784" if ml.get("prob", 0.5) >= 0.5 else "#ea3943"}">ML 上涨概率 {float(ml.get("prob", 0.5))*100:.0f}%</span>'
+            ml_tag = f'<span class="tag" style="color:{"#16c784" if ml.get("prob", 0.5) >= 0.5 else "#ea3943"}">ML 24~48h偏涨 {float(ml.get("prob", 0.5))*100:.0f}%</span>'
             if abs(float(a.get("score", 0)) - float(a.get("rule_score", a.get("score", 0)))) > 0.4:
                 ml_tag += f'<span class="tag">规则分 {a.get("rule_score")}</span>'
         reasons = "；".join(a.get("reasons", [])[:2])

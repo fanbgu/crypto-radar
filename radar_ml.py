@@ -41,6 +41,56 @@ def _fit_lgb(X, y, params, n_estimators):
     return lgb.train(p, dtrain, num_boost_round=n_rounds)
 
 
+def fit_isotonic(prob, y):
+    """PAVA 保序回归校准，返回 [[raw_p, calibrated_p], ...] 节点；样本不足返回 []。"""
+    p = np.asarray(prob, dtype=float)
+    y = np.asarray(y, dtype=float)
+    mask = np.isfinite(p) & np.isfinite(y)
+    p, y = p[mask], y[mask]
+    if len(p) < 30:
+        return []
+    order = np.argsort(p)
+    p, y = p[order], y[order]
+    # 分箱降噪后做单调回归，避免逐点过拟合
+    n_bins = min(20, max(5, len(p) // 200))
+    edges = np.linspace(0, len(p), n_bins + 1, dtype=int)
+    xs, ys, ws = [], [], []
+    for i in range(n_bins):
+        sl = slice(edges[i], edges[i + 1])
+        if edges[i] >= edges[i + 1]:
+            continue
+        xs.append(float(np.mean(p[sl])))
+        ys.append(float(np.mean(y[sl])))
+        ws.append(float(edges[i + 1] - edges[i]))
+    # PAVA
+    vals = list(ys)
+    weights = list(ws)
+    i = 0
+    while i < len(vals) - 1:
+        if vals[i] <= vals[i + 1]:
+            i += 1
+            continue
+        w = weights[i] + weights[i + 1]
+        v = (vals[i] * weights[i] + vals[i + 1] * weights[i + 1]) / w
+        vals[i:i + 2] = [v]
+        weights[i:i + 2] = [w]
+        xs[i:i + 2] = [(xs[i] + xs[i + 1]) / 2.0]
+        if i > 0:
+            i -= 1
+    return [[round(float(a), 5), round(float(min(0.95, max(0.05, b))), 5)] for a, b in zip(xs, vals)]
+
+
+def apply_isotonic(prob, knots):
+    """把原始模型概率按保序校准节点映射为校准概率；无节点时原样返回。"""
+    if not knots:
+        return np.clip(np.asarray(prob, dtype=float), 0.0, 1.0)
+    xs = np.array([k[0] for k in knots], dtype=float)
+    ys = np.array([k[1] for k in knots], dtype=float)
+    p = np.asarray(prob, dtype=float)
+    out = np.interp(p, xs, ys)
+    return np.clip(out, 0.0, 1.0)
+
+
 def available():
     return lgb is not None
 
@@ -89,9 +139,16 @@ def train_walk_forward(
     min_val_rows=60,
     min_auc=0.53,
     min_ic=0.01,
+    min_top_lift=0.0,
+    min_good_folds=1,
+    purge_ms=0,
     params=None,
+    return_oos=False,
 ):
     """按时间滚动训练并做样本外验证，返回 (model, report)。"""
+    def _ret(model, rep, oos_df=None):
+        return (model, rep, oos_df) if return_oos else (model, rep)
+
     report = {
         "available": lgb is not None,
         "active": False,
@@ -103,14 +160,14 @@ def train_walk_forward(
     }
     if lgb is None:
         report["reason"] = "未安装 lightgbm"
-        return None, report
+        return _ret(None, report, None)
     if df is None or len(df) == 0:
         report["reason"] = "无训练数据"
-        return None, report
+        return _ret(None, report, None)
     cols = [c for c in feature_cols if c in df.columns]
     if len(cols) < 2:
         report["reason"] = "可用特征不足"
-        return None, report
+        return _ret(None, report, None)
     d = df.copy()
     for c in cols + [label_col, ret_col]:
         d[c] = pd.to_numeric(d[c], errors="coerce")
@@ -118,18 +175,18 @@ def train_walk_forward(
     d = d.dropna(subset=cols + [label_col, ret_col])
     if len(d) < min_train_rows + min_val_rows:
         report["reason"] = f"样本不足({len(d)}<{min_train_rows + min_val_rows})"
-        return None, report
+        return _ret(None, report, None)
     dates = sorted(d[date_col].dropna().unique().tolist())
     if len(dates) < 6:
         report["reason"] = f"交易日/时间片不足({len(dates)})"
-        return None, report
+        return _ret(None, report, None)
     init_n = max(3, int(len(dates) * float(min_train_frac)))
     remain = dates[init_n:]
     if len(remain) < n_folds * 2:
         n_folds = max(1, len(remain) // 2)
     if n_folds < 1 or len(remain) < 2:
         report["reason"] = "无法切分验证集"
-        return None, report
+        return _ret(None, report, None)
     step = max(1, len(remain) // n_folds)
     p = dict(DEFAULT_PARAMS)
     p.update(params or {})
@@ -140,7 +197,11 @@ def train_walk_forward(
         if not val_dates:
             continue
         val_start = val_dates[0]
-        train_dates = [x for x in dates if x < val_start]
+        # 标签是未来 N 根收益：训练样本若落在验证起点前 N 根内，其标签会跨进验证区间，必须 embargo 剔除
+        if purge_ms and pd.api.types.is_numeric_dtype(d[date_col]):
+            train_dates = [x for x in dates if x <= val_start - purge_ms]
+        else:
+            train_dates = [x for x in dates if x < val_start]
         tr = d[d[date_col].isin(train_dates)]
         va = d[d[date_col].isin(val_dates)]
         if len(tr) < min_train_rows or len(va) < 10:
@@ -174,11 +235,19 @@ def train_walk_forward(
             pass
     if not oos_parts:
         report["reason"] = "滚动验证没有可用折"
-        return None, report
+        return _ret(None, report, None)
     oos = pd.concat(oos_parts, ignore_index=True)
     auc_all = _auc(oos[label_col], oos["_prob"])
     acc_all = float(((oos["_prob"] >= 0.5).astype(int) == oos[label_col].astype(int)).mean())
     ic_all, ic_dates = _rank_ic(oos, "_prob", ret_col, date_col)
+    n_top = max(1, len(oos) // 10)
+    top_df = oos.sort_values("_prob", ascending=False).head(n_top)
+    top10_mean_ret = float(top_df[ret_col].mean())
+    all_mean_ret = float(oos[ret_col].mean())
+    top10_precision = float((top_df[label_col] > 0).mean())
+    base_precision = float((oos[label_col] > 0).mean())
+    top_lift = top10_precision - base_precision
+    good_folds = sum(1 for f in report["folds"] if f.get("auc") is not None and float(f["auc"]) >= 0.52)
     report["metrics"] = {
         "oos_rows": int(len(oos)),
         "oos_dates": int(oos[date_col].nunique()),
@@ -186,15 +255,20 @@ def train_walk_forward(
         "accuracy": round(acc_all, 4),
         "rank_ic": round(ic_all, 4),
         "ic_dates": int(ic_dates),
-        "top10_mean_ret": round(float(oos.sort_values("_prob", ascending=False).head(max(1, len(oos) // 10))[ret_col].mean()), 4),
-        "all_mean_ret": round(float(oos[ret_col].mean()), 4),
+        "top10_mean_ret": round(top10_mean_ret, 4),
+        "all_mean_ret": round(all_mean_ret, 4),
+        "top10_precision": round(top10_precision, 4),
+        "base_precision": round(base_precision, 4),
+        "top_lift": round(top_lift, 4),
+        "good_folds": int(good_folds),
+        "total_folds": int(len(report["folds"])),
     }
     if imps:
         avg = np.mean([x / max(x.sum(), 1e-12) for x in imps], axis=0)
         report["feature_importance"] = {
             c: round(float(v), 4) for c, v in sorted(zip(cols, avg), key=lambda x: -x[1])[:12]
         }
-    top_spread = float(oos.sort_values("_prob", ascending=False).head(max(1, len(oos) // 10))[ret_col].mean()) - float(oos[ret_col].mean())
+    top_spread = top10_mean_ret - all_mean_ret
     enough = len(oos) >= min_val_rows and len(report["folds"]) >= 1
     passed = (
         enough
@@ -202,6 +276,8 @@ def train_walk_forward(
         and auc_all >= float(min_auc)
         and ic_all >= float(min_ic)
         and top_spread > 0
+        and top_lift >= float(min_top_lift)
+        and good_folds >= int(min_good_folds)
     )
     report["active"] = bool(passed)
     if not enough:
@@ -211,7 +287,7 @@ def train_walk_forward(
     elif not passed:
         report["reason"] = (
             f"样本外未达标(AUC {auc_all:.3f}/{min_auc}, IC {ic_all:+.3f}/{min_ic}, "
-            f"Top10超额 {top_spread:+.2f}%)"
+            f"Top10命中 {top10_precision:.1%} 基准 {base_precision:.1%}, 达标折 {good_folds}/{len(report['folds'])}/{min_good_folds})"
         )
     else:
         report["reason"] = "样本外验证通过"
@@ -220,7 +296,7 @@ def train_walk_forward(
     report["trained_rows"] = int(len(d))
     report["trained_dates"] = int(len(dates))
     report["last_date"] = str(dates[-1])
-    return final_model, report
+    return _ret(final_model, report, oos)
 
 
 def save_model(model, path):
