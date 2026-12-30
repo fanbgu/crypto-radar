@@ -231,8 +231,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 0.7428,
-      "last_update_ts": "2026-12-31 05:22:53"
+      "last_price": 0.7439,
+      "last_update_ts": "2026-12-31 05:25:02"
     },
     {
       "id": "crypto:2026-12-30:DOGE/USDT:-1",
@@ -276,8 +276,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 0.04569,
-      "last_update_ts": "2026-12-31 05:22:53"
+      "last_price": 0.04578,
+      "last_update_ts": "2026-12-31 05:25:02"
     },
     {
       "id": "crypto:2026-12-31:XRP/USDT:-1",
@@ -321,8 +321,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 0.7428,
-      "last_update_ts": "2026-12-31 05:22:53"
+      "last_price": 0.7439,
+      "last_update_ts": "2026-12-31 05:25:02"
     },
     {
       "id": "crypto:2026-12-31:DOGE/USDT:-1",
@@ -366,8 +366,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 0.04569,
-      "last_update_ts": "2026-12-31 05:22:53"
+      "last_price": 0.04578,
+      "last_update_ts": "2026-12-31 05:25:02"
     },
     {
       "id": "crypto:2026-12-31:BNB/USDT:-1",
@@ -405,14 +405,14 @@
       "first_price": 457.5,
       "best_score": 37.5,
       "max_favorable_pct": 0.35,
-      "max_adverse_pct": -0.18,
+      "max_adverse_pct": -0.2,
       "outcome_ret_pct": null,
       "outcome_net_pct": null,
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 456.1,
-      "last_update_ts": "2026-12-31 05:22:53"
+      "last_price": 456.7,
+      "last_update_ts": "2026-12-31 05:25:02"
     },
     {
       "id": "crypto:2026-12-31:SOL/USDT:-1",
@@ -450,17 +450,17 @@
       "first_price": 58.86,
       "best_score": 38.0,
       "max_favorable_pct": 0.12,
-      "max_adverse_pct": -0.73,
+      "max_adverse_pct": -0.79,
       "outcome_ret_pct": null,
       "outcome_net_pct": null,
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 58.99,
-      "last_update_ts": "2026-12-31 05:22:53"
+      "last_price": 59.05,
+      "last_update_ts": "2026-12-31 05:25:02"
     }
   ],
-  "updated_at": "2026-12-31 05:22:53",
+  "updated_at": "2026-12-31 05:25:02",
   "meta": {
     "source": "radar.cmd_notify"
   }
