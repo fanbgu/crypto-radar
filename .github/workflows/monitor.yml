@@ -52,7 +52,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add reports/latest.md reports/notify_state.json reports/notify.log reports/crypto_signals.json docs/index.html reports/crypto_ml.json reports/crypto_lgbm.txt reports/crypto_daily_review.json reports/crypto-daily-review.md 2>/dev/null || true
+          git add reports docs 2>/dev/null || true
           if git diff --staged --quiet; then
             echo "无变化"
           else

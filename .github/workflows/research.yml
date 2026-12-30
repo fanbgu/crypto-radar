@@ -16,7 +16,7 @@ concurrency:
 jobs:
   research:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - name: 拉取代码
         uses: actions/checkout@v4
@@ -37,17 +37,17 @@ jobs:
       - name: A股指数择时回测 + 因子 IC
         run: python cnradar.py --backtest
 
-      - name: 加密 LightGBM 因子组合滚动训练
+      - name: 加密模型 v3 滚动训练（方向收益/元标签/衍生品/状态专家）
         run: python radar.py --ml
 
-      - name: A股 LightGBM 因子组合滚动训练
+      - name: A股模型 v3 全市场滚动训练（三重障碍/元标签/状态专家）
         run: python cnradar.py --ml
 
       - name: 提交研究报告
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add reports/crypto_factor_ic.json reports/cn_factor_ic.json reports/backtest-latest.md reports/cn-backtest-latest.md reports/crypto_ml.json reports/crypto_lgbm.txt reports/crypto_lgbm_h36.txt reports/crypto_lgbm_h48.txt reports/crypto-ml-latest.md reports/cn_ml.json reports/cn_lgbm.txt reports/cn-ml-latest.md 2>/dev/null || true
+          git add reports docs 2>/dev/null || true
           if git diff --staged --quiet; then
             echo "无变化"
           else

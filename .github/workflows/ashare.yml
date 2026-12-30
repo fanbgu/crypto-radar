@@ -32,7 +32,7 @@ concurrency:
 jobs:
   ashare:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - name: 拉取代码
         uses: actions/checkout@v4
@@ -72,7 +72,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/ashare.html reports/cn-latest.md reports/cn-close.md reports/cn_state.json reports/cn_notify.log reports/cn_signals.json reports/cn_boards_cache.json reports/cn_board_history.json reports/cn_factor_panel.json reports/cn_stock_factor_ic.json reports/cn_ml.json reports/cn_lgbm.txt reports/cn-ml-latest.md reports/cn_llm_review.json reports/cn-daily-review.md 2>/dev/null || true
+          git add reports docs 2>/dev/null || true
           if git diff --staged --quiet; then
             echo "无变化"
           else

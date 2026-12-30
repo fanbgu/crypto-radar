@@ -1,8 +1,9 @@
 {
-  "ts": "2026-12-30 09:05:55",
+  "ts": "2026-12-30 16:36:03",
   "active": true,
-  "reason": "样本外验证通过（3周期集成·禁用重叠标签·概率已校准）",
+  "reason": "样本外验证通过（3周期集成·方向收益/元标签与成本模型·衍生品特征·状态专家·已校准）",
   "blend": 0.25,
+  "model_type": "crypto_tb_meta_regime_expert_v3",
   "horizon_bars": 24,
   "horizons": [
     24,
@@ -25,433 +26,662 @@
     "f_macd",
     "f_rsi",
     "f_boll",
-    "f_volume"
+    "f_volume",
+    "funding_pct",
+    "oi_change_24h",
+    "lsr_account",
+    "top_lsr_account",
+    "liq_imbalance",
+    "basis_pct"
   ],
-  "model_file": "crypto_lgbm.txt",
-  "folds": [
-    {
-      "fold": 1,
-      "train_rows": 8160,
-      "val_rows": 3852,
-      "train_dates": 1360,
-      "val_dates": 642,
-      "val_range": [
-        "1789261200000",
-        "1791568800000"
-      ],
-      "auc": 0.6088,
-      "accuracy": 0.5914,
-      "rank_ic": 0.0553,
-      "ic_dates": 642
-    },
-    {
-      "fold": 2,
-      "train_rows": 12012,
-      "val_rows": 3852,
-      "train_dates": 2002,
-      "val_dates": 642,
-      "val_range": [
-        "1791572400000",
-        "1793880000000"
-      ],
-      "auc": 0.5587,
-      "accuracy": 0.5273,
-      "rank_ic": 0.021,
-      "ic_dates": 642
-    },
-    {
-      "fold": 3,
-      "train_rows": 15864,
-      "val_rows": 3852,
-      "train_dates": 2644,
-      "val_dates": 642,
-      "val_range": [
-        "1793883600000",
-        "1796191200000"
-      ],
-      "auc": 0.5421,
-      "accuracy": 0.4904,
-      "rank_ic": 0.0306,
-      "ic_dates": 642
-    },
-    {
-      "fold": 4,
-      "train_rows": 19716,
-      "val_rows": 3858,
-      "train_dates": 3286,
-      "val_dates": 643,
-      "val_range": [
-        "1796194800000",
-        "1798506000000"
-      ],
-      "auc": 0.5485,
-      "accuracy": 0.5518,
-      "rank_ic": 0.0474,
-      "ic_dates": 643
-    }
-  ],
-  "feature_importance": {
-    "ema50_dist": 0.2117,
-    "macd_hist_bp": 0.1385,
-    "ret24": 0.1132,
-    "rsi": 0.0956,
-    "ema_slope": 0.071,
-    "bb_pct": 0.0694,
-    "vol_ratio": 0.0653,
-    "ema20_dist": 0.0503,
-    "macd_delta_bp": 0.0488,
-    "ret4": 0.0422,
-    "ret1": 0.0391,
-    "f_trend": 0.0297
+  "model_file": "crypto_reg_h24.txt",
+  "label": "未来h小时方向收益（1h K线，下一根开盘入场、第h根收盘退出）；扣双边成本0.20%后的净收益用于回归，净收益>0为元标签；h=24/36/48小时多周期；三重障碍/波动止损在A股模型与策略卡ATR止损中体现",
+  "cost_model": {
+    "roundtrip_pct": 0.2,
+    "note": "现货/合约手续费+滑点估算，双边约0.20%/次"
   },
-  "trained_rows": 23712,
-  "trained_dates": 3952,
-  "calibration": [
-    [
-      0.36689,
-      0.39691
+  "universe": {
+    "symbols": [
+      "BTC/USDT",
+      "ETH/USDT",
+      "SOL/USDT",
+      "BNB/USDT",
+      "XRP/USDT",
+      "DOGE/USDT"
     ],
-    [
-      0.44893,
-      0.42698
+    "bars": 4000,
+    "features": 22,
+    "deriv_features": [
+      "funding_pct",
+      "oi_change_24h",
+      "lsr_account",
+      "top_lsr_account",
+      "liq_imbalance",
+      "basis_pct"
     ],
-    [
-      0.53518,
-      0.44892
-    ],
-    [
-      0.5811,
-      0.48429
-    ],
-    [
-      0.67266,
-      0.50164
-    ],
-    [
-      0.76076,
-      0.57405
-    ],
-    [
-      0.85915,
-      0.58901
+    "regime_features": [
+      "ret24",
+      "ema_slope",
+      "ema20_dist",
+      "vol20"
     ]
-  ],
-  "model_files": [
-    "crypto_lgbm.txt",
-    "crypto_lgbm_h36.txt",
-    "crypto_lgbm_h48.txt"
-  ],
-  "metrics": {
-    "oos_rows": 15270,
-    "oos_dates": 2545,
-    "auc": 0.5588,
-    "accuracy": 0.5576,
-    "rank_ic": 0.0618,
-    "ic_dates": 2465,
-    "top10_mean_ret": 0.1645,
-    "all_mean_ret": -0.424,
-    "top10_precision": 0.5815,
-    "base_precision": 0.4571,
-    "top_lift": 0.1244,
-    "brier_raw": 0.2596,
-    "brier_cal": 0.2453
+  },
+  "predictions": {},
+  "latest_pred": {
+    "BTC/USDT": 0.3811,
+    "ETH/USDT": 0.4088,
+    "SOL/USDT": 0.3195,
+    "BNB/USDT": 0.3158,
+    "XRP/USDT": 0.3155,
+    "DOGE/USDT": 0.3038
+  },
+  "regime_selected_by_h": {
+    "24": {
+      "0": "pool",
+      "1": "expert",
+      "2": "expert"
+    },
+    "36": {
+      "0": "pool",
+      "1": "pool",
+      "2": "expert"
+    },
+    "48": {
+      "0": "pool",
+      "1": "pool",
+      "2": "pool"
+    }
   },
   "by_horizon": [
     {
       "horizon": 24,
       "active": true,
-      "reason": "样本外验证通过",
+      "reason": "样本外达标",
       "metrics": {
         "oos_rows": 15414,
         "oos_dates": 2569,
-        "auc": 0.5585,
-        "accuracy": 0.5402,
-        "rank_ic": 0.0386,
-        "ic_dates": 2569,
-        "top10_mean_ret": 0.0035,
-        "all_mean_ret": -0.4233,
-        "top10_precision": 0.5704,
-        "base_precision": 0.4566,
-        "top_lift": 0.1138,
-        "good_folds": 4,
-        "total_folds": 4
+        "auc": 0.56,
+        "rank_ic": 0.0936,
+        "top_decile_precision": 0.5717,
+        "base_precision": 0.4212,
+        "top_lift": 0.1505,
+        "top_mean_net": 0.2739,
+        "base_mean_net": -0.626,
+        "top10_precision": 0.5717,
+        "top10_mean_ret": 0.2739,
+        "all_mean_ret": -0.626,
+        "accuracy": 0.5339,
+        "brier": 0.293
       },
-      "folds": [
-        {
-          "fold": 1,
-          "train_rows": 8160,
-          "val_rows": 3852,
-          "train_dates": 1360,
-          "val_dates": 642,
-          "val_range": [
-            "1789261200000",
-            "1791568800000"
-          ],
-          "auc": 0.6088,
-          "accuracy": 0.5914,
-          "rank_ic": 0.0553,
-          "ic_dates": 642
-        },
-        {
-          "fold": 2,
-          "train_rows": 12012,
-          "val_rows": 3852,
-          "train_dates": 2002,
-          "val_dates": 642,
-          "val_range": [
-            "1791572400000",
-            "1793880000000"
-          ],
-          "auc": 0.5587,
-          "accuracy": 0.5273,
-          "rank_ic": 0.021,
-          "ic_dates": 642
-        },
-        {
-          "fold": 3,
-          "train_rows": 15864,
-          "val_rows": 3852,
-          "train_dates": 2644,
-          "val_dates": 642,
-          "val_range": [
-            "1793883600000",
-            "1796191200000"
-          ],
-          "auc": 0.5421,
-          "accuracy": 0.4904,
-          "rank_ic": 0.0306,
-          "ic_dates": 642
-        },
-        {
-          "fold": 4,
-          "train_rows": 19716,
-          "val_rows": 3858,
-          "train_dates": 3286,
-          "val_dates": 643,
-          "val_range": [
-            "1796194800000",
-            "1798506000000"
-          ],
-          "auc": 0.5485,
-          "accuracy": 0.5518,
-          "rank_ic": 0.0474,
-          "ic_dates": 643
-        }
-      ],
+      "pooled_metrics": {
+        "oos_rows": 15414,
+        "oos_dates": 2569,
+        "auc": 0.5573,
+        "rank_ic": 0.0848,
+        "top_decile_precision": 0.5133,
+        "base_precision": 0.4212,
+        "top_lift": 0.0921,
+        "top_mean_net": -0.1002,
+        "base_mean_net": -0.626,
+        "top10_precision": 0.5133,
+        "top10_mean_ret": -0.1002,
+        "all_mean_ret": -0.626,
+        "accuracy": 0.5398,
+        "brier": 0.2935
+      },
+      "expert_metrics": {
+        "oos_rows": 15414,
+        "oos_dates": 2569,
+        "auc": 0.5629,
+        "rank_ic": 0.0985,
+        "top_decile_precision": 0.5406,
+        "base_precision": 0.4212,
+        "top_lift": 0.1193,
+        "top_mean_net": 0.004,
+        "base_mean_net": -0.626,
+        "top10_precision": 0.5406,
+        "top10_mean_ret": 0.004,
+        "all_mean_ret": -0.626,
+        "accuracy": 0.5363,
+        "brier": 0.2921
+      },
+      "regime_selected": {
+        "0": "pool",
+        "1": "expert",
+        "2": "expert"
+      },
       "feature_importance": {
-        "ema50_dist": 0.2117,
-        "macd_hist_bp": 0.1385,
-        "ret24": 0.1132,
-        "rsi": 0.0956,
-        "ema_slope": 0.071,
-        "bb_pct": 0.0694,
-        "vol_ratio": 0.0653,
-        "ema20_dist": 0.0503,
-        "macd_delta_bp": 0.0488,
-        "ret4": 0.0422,
-        "ret1": 0.0391,
-        "f_trend": 0.0297
+        "ema50_dist": 48741.3489,
+        "lsr_account": 38852.6647,
+        "top_lsr_account": 29026.1792,
+        "oi_change_24h": 27679.4814,
+        "ret24": 22215.5136,
+        "macd_hist_bp": 21852.0122,
+        "rsi": 10288.9914,
+        "basis_pct": 10095.7469,
+        "funding_pct": 8644.4449,
+        "ema_slope": 6151.2593,
+        "liq_imbalance": 6043.1426,
+        "ema20_dist": 4565.3438,
+        "bb_pct": 3844.6311,
+        "macd_delta_bp": 2928.684,
+        "ret4": 2838.1996,
+        "vol_ratio": 1579.7644,
+        "f_macd": 1000.697,
+        "f_rsi": 906.292,
+        "ret1": 310.7756,
+        "f_boll": 251.9421,
+        "f_volume": 74.5338,
+        "f_trend": 49.1792
       }
     },
     {
       "horizon": 36,
       "active": true,
-      "reason": "样本外验证通过",
+      "reason": "样本外达标",
       "metrics": {
         "oos_rows": 15366,
         "oos_dates": 2561,
-        "auc": 0.5657,
-        "accuracy": 0.5495,
-        "rank_ic": 0.0406,
-        "ic_dates": 2561,
-        "top10_mean_ret": 0.0578,
-        "all_mean_ret": -0.6407,
-        "top10_precision": 0.5521,
-        "base_precision": 0.4339,
-        "top_lift": 0.1181,
-        "good_folds": 4,
-        "total_folds": 4
+        "auc": 0.5594,
+        "rank_ic": 0.1163,
+        "top_decile_precision": 0.5436,
+        "base_precision": 0.4072,
+        "top_lift": 0.1364,
+        "top_mean_net": 0.3995,
+        "base_mean_net": -0.8415,
+        "top10_precision": 0.5436,
+        "top10_mean_ret": 0.3995,
+        "all_mean_ret": -0.8415,
+        "accuracy": 0.531,
+        "brier": 0.2945
       },
-      "folds": [
-        {
-          "fold": 1,
-          "train_rows": 8064,
-          "val_rows": 3840,
-          "train_dates": 1344,
-          "val_dates": 640,
-          "val_range": [
-            "1789246800000",
-            "1791547200000"
-          ],
-          "auc": 0.5984,
-          "accuracy": 0.5839,
-          "rank_ic": 0.0944,
-          "ic_dates": 640
-        },
-        {
-          "fold": 2,
-          "train_rows": 11904,
-          "val_rows": 3840,
-          "train_dates": 1984,
-          "val_dates": 640,
-          "val_range": [
-            "1791550800000",
-            "1793851200000"
-          ],
-          "auc": 0.6236,
-          "accuracy": 0.5742,
-          "rank_ic": 0.0338,
-          "ic_dates": 640
-        },
-        {
-          "fold": 3,
-          "train_rows": 15744,
-          "val_rows": 3840,
-          "train_dates": 2624,
-          "val_dates": 640,
-          "val_range": [
-            "1793854800000",
-            "1796155200000"
-          ],
-          "auc": 0.5234,
-          "accuracy": 0.4823,
-          "rank_ic": -0.004,
-          "ic_dates": 640
-        },
-        {
-          "fold": 4,
-          "train_rows": 19584,
-          "val_rows": 3846,
-          "train_dates": 3264,
-          "val_dates": 641,
-          "val_range": [
-            "1796158800000",
-            "1798462800000"
-          ],
-          "auc": 0.5561,
-          "accuracy": 0.5577,
-          "rank_ic": 0.0381,
-          "ic_dates": 641
-        }
-      ],
+      "pooled_metrics": {
+        "oos_rows": 15366,
+        "oos_dates": 2561,
+        "auc": 0.5588,
+        "rank_ic": 0.1014,
+        "top_decile_precision": 0.5059,
+        "base_precision": 0.4072,
+        "top_lift": 0.0987,
+        "top_mean_net": -0.0,
+        "base_mean_net": -0.8415,
+        "top10_precision": 0.5059,
+        "top10_mean_ret": -0.0,
+        "all_mean_ret": -0.8415,
+        "accuracy": 0.5334,
+        "brier": 0.2951
+      },
+      "expert_metrics": {
+        "oos_rows": 15366,
+        "oos_dates": 2561,
+        "auc": 0.5668,
+        "rank_ic": 0.1198,
+        "top_decile_precision": 0.5579,
+        "base_precision": 0.4072,
+        "top_lift": 0.1507,
+        "top_mean_net": 0.3777,
+        "base_mean_net": -0.8415,
+        "top10_precision": 0.5579,
+        "top10_mean_ret": 0.3777,
+        "all_mean_ret": -0.8415,
+        "accuracy": 0.5426,
+        "brier": 0.2916
+      },
+      "regime_selected": {
+        "0": "pool",
+        "1": "pool",
+        "2": "expert"
+      },
       "feature_importance": {
-        "ema50_dist": 0.1896,
-        "ret24": 0.1608,
-        "macd_hist_bp": 0.1409,
-        "rsi": 0.1086,
-        "vol_ratio": 0.071,
-        "ema_slope": 0.0616,
-        "bb_pct": 0.0539,
-        "macd_delta_bp": 0.0517,
-        "ema20_dist": 0.046,
-        "ret4": 0.0448,
-        "ret1": 0.0261,
-        "f_trend": 0.0208
+        "ema50_dist": 67880.3174,
+        "lsr_account": 64139.852,
+        "top_lsr_account": 51597.5134,
+        "oi_change_24h": 49284.864,
+        "ret24": 47158.2647,
+        "rsi": 23669.2086,
+        "macd_hist_bp": 21721.96,
+        "funding_pct": 12733.9113,
+        "basis_pct": 11067.8157,
+        "ema_slope": 9327.6725,
+        "macd_delta_bp": 7326.8158,
+        "ema20_dist": 6378.2582,
+        "liq_imbalance": 5803.22,
+        "bb_pct": 4555.2308,
+        "ret4": 3734.9795,
+        "f_trend": 2380.6991,
+        "vol_ratio": 1528.3644,
+        "f_rsi": 891.093,
+        "ret1": 596.2516,
+        "f_boll": 191.172,
+        "f_macd": 152.168,
+        "f_volume": 133.681
       }
     },
     {
       "horizon": 48,
       "active": true,
-      "reason": "样本外验证通过",
+      "reason": "样本外达标",
       "metrics": {
         "oos_rows": 15324,
         "oos_dates": 2554,
-        "auc": 0.559,
-        "accuracy": 0.549,
-        "rank_ic": 0.0748,
-        "ic_dates": 2554,
-        "top10_mean_ret": 0.1953,
-        "all_mean_ret": -0.8605,
-        "top10_precision": 0.5568,
-        "base_precision": 0.4158,
-        "top_lift": 0.141,
-        "good_folds": 4,
-        "total_folds": 4
+        "auc": 0.5574,
+        "rank_ic": 0.124,
+        "top_decile_precision": 0.5085,
+        "base_precision": 0.3895,
+        "top_lift": 0.119,
+        "top_mean_net": 0.1492,
+        "base_mean_net": -1.0662,
+        "top10_precision": 0.5085,
+        "top10_mean_ret": 0.1492,
+        "all_mean_ret": -1.0662,
+        "accuracy": 0.5398,
+        "brier": 0.2956
       },
-      "folds": [
-        {
-          "fold": 1,
-          "train_rows": 7962,
-          "val_rows": 3828,
-          "train_dates": 1327,
-          "val_dates": 638,
-          "val_range": [
-            "1789228800000",
-            "1791522000000"
-          ],
-          "auc": 0.5537,
-          "accuracy": 0.5575,
-          "rank_ic": 0.1636,
-          "ic_dates": 638
-        },
-        {
-          "fold": 2,
-          "train_rows": 11790,
-          "val_rows": 3828,
-          "train_dates": 1965,
-          "val_dates": 638,
-          "val_range": [
-            "1791525600000",
-            "1793818800000"
-          ],
-          "auc": 0.6249,
-          "accuracy": 0.5619,
-          "rank_ic": 0.0973,
-          "ic_dates": 638
-        },
-        {
-          "fold": 3,
-          "train_rows": 15618,
-          "val_rows": 3828,
-          "train_dates": 2603,
-          "val_dates": 638,
-          "val_range": [
-            "1793822400000",
-            "1796115600000"
-          ],
-          "auc": 0.5551,
-          "accuracy": 0.5141,
-          "rank_ic": -0.0239,
-          "ic_dates": 638
-        },
-        {
-          "fold": 4,
-          "train_rows": 19446,
-          "val_rows": 3840,
-          "train_dates": 3241,
-          "val_dates": 640,
-          "val_range": [
-            "1796119200000",
-            "1798419600000"
-          ],
-          "auc": 0.5649,
-          "accuracy": 0.5625,
-          "rank_ic": 0.0624,
-          "ic_dates": 640
-        }
-      ],
+      "pooled_metrics": {
+        "oos_rows": 15324,
+        "oos_dates": 2554,
+        "auc": 0.5619,
+        "rank_ic": 0.1076,
+        "top_decile_precision": 0.5261,
+        "base_precision": 0.3895,
+        "top_lift": 0.1366,
+        "top_mean_net": 0.0205,
+        "base_mean_net": -1.0662,
+        "top10_precision": 0.5261,
+        "top10_mean_ret": 0.0205,
+        "all_mean_ret": -1.0662,
+        "accuracy": 0.5395,
+        "brier": 0.2926
+      },
+      "expert_metrics": {
+        "oos_rows": 15324,
+        "oos_dates": 2554,
+        "auc": 0.5695,
+        "rank_ic": 0.1213,
+        "top_decile_precision": 0.5542,
+        "base_precision": 0.3895,
+        "top_lift": 0.1647,
+        "top_mean_net": 0.3225,
+        "base_mean_net": -1.0662,
+        "top10_precision": 0.5542,
+        "top10_mean_ret": 0.3225,
+        "all_mean_ret": -1.0662,
+        "accuracy": 0.5427,
+        "brier": 0.2905
+      },
+      "regime_selected": {
+        "0": "pool",
+        "1": "pool",
+        "2": "pool"
+      },
       "feature_importance": {
-        "ret24": 0.1744,
-        "ema50_dist": 0.1582,
-        "macd_hist_bp": 0.1393,
-        "rsi": 0.1068,
-        "vol_ratio": 0.0763,
-        "bb_pct": 0.0653,
-        "ret4": 0.0541,
-        "ema20_dist": 0.0528,
-        "ema_slope": 0.044,
-        "macd_delta_bp": 0.0423,
-        "f_trend": 0.0354,
-        "ret1": 0.0305
+        "lsr_account": 92397.686,
+        "ema50_dist": 86466.8782,
+        "oi_change_24h": 75904.5158,
+        "top_lsr_account": 53761.2017,
+        "ret24": 35253.4395,
+        "rsi": 31440.0178,
+        "macd_hist_bp": 30392.2662,
+        "funding_pct": 25554.0817,
+        "basis_pct": 15169.0015,
+        "ema_slope": 14866.064,
+        "liq_imbalance": 9901.5766,
+        "macd_delta_bp": 9608.1553,
+        "ema20_dist": 7913.4251,
+        "f_trend": 5394.043,
+        "ret4": 2863.0772,
+        "vol_ratio": 2441.183,
+        "bb_pct": 2224.9661,
+        "f_rsi": 1423.581,
+        "ret1": 566.2139,
+        "f_macd": 482.449,
+        "f_boll": 428.822,
+        "f_volume": 0.0
       }
     }
   ],
-  "latest_pred": {
-    "BTC/USDT": 0.5295,
-    "ETH/USDT": 0.5133,
-    "SOL/USDT": 0.4983,
-    "BNB/USDT": 0.492,
-    "XRP/USDT": 0.5,
-    "DOGE/USDT": 0.5156
+  "folds": [
+    {
+      "fold": 1,
+      "val_range": [
+        1789286400000,
+        1791594000000
+      ],
+      "train_rows": 8154,
+      "val_rows": 3852,
+      "pooled_auc": 0.6131,
+      "pooled_ic": 0.1582,
+      "pooled_top_lift": 0.2436,
+      "expert_auc": 0.6083,
+      "expert_ic": 0.1598,
+      "expert_top_lift": 0.1683,
+      "experts_trained": [
+        0,
+        1,
+        2
+      ],
+      "selected_auc": 0.6154,
+      "selected_ic": 0.1595,
+      "selected_top_lift": 0.2306
+    },
+    {
+      "fold": 2,
+      "val_range": [
+        1791597600000,
+        1793905200000
+      ],
+      "train_rows": 12006,
+      "val_rows": 3852,
+      "pooled_auc": 0.5049,
+      "pooled_ic": 0.031,
+      "pooled_top_lift": -0.0078,
+      "expert_auc": 0.5155,
+      "expert_ic": 0.0566,
+      "expert_top_lift": 0.0805,
+      "experts_trained": [
+        0,
+        1,
+        2
+      ],
+      "selected_auc": 0.5176,
+      "selected_ic": 0.0621,
+      "selected_top_lift": 0.0415
+    },
+    {
+      "fold": 3,
+      "val_range": [
+        1793908800000,
+        1796216400000
+      ],
+      "train_rows": 15858,
+      "val_rows": 3852,
+      "pooled_auc": 0.5442,
+      "pooled_ic": 0.0422,
+      "pooled_top_lift": 0.1503,
+      "expert_auc": 0.5531,
+      "expert_ic": 0.0615,
+      "expert_top_lift": 0.1737,
+      "experts_trained": [
+        0,
+        1,
+        2
+      ],
+      "selected_auc": 0.5394,
+      "selected_ic": 0.0322,
+      "selected_top_lift": 0.1451
+    },
+    {
+      "fold": 4,
+      "val_range": [
+        1796220000000,
+        1798531200000
+      ],
+      "train_rows": 19710,
+      "val_rows": 3858,
+      "pooled_auc": 0.5681,
+      "pooled_ic": 0.0985,
+      "pooled_top_lift": 0.0432,
+      "expert_auc": 0.5743,
+      "expert_ic": 0.1029,
+      "expert_top_lift": 0.0614,
+      "experts_trained": [
+        0,
+        1,
+        2
+      ],
+      "selected_auc": 0.5708,
+      "selected_ic": 0.0984,
+      "selected_top_lift": 0.0718
+    }
+  ],
+  "feature_importance": {
+    "ema50_dist": 48741.3489,
+    "lsr_account": 38852.6647,
+    "top_lsr_account": 29026.1792,
+    "oi_change_24h": 27679.4814,
+    "ret24": 22215.5136,
+    "macd_hist_bp": 21852.0122,
+    "rsi": 10288.9914,
+    "basis_pct": 10095.7469,
+    "funding_pct": 8644.4449,
+    "ema_slope": 6151.2593,
+    "liq_imbalance": 6043.1426,
+    "ema20_dist": 4565.3438,
+    "bb_pct": 3844.6311,
+    "macd_delta_bp": 2928.684,
+    "ret4": 2838.1996,
+    "vol_ratio": 1579.7644,
+    "f_macd": 1000.697,
+    "f_rsi": 906.292,
+    "ret1": 310.7756,
+    "f_boll": 251.9421,
+    "f_volume": 74.5338,
+    "f_trend": 49.1792
+  },
+  "regime_selected": {
+    "0": "pool",
+    "1": "expert",
+    "2": "expert"
+  },
+  "calibration": [
+    [
+      0.26208,
+      0.24284
+    ],
+    [
+      0.33409,
+      0.30379
+    ],
+    [
+      0.37784,
+      0.30379
+    ],
+    [
+      0.40554,
+      0.31608
+    ],
+    [
+      0.42339,
+      0.31919
+    ],
+    [
+      0.44163,
+      0.32163
+    ],
+    [
+      0.45889,
+      0.33026
+    ],
+    [
+      0.47643,
+      0.35055
+    ],
+    [
+      0.51923,
+      0.38916
+    ],
+    [
+      0.55604,
+      0.41697
+    ],
+    [
+      0.6189,
+      0.41995
+    ],
+    [
+      0.69541,
+      0.50554
+    ],
+    [
+      0.78727,
+      0.68819
+    ]
+  ],
+  "metrics": {
+    "oos_rows": 10831,
+    "auc": 0.6047,
+    "rank_ic": 0.175,
+    "top10_precision": 0.5969,
+    "base_precision": 0.3688,
+    "brier_raw": 0.2384,
+    "brier_cal": 0.2232,
+    "top_lift": 0.2281
+  },
+  "active_horizons": [
+    24,
+    36,
+    48
+  ],
+  "drift": {
+    "features": {
+      "ret1": 0.1419,
+      "ret4": 0.1775,
+      "ret24": 0.1685,
+      "ema20_dist": 0.2246,
+      "ema50_dist": 0.1527,
+      "ema_slope": 0.232,
+      "macd_hist_bp": 0.2286,
+      "macd_delta_bp": 0.1378,
+      "rsi": 0.0157,
+      "bb_pct": 0.0194,
+      "vol_ratio": 0.0236,
+      "f_trend": 0.0175,
+      "f_macd": 0.0159,
+      "f_rsi": 0.0037,
+      "f_boll": 0.014,
+      "f_volume": 0.0044
+    },
+    "max_psi": 0.232,
+    "mean_psi": 0.0986,
+    "share_high": 0.0,
+    "level": "low",
+    "top": [
+      [
+        "ema_slope",
+        0.232
+      ],
+      [
+        "macd_hist_bp",
+        0.2286
+      ],
+      [
+        "ema20_dist",
+        0.2246
+      ],
+      [
+        "ret4",
+        0.1775
+      ],
+      [
+        "ret24",
+        0.1685
+      ],
+      [
+        "ema50_dist",
+        0.1527
+      ]
+    ]
+  },
+  "rollback": {
+    "attribution": {
+      "triggered": false,
+      "n": 0,
+      "reason": "样本不足(0/30)"
+    },
+    "drift_level": "low",
+    "max_psi": 0.232,
+    "triggered": false,
+    "reason": ""
+  },
+  "auto_rollback": false,
+  "model_files": [
+    "crypto_reg_h24.txt",
+    "crypto_meta_h24.txt",
+    "crypto_reg_off_h24.txt",
+    "crypto_meta_off_h24.txt",
+    "crypto_reg_mid_h24.txt",
+    "crypto_meta_mid_h24.txt",
+    "crypto_reg_on_h24.txt",
+    "crypto_meta_on_h24.txt",
+    "crypto_reg_h36.txt",
+    "crypto_meta_h36.txt",
+    "crypto_reg_off_h36.txt",
+    "crypto_meta_off_h36.txt",
+    "crypto_reg_mid_h36.txt",
+    "crypto_meta_mid_h36.txt",
+    "crypto_reg_on_h36.txt",
+    "crypto_meta_on_h36.txt",
+    "crypto_reg_h48.txt",
+    "crypto_meta_h48.txt",
+    "crypto_reg_off_h48.txt",
+    "crypto_meta_off_h48.txt",
+    "crypto_reg_mid_h48.txt",
+    "crypto_meta_mid_h48.txt",
+    "crypto_reg_on_h48.txt",
+    "crypto_meta_on_h48.txt"
+  ],
+  "models_by_horizon": {
+    "24": {
+      "pool": {
+        "reg": "crypto_reg_h24.txt",
+        "meta": "crypto_meta_h24.txt"
+      },
+      "expert_0": {
+        "reg": "crypto_reg_off_h24.txt",
+        "meta": "crypto_meta_off_h24.txt"
+      },
+      "expert_1": {
+        "reg": "crypto_reg_mid_h24.txt",
+        "meta": "crypto_meta_mid_h24.txt"
+      },
+      "expert_2": {
+        "reg": "crypto_reg_on_h24.txt",
+        "meta": "crypto_meta_on_h24.txt"
+      }
+    },
+    "36": {
+      "pool": {
+        "reg": "crypto_reg_h36.txt",
+        "meta": "crypto_meta_h36.txt"
+      },
+      "expert_0": {
+        "reg": "crypto_reg_off_h36.txt",
+        "meta": "crypto_meta_off_h36.txt"
+      },
+      "expert_1": {
+        "reg": "crypto_reg_mid_h36.txt",
+        "meta": "crypto_meta_mid_h36.txt"
+      },
+      "expert_2": {
+        "reg": "crypto_reg_on_h36.txt",
+        "meta": "crypto_meta_on_h36.txt"
+      }
+    },
+    "48": {
+      "pool": {
+        "reg": "crypto_reg_h48.txt",
+        "meta": "crypto_meta_h48.txt"
+      },
+      "expert_0": {
+        "reg": "crypto_reg_off_h48.txt",
+        "meta": "crypto_meta_off_h48.txt"
+      },
+      "expert_1": {
+        "reg": "crypto_reg_mid_h48.txt",
+        "meta": "crypto_meta_mid_h48.txt"
+      },
+      "expert_2": {
+        "reg": "crypto_reg_on_h48.txt",
+        "meta": "crypto_meta_on_h48.txt"
+      }
+    }
+  },
+  "fill_values": {
+    "funding_pct": 0.0,
+    "oi_change_24h": 0.0,
+    "lsr_account": 1.0,
+    "top_lsr_account": 1.0,
+    "liq_imbalance": 0.0,
+    "basis_pct": 0.0
   }
 }

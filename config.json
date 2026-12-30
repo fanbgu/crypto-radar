@@ -115,7 +115,17 @@
     "min_ic": 0.02,
     "min_top_lift": 0.03,
     "min_good_folds": 3,
-    "blend": 0.25
+    "blend": 0.25,
+    "rounds": 120,
+    "meta_rounds": 100,
+    "expert_rounds": 100,
+    "min_expert_rows": 800,
+    "cost_pct": 0.2,
+    "up_atr": 1.2,
+    "dn_atr": 1.0,
+    "drift_warn": 0.25,
+    "drift_high": 0.35,
+    "auto_rollback": true
   },
   "notify": {
     "enabled": true,

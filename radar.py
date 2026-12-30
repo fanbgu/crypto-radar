@@ -461,7 +461,7 @@ def apply_crypto_phase1(analyses, cfg):
         parts = tf["parts"]
         reasons = [f"{p['name']}：{p['note']}" for p in sorted(parts, key=lambda p: -(p["pts"] / max(p["max"], 1)))[:3]]
         if ml.get("active") and ml.get("applied"):
-            reasons.insert(0, f"LightGBM 未来{ml.get('horizon_bars', 4)}小时上涨概率 {float(ml.get('prob', 0.5))*100:.0f}%")
+            reasons.insert(0, f"LightGBM 校准胜率 {float(ml.get('prob', 0.5))*100:.0f}% / 预期净收益 {float(ml.get('expected_return_pct', 0) or 0):+.2f}%")
         risks = []
         if risks_ml:
             risks.append(risks_ml)
@@ -492,18 +492,49 @@ def apply_crypto_phase1(analyses, cfg):
         elif direction and (conf >= p1["p2_min_confidence"] or label in ("强烈看多", "强烈看空")):
             lv = "P2"
 
-        plan = a["plan"]
-        if plan.get("direction") != "观望":
-            plan["risk_reward"] = float(cfg.get("risk", {}).get("tp1_r", 1.5))
+        # 阶段4：统一策略指导卡（ATR 动态止损、波动率×置信度×状态仓位、期望R/收益、失效条件）
+        import radar_alpha
+        rg_code = regime.get("code", "range")
+        rg_mult = 1.0 if rg_code == "risk_on" else (0.75 if rg_code == "range" else 0.5)
+        base_win = None
+        win_src = "规则置信度估算"
+        if ml.get("active") and ml.get("applied"):
+            try:
+                p_up = float(ml.get("expected_win_prob", ml.get("prob", 0.5)))
+                base_win = p_up if direction >= 0 else (1.0 - p_up)
+                win_src = "ML校准(可多空转换)"
+            except Exception:
+                base_win = None
+        if base_win is None:
+            base_win = radar_alpha.confidence_to_win_prob(conf)
+        old_plan = a.get("plan") or {}
+        new_plan = radar_alpha.build_strategy_card(
+            "crypto", a["price"], a.get("atr", 0), direction,
+            confidence=conf, win_prob=base_win, regime_mult=rg_mult,
+            cost_pct=float((cfg.get("backtest") or {}).get("fee_pct", 0.1)) * 2.0,
+            support=a.get("support"), resistance=a.get("resistance"),
+            structure_note=str(regime.get("label", "")), horizon="4小时~2个交易日",
+            score=score, prob=ml.get("prob") if ml.get("active") and ml.get("applied") else None,
+            confidence_label=confidence_label(conf),
+            extra_risks=[f"市场状态：{regime.get('label', '-')}（仓位系数{rg_mult:.2f}）"],
+            symbol=a.get("symbol", ""),
+            risk=cfg.get("risk"),
+        )
+        new_plan["regime"] = regime.get("label", "")
+        new_plan["regime_code"] = rg_code
+        new_plan["win_prob_source"] = win_src
+        new_plan["ml_expected_return_pct"] = ml.get("expected_return_pct") if ml.get("active") and ml.get("applied") else None
+        new_plan["model_family"] = ml.get("model_family") if ml.get("active") and ml.get("applied") else None
+        new_plan["position"] = f"{float(new_plan.get('position_pct', 0)):.1f}%" if direction else "0（观望）"
+        if direction == 0 and old_plan.get("note"):
+            new_plan["note"] = old_plan.get("note", "")
+        if direction != 0:
             ema20 = _finite(tf["df"].iloc[-1].get("ema20"), a["price"])
-            if direction >= 0:
-                plan["invalidation"] = f"收盘跌破止损 {fmt_price(plan['stop'])}，或 1h 收盘跌破 EMA20（约 {fmt_price(ema20)}）"
+            if direction > 0:
+                new_plan["invalidation"] = f"1h 收盘跌破止损 {fmt_price(new_plan['stop'])}，或跌破 EMA20（约 {fmt_price(ema20)}）"
             else:
-                plan["invalidation"] = f"收盘突破止损 {fmt_price(plan['stop'])}，或 1h 收盘收复 EMA20（约 {fmt_price(ema20)}）"
-        else:
-            up = fmt_price(a["break_up_level"]) if a.get("break_up_level") else "-"
-            dn = fmt_price(a["break_down_level"]) if a.get("break_down_level") else "-"
-            plan["invalidation"] = f"观望：突破 {up} 再考虑转多，跌破 {dn} 转空"
+                new_plan["invalidation"] = f"1h 收盘突破止损 {fmt_price(new_plan['stop'])}，或收复 EMA20（约 {fmt_price(ema20)}）"
+        a["plan"] = new_plan
         a.update(
             {
                 "direction_code": direction,
@@ -514,8 +545,11 @@ def apply_crypto_phase1(analyses, cfg):
                 "regime": regime,
                 "reasons": reasons,
                 "risks": risks,
-                "invalidation": plan.get("invalidation", ""),
+                "invalidation": new_plan.get("invalidation", ""),
                 "horizon": "4小时~2个交易日",
+                "expected_win_prob": base_win,
+                "win_prob_source": win_src,
+                "expected_return_pct": new_plan.get("expected_return_pct"),
             }
         )
     return regime
@@ -1250,7 +1284,7 @@ def analyze_symbol(md, symbol, cfg):
     combined = round(combined, 1)
     res["rule_score"] = combined
     # 第三阶段：LightGBM 因子组合（滚动训练，样本外通过才启用，按概率融合进综合分）
-    ml_info = predict_crypto_ml(res["timeframes"]["main"]["df"])
+    ml_info = predict_crypto_ml(res["timeframes"]["main"]["df"], deriv=deriv)
     if ml_info.get("active"):
         b = max(0.0, min(0.6, float(ml_info.get("blend", 0.25))))
         combined = round(combined * (1.0 - b) + float(ml_info["prob"]) * 100.0 * b, 1)
@@ -1507,11 +1541,11 @@ def build_report(analyses, ai_text, cfg):
             L.append(
                 f"- 仓位（账户 {cfg['risk']['account_usdt']} USDT，单笔风险 {cfg['risk']['risk_per_trade_pct']}%）：约 {p['qty']:.6g} 个，约 {p['notional']:.1f} USDT（{p['position_pct']:.1f}%）"
             )
-            L.append(f"- 提示：{p['note']}")
+            L.append(f"- 提示：{p.get('note') or p.get('strategy_note') or ''}")
             if p.get("invalidation"):
                 L.append(f"- 失效条件：{p['invalidation']}")
         else:
-            L.append(f"- **计划：观望** —— {p['note']}")
+            L.append(f"- **计划：观望** —— {p.get('note') or p.get('strategy_note') or ''}")
             if p.get("invalidation"):
                 L.append(f"- 观察条件：{p['invalidation']}")
         L.append("- 因子明细：")
@@ -1714,6 +1748,38 @@ def cmd_notify(md, cfg, args, symbols):
     sig_hist = load_signal_history(hist_path)
     price_map = {a["symbol"]: a["price"] for a in analyses}
     hist_changed = update_signal_history(sig_hist, "crypto", price_map, now=now, max_records=p1["history_max"])
+    # 阶段1/5：信号归因日志、前瞻结果更新、归因报告（冠军-挑战者/回退检查）
+    try:
+        import radar_attrib
+        radar_attrib.update_outcomes("crypto", price_map, now_ts=now.strftime("%Y-%m-%d %H:%M:%S"))
+        log_recs = []
+        for a in analyses:
+            if a.get("level") not in ("P1", "P2") or int(a.get("direction_code", 0) or 0) == 0:
+                continue
+            p = a.get("plan") or {}
+            mlx = a.get("ml") or {}
+            log_recs.append({
+                "symbol": a["symbol"], "name": a["symbol"], "price": a["price"],
+                "direction": int(a.get("direction_code", 1)), "date": now.strftime("%Y-%m-%d"),
+                "entry": p.get("entry"), "stop": p.get("stop"), "tp1": p.get("tp1"), "tp2": p.get("tp2"),
+                "score": a.get("score"), "rule_score": a.get("rule_score"), "confidence": a.get("confidence"),
+                "ml_prob": mlx.get("prob") if mlx.get("applied") else None,
+                "meta_prob": mlx.get("expected_win_prob", mlx.get("prob")) if mlx.get("applied") else None,
+                "level": a.get("level"), "regime": (a.get("regime") or {}).get("label", ""),
+                "sector": "crypto", "tags": (a.get("reasons") or [])[:3], "cost_pct": 0.20,
+                "max_hold_days": 2, "horizon": a.get("horizon", "4小时~2个交易日"),
+                "model_version": "crypto_model_v3" if mlx.get("applied") else "rule",
+                "is_candidate": True,
+            })
+        if log_recs:
+            radar_attrib.log_records("crypto", log_recs, meta={"source": "radar.cmd_notify"})
+        att_rep = radar_attrib.build_report("crypto")
+        try:
+            radar_attrib.report_path("crypto").write_text(radar_attrib.render_md(att_rep, "crypto"), encoding="utf-8")
+        except Exception:
+            pass
+    except Exception as e:
+        print(f"[notify] 归因记录/报告更新失败(不影响推送): {e}", file=sys.stderr)
 
     events_raw = []
     new_state = {}
@@ -1828,18 +1894,28 @@ def cmd_notify(md, cfg, args, symbols):
         return 0
 
     lines = [f"### CryptoRadar 盯盘推送 · {ts}", f"> 大盘状态：{regime.get('label')}（BTC {regime.get('btc_score')} 分，波动率 {regime.get('vol')}）· 现价来自 Gate/HTX", ""]
+    ml0 = next((a.get("ml") for a in analyses if isinstance(a.get("ml"), dict) and a.get("ml", {}).get("active")), None)
+    if ml0:
+        lines.insert(2, f"> 模型：v3（方向收益/元标签·成本·衍生品特征·状态专家）｜校准胜率 {float(ml0.get('prob', 0))*100:.0f}%｜预期净收益 {float(ml0.get('expected_return_pct', 0) or ml0.get('raw_prob', 0) or 0):+.2f}%｜分状态选模")
     for sym, a, tags, active, grade in events:
         p = a["plan"]
         lines.append(f"**【{level_label(grade)}｜置信度 {a.get('confidence')}】{sym}**  {'｜'.join(tags)}")
-        lines.append(f"{a['score']}分 {a['label']}｜现价 {fmt_price(a['price'])}（24h {a['chg24h']:+.2f}%）｜RSI {a['rsi']:.0f}")
+        lines.append(f"{a['score']}分 {a['label']}｜现价 {fmt_price(a['price'])}（24h {a['chg24h']:+.2f}%）｜RSI {a['rsi']:.0f}｜状态 {(a.get('regime') or {}).get('label', '-')}")
         if a.get("reasons"):
             lines.append(f"理由：{'；'.join(a['reasons'][:2])}")
         if a.get("risks"):
             lines.append(f"风险：{'；'.join(a['risks'][:2])}")
         if p["direction"] != "观望":
             lines.append(
-                f"计划：{p['direction']}｜入场 {fmt_price(p['entry'])}｜止损 {fmt_price(p['stop'])}｜止盈1 {fmt_price(p['tp1'])}｜止盈2 {fmt_price(p['tp2'])}｜仓位 {p['position_pct']:.1f}%"
+                f"计划：{p['direction']}｜入场 {fmt_price(p['entry'])}｜ATR止损 {fmt_price(p['stop'])}｜止盈1 {fmt_price(p['tp1'])}｜止盈2 {fmt_price(p['tp2'])}｜仓位 {p['position_pct']:.1f}%"
             )
+            win_txt = ""
+            if p.get("expected_win_prob") is not None:
+                win_txt = f"胜率 {float(p.get('expected_win_prob', 0))*100:.0f}%（{p.get('win_prob_source', '-')}）｜期望 {float(p.get('expected_value_r', 0) or 0):+.2f}R / 扣成本 {float(p.get('expected_return_pct', 0) or 0):+.2f}%"
+            elif a.get("expected_win_prob") is not None:
+                win_txt = f"胜率 {float(a.get('expected_win_prob', 0))*100:.0f}%（{a.get('win_prob_source', '-')}）"
+            if win_txt:
+                lines.append(f"期望：{win_txt}｜ATR波动 {float(p.get('atr_pct', 0) or 0):.2f}%")
             lines.append(f"失效条件：{a.get('invalidation', '-')}")
         else:
             lines.append(f"计划：观望（关键位 {fmt_price(a['support'])} ~ {fmt_price(a['resistance'])}）")
@@ -2015,7 +2091,61 @@ CRYPTO_ML_FEATURES = [
     "ret1", "ret4", "ret24", "ema20_dist", "ema50_dist", "ema_slope",
     "macd_hist_bp", "macd_delta_bp", "rsi", "bb_pct", "vol_ratio",
     "f_trend", "f_macd", "f_rsi", "f_boll", "f_volume",
+    "funding_pct", "oi_change_24h", "lsr_account", "top_lsr_account", "liq_imbalance", "basis_pct",
 ]
+
+
+def _crypto_ml_deriv_defaults():
+    return {"funding_pct": 0.0, "oi_change_24h": 0.0, "lsr_account": 1.0,
+            "top_lsr_account": 1.0, "liq_imbalance": 0.0, "basis_pct": 0.0}
+
+
+def _crypto_deriv_features_from_dict(deriv):
+    """实时衍生品快照 → 模型特征（缺失用中性值，不因接口失败丢特征）。"""
+    out = _crypto_ml_deriv_defaults()
+    if not isinstance(deriv, dict):
+        return out
+    try:
+        if deriv.get("funding_rate") is not None:
+            out["funding_pct"] = float(deriv["funding_rate"]) * 100.0
+        if deriv.get("oi_change_pct") is not None:
+            out["oi_change_24h"] = float(deriv["oi_change_pct"])
+        if deriv.get("long_short_ratio") is not None:
+            out["lsr_account"] = float(deriv["long_short_ratio"])
+        if deriv.get("top_long_short_ratio") is not None:
+            out["top_lsr_account"] = float(deriv["top_long_short_ratio"])
+        lq, sq = deriv.get("long_liq_usd"), deriv.get("short_liq_usd")
+        if lq is not None or sq is not None:
+            lq = float(lq or 0.0)
+            sq = float(sq or 0.0)
+            if lq + sq > 0:
+                out["liq_imbalance"] = (lq - sq) / (lq + sq)
+        if deriv.get("basis_rate") is not None:
+            out["basis_pct"] = float(deriv["basis_rate"])
+    except Exception:
+        pass
+    return out
+
+
+def _crypto_regime_from_features(row):
+    """加密趋势/波动状态模型（单币种趋势状态代理）：risk_on / neutral / risk_off。"""
+    try:
+        ret24 = float(row.get("ret24", 0.0) or 0.0)
+        ema_slope = float(row.get("ema_slope", 0.0) or 0.0)
+        ema20_dist = float(row.get("ema20_dist", 0.0) or 0.0)
+        vol20 = float(row.get("vol20", 2.0) or 2.0)
+    except Exception:
+        ret24, ema_slope, ema20_dist, vol20 = 0.0, 0.0, 0.0, 2.0
+    score = 50.0 + max(-20.0, min(20.0, ret24 * 3.0)) + max(-15.0, min(15.0, ema_slope * 20.0)) \
+        + max(-10.0, min(10.0, ema20_dist * 3.0)) - max(0.0, min(18.0, (vol20 - 2.0) * 5.0))
+    score = float(max(0.0, min(100.0, score)))
+    if score >= 60 and ema20_dist > 0.2 and vol20 < 4.5:
+        code, label, mult = 2, "趋势偏多", 1.0
+    elif score <= 40 or (ret24 < -2.0 and ema_slope < 0):
+        code, label, mult = 0, "趋势偏空", 0.5
+    else:
+        code, label, mult = 1, "震荡分化", 0.75
+    return {"code": code, "label": label, "score": round(score, 1), "position_mult": mult}
 
 
 def _crypto_ml_meta_file():
@@ -2026,8 +2156,9 @@ def _crypto_ml_model_file():
     return BASE / "reports" / "crypto_lgbm.txt"
 
 
-def _crypto_ml_feature_frame(df):
-    """从带指标的 K 线构造与 LightGBM 对齐的特征矩阵（向量化，可用于历史与实时）。"""
+def _crypto_ml_feature_frame(df, deriv=None):
+    """从带指标的 K 线构造与 LightGBM 对齐的特征矩阵（向量化，可用于历史与实时）。
+    deriv: 实时衍生品快照 dict（可选）；若给出则用最新值覆盖最后一行衍生品特征。"""
     if "rsi" not in df.columns:
         df = add_indicators(df)
     c = df["close"]
@@ -2048,6 +2179,17 @@ def _crypto_ml_feature_frame(df):
     fac = _crypto_df_factor_columns(df)
     for k, v in fac.items():
         f["f_" + k] = v
+    # 衍生品历史特征（训练时 df 已由 _align_deriv 合并；实时由 deriv 快照覆盖最后一行）
+    d = _crypto_ml_deriv_defaults()
+    for k, v in d.items():
+        if k in df.columns:
+            f[k] = pd.to_numeric(df[k], errors="coerce").fillna(v)
+        else:
+            f[k] = v
+    if isinstance(deriv, dict) and len(f):
+        dd = _crypto_deriv_features_from_dict(deriv)
+        for k, v in dd.items():
+            f.iloc[-1, f.columns.get_loc(k)] = v
     return f.replace([np.inf, -np.inf], np.nan)
 
 
@@ -2055,26 +2197,36 @@ _CRYPTO_ML_CACHE = {"ts": None, "meta": None, "models": None}
 
 
 def load_crypto_ml(max_age_hours=168):
-    """读取已保存的滚动 LightGBM 元数据与模型；过期/未通过验证返回 None。"""
+    """读取加密 v3 模型（回归+元标签+分状态专家，多周期）；过期/回退/未通过验证返回 None。"""
     p = _crypto_ml_meta_file()
     if not p.exists():
         return None
     try:
         meta = json.loads(p.read_text(encoding="utf-8"))
-        if not meta.get("active"):
+        if not meta.get("active") or meta.get("auto_rollback"):
             return None
         ts = datetime.strptime(meta.get("ts", ""), "%Y-%m-%d %H:%M:%S")
         age_h = (now_cn().replace(tzinfo=None) - ts).total_seconds() / 3600.0
         if age_h > max_age_hours:
             return None
-        files = meta.get("model_files") or [meta.get("model_file", "crypto_lgbm.txt")]
-        mps = [BASE / "reports" / f for f in files]
-        if not mps or any(not mp.exists() for mp in mps):
+        mbyh = meta.get("models_by_horizon") or {}
+        if not mbyh:
             return None
         if _CRYPTO_ML_CACHE["ts"] != meta.get("ts") or not _CRYPTO_ML_CACHE["models"]:
             import radar_ml
-            models = [radar_ml.load_model(mp) for mp in mps]
-            models = [m for m in models if m is not None]
+            models = {}
+            for h_str, ent in mbyh.items():
+                pack = {}
+                for key, files in (ent or {}).items():
+                    try:
+                        reg = radar_ml.load_model(BASE / "reports" / files["reg"])
+                        meta_m = radar_ml.load_model(BASE / "reports" / files["meta"])
+                        if reg is not None and meta_m is not None:
+                            pack[key] = {"reg": reg, "meta": meta_m}
+                    except Exception:
+                        continue
+                if pack:
+                    models[int(h_str)] = pack
             if not models:
                 return None
             _CRYPTO_ML_CACHE.update(ts=meta.get("ts"), meta=meta, models=models)
@@ -2083,245 +2235,84 @@ def load_crypto_ml(max_age_hours=168):
         return None
 
 
-def predict_crypto_ml(df):
-    """用滚动训练好的 LightGBM 多周期集成对当前 1h 特征做推理，输出校准后概率。"""
+def predict_crypto_ml(df, deriv=None):
+    """加密 v3 实时推理：多周期回归预期净收益 + 校准成功概率 + 状态专家选择。"""
     loaded = load_crypto_ml()
     if not loaded:
-        return {"active": False, "reason": "ML模型未训练/未通过样本外验证/已过期"}
+        return {"active": False, "reason": "ML模型未训练/未通过样本外验证/已过期/已回退"}
     meta, models = loaded
     try:
         import radar_ml
-        feats = _crypto_ml_feature_frame(df)
-        row = feats.iloc[[-1]].dropna(axis=1, how="any")
         cols = meta.get("feature_cols") or CRYPTO_ML_FEATURES
-        if any(c not in row.columns for c in cols):
+        feats = _crypto_ml_feature_frame(df, deriv=deriv)
+        if len(feats) == 0:
+            return {"active": False, "reason": "实时特征为空"}
+        if any(c not in feats.columns for c in cols):
             return {"active": False, "reason": "实时特征缺失"}
-        raw_probs = []
-        for model in models:
-            out = radar_ml.predict_prob(model, row[cols])
-            if len(out):
-                raw_probs.append(float(out[0]))
-        if not raw_probs:
+        row = feats.iloc[[-1]].copy()
+        fills = meta.get("fill_values") or _crypto_ml_deriv_defaults()
+        for c in cols:
+            v = pd.to_numeric(row[c], errors="coerce").iloc[0]
+            if not np.isfinite(v):
+                row[c] = float(fills.get(c, 0.0))
+        rlast = feats.iloc[-1]
+        rg = _crypto_regime_from_features(rlast)
+        rc = int(rg.get("code", 1))
+        horizons = meta.get("horizons") or list(models.keys())
+        sel_by_h = meta.get("regime_selected_by_h") or {}
+        primary = int(meta.get("horizon_bars", 24))
+        probs, regs, details = [], [], {}
+        for h in horizons:
+            pack = models.get(int(h))
+            if not pack:
+                continue
+            regsel = sel_by_h.get(str(h))
+            if not regsel and int(h) == primary:
+                regsel = meta.get("regime_selected") or {}
+            regsel = regsel or {}
+            fam = regsel.get(str(rc), "pool")
+            pp = pack.get(f"expert_{rc}") if fam == "expert" else None
+            if pp is None:
+                pp = pack.get("pool")
+            if pp is None:
+                continue
+            reg_out = pp["reg"].predict(row[cols])
+            meta_out = pp["meta"].predict(row[cols])
+            reg_p = float(reg_out[0]) if len(reg_out) else 0.0
+            meta_p = float(meta_out[0]) if len(meta_out) else 0.5
+            probs.append(meta_p)
+            regs.append(reg_p)
+            details[str(h)] = {"meta_raw": round(meta_p, 4), "expected_return_pct": round(reg_p, 3), "family": fam}
+        if not probs:
             return {"active": False, "reason": "ML推理失败"}
-        raw_prob = float(np.mean(raw_probs))
+        raw_prob = float(np.mean(probs))
         cal = radar_ml.apply_isotonic([raw_prob], meta.get("calibration") or [])
         prob = float(cal[0]) if len(cal) else raw_prob
+        exp_ret = float(np.mean(regs)) if regs else 0.0
         return {
-            "active": True,
-            "applied": False,
-            "prob": round(prob, 4),
-            "raw_prob": round(raw_prob, 4),
+            "active": True, "applied": False,
+            "prob": round(prob, 4), "raw_prob": round(raw_prob, 4),
+            "expected_win_prob": round(prob, 4),
+            "expected_return_pct": round(float(np.clip(exp_ret, -30, 30)), 3),
             "blend": float(meta.get("blend", 0.25)),
-            "horizon_bars": int(meta.get("horizon_bars", 24)),
-            "horizons": meta.get("horizons") or [int(meta.get("horizon_bars", 24))],
+            "horizon_bars": primary,
+            "horizons": horizons,
+            "regime": rg,
+            "model_family": details.get(str(primary), {}).get("family"),
+            "horizons_detail": details,
             "ts": meta.get("ts"),
             "metrics": meta.get("metrics") or {},
+            "model_type": meta.get("model_type"),
         }
     except Exception as e:
         return {"active": False, "reason": f"ML推理失败: {type(e).__name__}"}
 
 
 def cmd_ml(md, cfg, args, symbols):
-    """加密 LightGBM 多周期集成训练：长历史 + 防泄漏滚动验证 + 概率校准 + 样本外验收。"""
-    import radar_ml
-
-    mlcfg = cfg.get("ml", {}) if isinstance(cfg.get("ml"), dict) else {}
-    horizons = mlcfg.get("horizons") or [24, 36, 48]
-    horizons = [int(x) for x in horizons if int(x) > 0]
-    if not horizons:
-        horizons = [24]
-    primary_h = int(mlcfg.get("horizon_bars", horizons[0]))
-    if primary_h not in horizons:
-        horizons = [primary_h] + horizons
-    bars = int(mlcfg.get("bars", 4000))
-    ts = now_cn().strftime("%Y-%m-%d %H:%M:%S")
-    lines = [f"# CryptoRadar 加密 LightGBM 滚动训练 · {ts}（北京时间）", ""]
-    frames_by_h = {h: [] for h in horizons}
-    latest_rows = {}
-    for sym in symbols:
-        try:
-            if hasattr(md, "ohlcv_history"):
-                df = md.ohlcv_history(sym, "1h", limit=bars)
-            else:
-                df, _ = md.ohlcv(sym, "1h", limit=min(bars, 1000))
-        except Exception as e:
-            print(f"[ml] {sym} 行情失败: {e}", file=sys.stderr)
-            continue
-        df = add_indicators(df).reset_index(drop=True)
-        feats = _crypto_ml_feature_frame(df)
-        latest_rows[sym] = feats.iloc[[-1]]
-        for h in horizons:
-            fut = (df["close"].shift(-h) / df["close"] - 1.0) * 100.0
-            part = feats.copy()
-            part["date"] = df["ts"].astype("int64")
-            part["symbol"] = sym
-            part["ret"] = fut
-            part["y"] = (fut > 0).astype(float)
-            part.loc[fut.isna(), "y"] = np.nan
-            part = part.dropna(subset=CRYPTO_ML_FEATURES + ["ret", "y"])
-            frames_by_h[h].append(part)
-    report = {
-        "ts": ts, "active": False, "reason": "无数据", "blend": float(mlcfg.get("blend", 0.25)),
-        "horizon_bars": primary_h, "horizons": horizons,
-        "feature_cols": CRYPTO_ML_FEATURES, "model_file": "crypto_lgbm.txt",
-    }
-    final_models = []
-    model_files = []
-    model_reports = []
-    oos_by_h = {}
-    if frames_by_h and frames_by_h[primary_h]:
-        for h in horizons:
-            if not frames_by_h[h]:
-                model_reports.append({"horizon": h, "active": False, "reason": "无数据", "metrics": {}, "folds": []})
-                continue
-            allf = pd.concat(frames_by_h[h], ignore_index=True)
-            model, rep, oos = radar_ml.train_walk_forward(
-                allf, CRYPTO_ML_FEATURES,
-                n_folds=int(mlcfg.get("folds", 4)),
-                min_train_frac=float(mlcfg.get("min_train_frac", 0.35)),
-                min_train_rows=int(mlcfg.get("min_train_rows", 1000)),
-                min_val_rows=int(mlcfg.get("min_val_rows", 400)),
-                min_auc=float(mlcfg.get("min_auc", 0.55)),
-                min_ic=float(mlcfg.get("min_ic", 0.02)),
-                min_top_lift=float(mlcfg.get("min_top_lift", 0.03)),
-                min_good_folds=int(mlcfg.get("min_good_folds", 3)),
-                purge_ms=int(h) * 3600 * 1000,
-                return_oos=True,
-            )
-            fname = "crypto_lgbm.txt" if h == primary_h else f"crypto_lgbm_h{h}.txt"
-            if model is not None and radar_ml.save_model(model, BASE / "reports" / fname):
-                final_models.append(model)
-                model_files.append(fname)
-            oos_by_h[h] = oos
-            model_reports.append({
-                "horizon": h, "active": bool(rep.get("active")), "reason": rep.get("reason", ""),
-                "metrics": rep.get("metrics") or {}, "folds": rep.get("folds") or [],
-                "feature_importance": rep.get("feature_importance") or {},
-            })
-        primary = next((x for x in model_reports if x["horizon"] == primary_h), model_reports[0])
-        report.update({
-            "folds": primary.get("folds") or [],
-            "feature_importance": primary.get("feature_importance") or {},
-            "trained_rows": int(sum(len(p) for p in frames_by_h[primary_h])),
-            "trained_dates": int(pd.concat(frames_by_h[primary_h], ignore_index=True)["date"].nunique()),
-        })
-        # 多周期 OOS 概率融合 + 保序校准
-        ens = None
-        if all(oos_by_h.get(h) is not None and len(oos_by_h[h]) > 0 for h in horizons):
-            ens = oos_by_h[primary_h][["date", "symbol", "ret", "y"]].copy()
-            for h in horizons:
-                o = oos_by_h[h][["date", "symbol", "_prob"]].rename(columns={"_prob": f"p_{h}"})
-                ens = ens.merge(o, on=["date", "symbol"], how="inner")
-            ens["_raw"] = ens[[f"p_{h}" for h in horizons]].mean(axis=1)
-            knots = radar_ml.fit_isotonic(ens["_raw"].to_numpy(), ens["y"].to_numpy())
-            ens["_prob"] = radar_ml.apply_isotonic(ens["_raw"].to_numpy(), knots)
-            report["calibration"] = knots
-            report["model_files"] = model_files
-            # 概率校准前后 Brier（越低越准）
-            yv = ens["y"].to_numpy()
-            brier_raw = float(np.mean((ens["_raw"].to_numpy() - yv) ** 2))
-            brier_cal = float(np.mean((ens["_prob"].to_numpy() - yv) ** 2))
-            auc_all = radar_ml._auc(ens["y"], ens["_prob"])
-            acc_all = float(((ens["_prob"] >= 0.5).astype(int) == ens["y"].astype(int)).mean())
-            ic_all, ic_dates = radar_ml._rank_ic(ens, "_prob", "ret", "date")
-            n_top = max(1, len(ens) // 10)
-            top_df = ens.sort_values("_prob", ascending=False).head(n_top)
-            top_ret = float(top_df["ret"].mean())
-            all_ret = float(ens["ret"].mean())
-            top_prec = float((top_df["y"] > 0).mean())
-            base_prec = float((ens["y"] > 0).mean())
-            em = {
-                "oos_rows": int(len(ens)),
-                "oos_dates": int(ens["date"].nunique()),
-                "auc": round(auc_all, 4) if auc_all is not None else None,
-                "accuracy": round(acc_all, 4),
-                "rank_ic": round(ic_all, 4),
-                "ic_dates": int(ic_dates),
-                "top10_mean_ret": round(top_ret, 4),
-                "all_mean_ret": round(all_ret, 4),
-                "top10_precision": round(top_prec, 4),
-                "base_precision": round(base_prec, 4),
-                "top_lift": round(top_prec - base_prec, 4),
-                "brier_raw": round(brier_raw, 4),
-                "brier_cal": round(brier_cal, 4),
-            }
-            report["metrics"] = em
-            active_n = sum(1 for x in model_reports if x.get("active"))
-            passed = (
-                active_n >= max(2, len(horizons) - 1)
-                and em.get("auc") is not None
-                and float(em["auc"]) >= float(mlcfg.get("min_auc", 0.55))
-                and float(em["rank_ic"]) >= float(mlcfg.get("min_ic", 0.02))
-                and float(em["top_lift"]) >= float(mlcfg.get("min_top_lift", 0.03))
-            )
-            report["active"] = bool(passed)
-            if passed:
-                report["reason"] = f"样本外验证通过（{len(horizons)}周期集成·禁用重叠标签·概率已校准）"
-            else:
-                report["reason"] = (
-                    f"样本外未达标(AUC {em.get('auc')}/{mlcfg.get('min_auc', 0.55)}, "
-                    f"IC {em.get('rank_ic')}/{mlcfg.get('min_ic', 0.02)}, Top10命中 {em.get('top10_precision')} vs 基准 {em.get('base_precision')}, "
-                    f"达标周期 {active_n}/{len(horizons)})"
-                )
-        else:
-            report["active"] = False
-            report["reason"] = "多周期样本外数据不足，无法融合"
-            report["metrics"] = primary.get("metrics") or {}
-        report["by_horizon"] = model_reports
-        # 用最新一根 K 线给出各标的融合+校准后的概率（只记录，不替代实时推理）
-        preds = {}
-        if report.get("active") and final_models:
-            for sym, row in latest_rows.items():
-                try:
-                    if not row.isna().any(axis=1).iloc[0]:
-                        ps = [float(radar_ml.predict_prob(m, row[CRYPTO_ML_FEATURES])[0]) for m in final_models]
-                        raw_p = float(np.mean(ps))
-                        cal_p = float(radar_ml.apply_isotonic([raw_p], report.get("calibration") or [])[0])
-                        preds[sym] = round(cal_p, 4)
-                except Exception:
-                    continue
-        report["latest_pred"] = preds
-    reports = BASE / "reports"
-    reports.mkdir(exist_ok=True)
-    _crypto_ml_meta_file().write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
-    _CRYPTO_ML_CACHE.update(ts=None, meta=None, models=None)
-    m = report.get("metrics") or {}
-    lines += [
-        f"- 状态：{'已启用（样本外验证通过）' if report.get('active') else '未启用（降级为规则模型）'} — {report.get('reason')}",
-        f"- 标的：{', '.join(symbols)}；周期 1h，集成预测未来 {', '.join(str(h) for h in horizons)} 小时方向（展示主周期 {primary_h}h）",
-        f"- 训练历史：每标的 {bars} 根 1h K线（约 {bars/24:.0f} 天），按时间滚动验证，训练与验证之间剔除与标签窗口重叠的样本",
-        f"- 样本外：AUC {m.get('auc', '-')} / 方向准确率 {m.get('accuracy', '-')} / Rank IC {m.get('rank_ic', '-')} / 验证样本 {m.get('oos_rows', '-')}",
-        f"- Top10% 命中率 {m.get('top10_precision', '-')}（基准 {m.get('base_precision', '-')}）；Top10% 平均收益 {m.get('top10_mean_ret', '-')}% / 全体 {m.get('all_mean_ret', '-')}%",
-        f"- 概率校准：Brier {m.get('brier_raw', '-')} → {m.get('brier_cal', '-')}（校准后概率已不会虚高，强信号约 60% 而非 80%~90%）",
-        "",
-        "## 各预测周期",
-        "",
-        "| 周期 | 状态 | AUC | 准确率 | Rank IC | Top10命中 | 基准命中 | 样本数 |",
-        "|---|---|---|---|---|---|---|---|",
-    ]
-    for hr in report.get("by_horizon") or []:
-        mm = hr.get("metrics") or {}
-        lines.append(
-            f"| {hr.get('horizon')}h | {'通过' if hr.get('active') else '未通过'} | {mm.get('auc', '-')} | {mm.get('accuracy', '-')} | "
-            f"{mm.get('rank_ic', '-')} | {mm.get('top10_precision', '-')} | {mm.get('base_precision', '-')} | {mm.get('oos_rows', '-')} |"
-        )
-    lines += [
-        "",
-        "## 主周期滚动折（walk-forward · 已 embargo）",
-        "",
-        "| 折 | 验证区间 | 训练行 | 验证行 | AUC | 准确率 | Rank IC |",
-        "|---|---|---|---|---|---|---|",
-    ]
-    for f in report.get("folds") or []:
-        lines.append(f"| {f['fold']} | {f['val_range'][0]}~{f['val_range'][1]} | {f['train_rows']} | {f['val_rows']} | {f['auc']} | {f['accuracy']} | {f['rank_ic']} |")
-    fi = report.get("feature_importance") or {}
-    if fi:
-        lines += ["", "## 特征重要性 Top", ""]
-        lines += [f"- {k}: {v:.3f}" for k, v in list(fi.items())[:10]]
-    (reports / "crypto-ml-latest.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
-    print(f"[ml] crypto active={report.get('active')} auc={m.get('auc')} ic={m.get('rank_ic')} preds={report.get('latest_pred')}")
-    return 0
-
+    """加密模型 v3：多周期方向收益/元标签·成本/衍生品特征/状态专家/漂移回退（委托 crypto_model_v3）。"""
+    import crypto_model_v3
+    rep = crypto_model_v3.run_crypto_ml(md, cfg, symbols)
+    return 0 if rep is not None else 1
 
 def cmd_review(md, cfg, args, symbols):
     """第三阶段：加密每日 AI 复盘（大盘/信号/新闻标题摘要），每天生成一次并推送钉钉。"""
@@ -2747,13 +2738,36 @@ def crypto_phase2_panel(analyses, cfg):
         if mp.exists():
             mj = json.loads(mp.read_text(encoding="utf-8"))
             mm = mj.get("metrics") or {}
+            dr = mj.get("drift") or {}
+            rb = mj.get("rollback") or {}
+            sel_txt = json.dumps(mj.get("regime_selected") or {}, ensure_ascii=False)
             if mj.get("active"):
-                ml_html = (f'<div class="note" style="margin-top:5px;color:#16c784">🤖 LightGBM 因子组合已启用：'
+                ml_html = (f'<div class="note" style="margin-top:5px;color:#16c784">🤖 加密模型 v3 已启用：'
                            f'样本外 AUC {mm.get("auc", "-")}｜Rank IC {mm.get("rank_ic", "-")}｜'
-                           f'融合权重 {float(mj.get("blend", 0.25))*100:.0f}%（{escape(str(mj.get("ts", "-"))) }）</div>')
+                           f'Top10命中 {mm.get("top10_precision", "-")}（基准 {mm.get("base_precision", "-")}）｜'
+                           f'融合权重 {float(mj.get("blend", 0.25))*100:.0f}%（{escape(str(mj.get("ts", "-"))) }）'
+                           f'<br>特征：量价+衍生品（资金费率/OI/多空比/强平/基差）｜分状态选模 {escape(sel_txt)}</div>')
             else:
-                ml_html = (f'<div class="note" style="margin-top:5px">🤖 LightGBM 因子组合未启用：'
+                ml_html = (f'<div class="note" style="margin-top:5px">🤖 加密模型 v3 未启用：'
                            f'{escape(str(mj.get("reason", "样本外未达标")))}（降级为规则模型）</div>')
+            ml_html += (f'<div class="note" style="margin-top:4px">漂移监控：等级 {escape(str(dr.get("level", "-")))}'
+                        f'（max PSI {dr.get("max_psi", "-")} / 均值 {dr.get("mean_psi", "-")}）｜'
+                        f'自动回退：{"已触发 — " + escape(str(rb.get("reason", ""))) if rb.get("triggered") else "未触发"}</div>')
+            try:
+                ap = BASE / "reports" / "attribution_crypto.json"
+                if ap.exists():
+                    aj = json.loads(ap.read_text(encoding="utf-8"))
+                    ars = aj.get("records") or []
+                    ac = [r for r in ars if r.get("status") == "closed" and r.get("outcome_net_pct") is not None]
+                    if ac:
+                        wins = sum(1 for r in ac if float(r.get("outcome_net_pct") or 0) > 0)
+                        avg = sum(float(r.get("outcome_net_pct") or 0) for r in ac) / len(ac)
+                        ml_html += (f'<div class="note" style="margin-top:4px">前瞻归因：已平仓 {len(ac)} 条｜均值 {avg:+.2f}%｜胜率 {wins/len(ac)*100:.1f}%'
+                                    f'（冠军-挑战者观察期见 reports/attribution-crypto.md）</div>')
+                    else:
+                        ml_html += f'<div class="note" style="margin-top:4px">前瞻归因：累计记录 {len(ars)} 条，暂无到期平仓样本</div>'
+            except Exception:
+                pass
     except Exception:
         ml_html = ""
     return (
@@ -2813,7 +2827,10 @@ def build_site_html(analyses, cfg):
                 f'<div class="kv"><span>止盈1</span><b>{escape(fmt_price(p["tp1"]))}</b></div>'
                 f'<div class="kv"><span>止盈2</span><b>{escape(fmt_price(p["tp2"]))}</b></div>'
                 f'<div class="kv"><span>盈亏比</span><b>{p.get("risk_reward", "-")}R</b></div>'
-                f'<div class="note">失效条件：{escape(str(a.get("invalidation", "-")))}</div></div>'
+                + (f'<div class="note">胜率 {float(p.get("expected_win_prob", 0))*100:.0f}%（{escape(str(p.get("win_prob_source", "-")))}）'
+                   f'｜期望 {float(p.get("expected_value_r", 0) or 0):+.2f}R / 扣成本 {float(p.get("expected_return_pct", 0) or 0):+.2f}%'
+                   f'｜ATR {float(p.get("atr_pct", 0) or 0):.2f}%</div>' if p.get("expected_win_prob") is not None else "")
+                + f'<div class="note">失效条件：{escape(str(a.get("invalidation", "-")))}</div></div>'
             )
         else:
             plan_html = (
@@ -2837,7 +2854,8 @@ def build_site_html(analyses, cfg):
         ml = a.get("ml") or {}
         ml_tag = ""
         if ml.get("active"):
-            ml_tag = f'<span class="tag" style="color:{"#16c784" if ml.get("prob", 0.5) >= 0.5 else "#ea3943"}">ML 24~48h偏涨 {float(ml.get("prob", 0.5))*100:.0f}%</span>'
+            ml_tag = (f'<span class="tag" style="color:{"#16c784" if ml.get("prob", 0.5) >= 0.5 else "#ea3943"}">'
+                      f'ML校准胜率 {float(ml.get("prob", 0.5))*100:.0f}% · 预期净收益 {float(ml.get("expected_return_pct", 0) or 0):+.2f}%</span>')
             if abs(float(a.get("score", 0)) - float(a.get("rule_score", a.get("score", 0)))) > 0.4:
                 ml_tag += f'<span class="tag">规则分 {a.get("rule_score")}</span>'
         reasons = "；".join(a.get("reasons", [])[:2])

@@ -212,22 +212,31 @@ def update_board_history(boards, date_str=None, save=True):
     return boards
 
 
-def fetch_universe_ranks():
-    """用新浪成交额前 1000 只活跃 A 股构建横截面分位（全市场高流动性样本）。"""
+def fetch_universe_ranks(max_pages=10):
+    """用新浪成交额排序的 A 股活跃池构建横截面分位。
+
+    默认前 1000 只（盘中巡检用）；ML 训练可传 max_pages=60 获取全市场约 5200 只，
+    用于历史时点全股票池截面（仍受当前上市名单限制，报告中会披露幸存者偏差）。
+    """
     base = ("https://vip.stock.finance.sina.com.cn/quotes_service/api/json_v2.php/"
             "Market_Center.getHQNodeData?page={}&num=100&sort=amount&asc=0&node=hs_a&symbol=&_s_a=page")
+    mp = max(1, int(max_pages or 10))
     def _page(p):
         try:
             return _sina_get_json(base.format(p), timeout=8) or []
         except Exception:
             return []
-    with ThreadPoolExecutor(max_workers=6) as ex:
-        pages = list(ex.map(_page, range(1, 11)))
+    workers = min(12, max(2, mp))
+    with ThreadPoolExecutor(max_workers=workers) as ex:
+        pages = list(ex.map(_page, range(1, mp + 1)))
     rows = []
+    seen = set()
     for pg in pages:
         for r in (pg or []):
             sym = str(r.get("symbol") or "")
-            if sym.startswith(("sh", "sz")):
+            code = str(r.get("code") or sym[2:])
+            if sym.startswith(("sh", "sz")) and code not in seen:
+                seen.add(code)
                 rows.append(r)
     if not rows:
         return {}
@@ -421,11 +430,20 @@ def active_cn_factor_weights(cfg):
     return act, meta
 
 
-CN_ML_FEATURES = [
-    "ret5", "ret10", "ret20", "vol_ratio", "amt_ratio", "vol20", "vol60",
-    "rsi14", "ma20_dist", "rel_ret20", "cs_rank_ret20", "cs_rank_vol20", "mkt_breadth",
+CN_ML_BASE_FEATURES = [
+    "ret1", "ret3", "ret5", "ret10", "ret20", "ret60",
+    "ma5_dist", "ma10_dist", "ma20_dist", "ma60_dist", "ma5_slope", "ma20_slope",
+    "rsi14", "vol_ratio", "amt_ratio", "amp_pct", "vol20", "vol60", "atr14_pct",
+    "bb_pct", "high20_dist", "low20_dist", "price", "log_amount",
 ]
-CN_ML_BASE_FEATURES = ["ret5", "ret10", "ret20", "vol_ratio", "amt_ratio", "vol20", "vol60", "rsi14", "ma20_dist"]
+CN_ML_CROSS_FEATURES = [
+    "mkt_ret1", "mkt_ret5", "mkt_ret20", "mkt_vol20", "mkt_breadth", "mkt_above_ma20",
+    "mkt_limit_up_ratio", "mkt_regime_score", "rel_ret5", "rel_ret10", "rel_ret20",
+    "cs_rank_ret5", "cs_rank_ret10", "cs_rank_ret20", "cs_rank_vol20",
+    "cs_rank_vol_ratio", "cs_rank_amt", "cs_rank_amp", "cs_rank_price", "cs_rank_amount",
+    "mom_comp", "is_candidate",
+]
+CN_ML_FEATURES = CN_ML_BASE_FEATURES + CN_ML_CROSS_FEATURES
 
 
 def _cn_ml_meta_path():
@@ -500,6 +518,10 @@ def _cn_ml_feature_frame(df):
     ret = c.pct_change()
     f["vol20"] = ret.rolling(20).std() * 100.0
     f["vol60"] = ret.rolling(60).std() * 100.0
+    prev_c = c.shift(1)
+    tr = pd.concat([d["high"] - d["low"], (d["high"] - prev_c).abs(), (d["low"] - prev_c).abs()], axis=1).max(axis=1)
+    f["atr14_pct"] = tr.rolling(14, min_periods=5).mean() / c.replace(0, np.nan) * 100.0
+    f["atr"] = tr.rolling(14, min_periods=5).mean().bfill()
     ma20 = c.rolling(20).mean()
     std20 = c.rolling(20).std()
     up = ma20 + 2 * std20
@@ -507,33 +529,81 @@ def _cn_ml_feature_frame(df):
     f["bb_pct"] = ((c - lo) / (up - lo).replace(0, np.nan)).clip(-0.5, 1.5)
     f["high20_dist"] = (c / c.rolling(20).max() - 1.0) * 100.0
     f["low20_dist"] = (c / c.rolling(20).min() - 1.0) * 100.0
+    f["price"] = c
+    f["log_amount"] = np.log1p(d["amount"].clip(lower=0))
     return f.replace([np.inf, -np.inf], np.nan)
 
 
 def _cn_ml_add_cross_section(panel):
-    """横截面特征：市场动量/波动/宽度、相对指数超额、截面排名。"""
+    """横截面与市场状态特征：市场动量/波动/宽度/站上MA20/涨停比例、相对指数超额、截面排名、
+    复合动量候选、A股市场状态模型（risk_on/neutral/risk_off）。"""
+    import numpy as np
     import pandas as pd
+    import radar_alpha
 
     d = panel.copy()
-    g = d.groupby("date")
-    d["mkt_ret1"] = g["ret1"].transform("mean")
-    d["mkt_ret5"] = g["ret5"].transform("mean")
-    d["mkt_ret20"] = g["ret20"].transform("mean")
-    d["mkt_vol20"] = g["vol20"].transform("mean")
-    d["mkt_breadth"] = g["ret1"].transform(lambda s: float((s > 0).mean()))
+    by_date = d["date"]
+    means = d.groupby("date")[["ret1", "ret5", "ret20", "vol20"]].transform("mean")
+    d["mkt_ret1"] = means["ret1"]
+    d["mkt_ret5"] = means["ret5"]
+    d["mkt_ret20"] = means["ret20"]
+    d["mkt_vol20"] = means["vol20"]
+    d["mkt_breadth"] = (d["ret1"] > 0).astype(float).groupby(by_date).transform("mean")
+    if "ma20_dist" in d.columns:
+        d["mkt_above_ma20"] = (d["ma20_dist"] > 0).astype(float).groupby(by_date).transform("mean")
+    else:
+        d["mkt_above_ma20"] = 0.5
+    if "is_limit_up" in d.columns:
+        d["mkt_limit_up_ratio"] = pd.to_numeric(d["is_limit_up"], errors="coerce").fillna(0).groupby(by_date).transform("mean")
+    else:
+        d["mkt_limit_up_ratio"] = 0.0
+    d["mkt_ret10"] = d.groupby("date")["ret10"].transform("mean")
+    d["rel_ret10"] = d["ret10"] - d["mkt_ret10"]
+    d["rel_ret5"] = d["ret5"] - d["mkt_ret5"]
     d["rel_ret20"] = d["ret20"] - d["mkt_ret20"]
-    d["cs_rank_ret20"] = g["ret20"].rank(pct=True)
-    d["cs_rank_vol20"] = g["vol20"].rank(pct=True)
-    d["cs_rank_ret10"] = g["ret10"].rank(pct=True)
-    d["cs_rank_vol_ratio"] = g["vol_ratio"].rank(pct=True)
-    d["cs_rank_amt"] = g["amt_ratio"].rank(pct=True)
-    # 复合动量/量能因子（用于构造“动量龙头”训练标签）
+    grp = d.groupby("date")
+    d["cs_rank_ret5"] = grp["ret5"].rank(pct=True)
+    d["cs_rank_ret10"] = grp["ret10"].rank(pct=True)
+    d["cs_rank_ret20"] = grp["ret20"].rank(pct=True)
+    d["cs_rank_vol20"] = grp["vol20"].rank(pct=True)
+    d["cs_rank_vol_ratio"] = grp["vol_ratio"].rank(pct=True)
+    d["cs_rank_amt"] = grp["amt_ratio"].rank(pct=True)
+    d["cs_rank_amp"] = grp["amp_pct"].rank(pct=True)
+    if "price" in d.columns:
+        d["cs_rank_price"] = grp["price"].rank(pct=True)
+    else:
+        d["cs_rank_price"] = 0.5
+    if "log_amount" in d.columns:
+        d["cs_rank_amount"] = grp["log_amount"].rank(pct=True)
+    else:
+        d["cs_rank_amount"] = 0.5
     d["mom_comp"] = (d["cs_rank_ret10"] + d["cs_rank_vol_ratio"] + d["cs_rank_amt"]) / 3.0
-    d["y_comp"] = 0.0
-    for _, idx in d.groupby("date").groups.items():
-        s = d.loc[idx, "mom_comp"]
-        thr = s.quantile(0.95)
-        d.loc[idx, "y_comp"] = (s > thr).astype(float).values
+    # 元标签候选池：当日流动性前 30%（成交额 70% 分位以上，聚焦可成交活跃股）
+    if "log_amount" in d.columns:
+        liq_q = d["log_amount"].groupby(by_date).transform(lambda s: float(s.quantile(0.70)))
+        d["is_candidate"] = (d["log_amount"] >= liq_q).astype(float)
+    else:
+        d["is_candidate"] = 1.0
+    # 市场状态模型（按日聚合后规则分类，再映射回个股）
+    mkt = d.groupby("date")[["mkt_ret20", "mkt_breadth", "mkt_above_ma20", "mkt_vol20"]].first().reset_index()
+    code_map, label_map, score_map, mult_map = {}, {}, {}, {}
+    for _, row in mkt.iterrows():
+        try:
+            dt = str(int(row["date"]))
+        except Exception:
+            dt = str(row["date"]).split(".")[0]
+        st = radar_alpha.classify_cn_regime(row.to_dict())
+        code_map[dt] = {"risk_off": 0, "neutral": 1, "risk_on": 2}.get(st["code"], 1)
+        label_map[dt] = st["label"]
+        score_map[dt] = st["score"]
+        mult_map[dt] = st["position_mult"]
+    ds = d["date"].astype(str)
+    d["mkt_regime_code"] = ds.map(code_map).fillna(1).astype(int)
+    d["mkt_regime_label"] = ds.map(label_map).fillna("震荡分化")
+    d["mkt_regime_score"] = ds.map(score_map).fillna(50.0).astype(float)
+    d["mkt_regime_mult"] = ds.map(mult_map).fillna(0.8).astype(float)
+    # 兼容旧字段名称（供展示/调试）
+    d["y_comp"] = d["is_candidate"]
     return d
 
 
@@ -544,6 +614,11 @@ def load_cn_ml_meta(max_age_days=5):
     try:
         meta = json.loads(p.read_text(encoding="utf-8"))
         if not meta.get("active"):
+            return meta
+        if meta.get("auto_rollback"):
+            meta = dict(meta)
+            meta["active"] = False
+            meta["reason"] = "自动回退：" + str((meta.get("rollback") or {}).get("reason") or "漂移/归因异常")
             return meta
         ts = datetime.strptime(meta.get("ts", ""), "%Y-%m-%d %H:%M:%S")
         age_d = (now_cn().replace(tzinfo=None) - ts).total_seconds() / 86400.0
@@ -619,278 +694,10 @@ def _cn_ml_eval(oos, topn=10):
 
 
 def run_cn_ml(cfg, snapshot=None):
-    """A股模型 v2：东方财富700日长历史 + point-in-time可交易过滤 + 复合动量龙头标签 + 滚动验证。
-
-    训练目标：个股在“ret10 / 量比 / 成交额比”复合因子中进入前5%的概率（动量龙头强度），
-    评估口径：信号日收盘后出分 → 次日开盘买入（剔除信号日涨停、次日开盘涨停/停牌）→ 隔日收盘卖出，
-    统计相对当日可交易股票池等权收益的超额，符合 A股 T+1 约束且不依赖买不进的涨停样本。
-    """
-    import numpy as np
-    import pandas as pd
-    import lightgbm as lgb
-    import radar_ml
-
-    mlcfg = cfg.get("ml") if isinstance(cfg.get("ml"), dict) else {}
-    ts = now_cn().strftime("%Y-%m-%d %H:%M:%S")
-    blend = float(mlcfg.get("blend", 0.25))
-    universe_size = int(mlcfg.get("universe_size", 250))
-    days = int(mlcfg.get("days", 700))
-    workers = int(mlcfg.get("workers", 8))
-    n_folds = int(mlcfg.get("folds", 4))
-    min_train_frac = float(mlcfg.get("min_train_frac", 0.4))
-    min_train_rows = int(mlcfg.get("min_train_rows", 30000))
-    min_val_rows = int(mlcfg.get("min_val_rows", 3000))
-    purge_days = int(mlcfg.get("purge_days", 3))
-    min_top_excess = float(mlcfg.get("min_top_excess", 0.20))
-    min_top_win = float(mlcfg.get("min_top_win", 0.52))
-    min_good_folds = int(mlcfg.get("min_good_folds", 3))
-    rounds = int(mlcfg.get("rounds", 140))
-    topn = int(mlcfg.get("topn", 10))
-
-    report = {
-        "ts": ts, "active": False, "reason": "无训练数据", "blend": blend,
-        "model_type": "momentum_leader_v2",
-        "model_file": "cn_lgbm.txt", "feature_cols": CN_ML_FEATURES,
-        "horizon": "信号日收盘出分→次日开盘买入→隔日收盘卖出（T+1可执行）",
-        "label": "ret10/量比/成交额比 复合动量分位排名前5%（动量龙头）",
-        "universe": {"size": universe_size, "days": days},
-        "predictions": {},
-        "factor_model": {"active": False, "reason": "v2已由T+1可交易动量龙头模型替代旧6因子面板模型"},
-    }
-    codes, names = [], {}
-    try:
-        ranks = fetch_universe_ranks()
-        for code, r in list(ranks.items())[:universe_size]:
-            code = str(code)
-            nm = str(r.get("name", ""))
-            if "ST" in nm.upper() or "退" in nm:
-                continue
-            codes.append(code)
-            names[code] = nm
-    except Exception as e:
-        report["reason"] = f"活跃股池获取失败: {e}"
-    if len(codes) < 30:
-        report["reason"] = f"活跃股池不足({len(codes)})"
-        _cn_ml_meta_path().write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
-        return report
-
-    def _fetch_one(code):
-        try:
-            secid = ("1." if code.startswith(("6", "5", "9")) else "0.") + code
-            rows = None
-            try:
-                rows = fetch_kline(secid, lmt=days, tries=2)
-            except Exception:
-                rows = None
-            if not rows or len(rows) < 120:
-                try:
-                    rows = fetch_stock_kline_sina(code, days=days)
-                    for r in rows:
-                        r["vol"] = r.get("volume", 0)
-                        r["amount"] = float(r.get("close") or 0) * float(r.get("volume") or 0)
-                except Exception:
-                    return code, None, None
-            if not rows or len(rows) < 120:
-                return code, None, None
-            df = pd.DataFrame(rows).sort_values("date").drop_duplicates("date").reset_index(drop=True)
-            vol_col = df["vol"] if "vol" in df.columns else df["volume"]
-            df["volume"] = pd.to_numeric(vol_col, errors="coerce")
-            for c in ("open", "high", "low", "close", "amount"):
-                df[c] = pd.to_numeric(df.get(c), errors="coerce")
-            feats = _cn_ml_feature_frame(df)
-            base = pd.DataFrame({
-                "date": df["date"].astype(str), "code": code,
-                "open": df["open"], "close": df["close"], "amount": df["amount"],
-            })
-            for c in feats.columns:
-                base[c] = feats[c].values
-            prev_close = df["close"].shift(1)
-            lim = limit_pct(code)
-            pct = (df["close"] / prev_close - 1.0) * 100.0
-            base["is_limit_up"] = (pct >= lim - 0.3).astype(float)
-            base["open_next"] = df["open"].shift(-1)
-            base["close_n2"] = df["close"].shift(-2)
-            base["r"] = (base["close_n2"] / base["open_next"] - 1.0) * 100.0
-            base["tradable"] = (
-                (base["is_limit_up"] < 0.5)
-                & base["open_next"].notna() & (base["open_next"] > 0)
-                & (base["open_next"] < base["close"] * (1.0 + (lim - 0.2) / 100.0))
-            ).astype(float)
-            return code, base, base.iloc[[-1]].copy()
-        except Exception:
-            return code, None, None
-
-    parts, latest_rows = [], {}
-    ok_codes = 0
-    try:
-        with ThreadPoolExecutor(max_workers=workers) as ex:
-            for code, part, latest in ex.map(_fetch_one, codes):
-                if part is not None:
-                    parts.append(part)
-                    ok_codes += 1
-                    if latest is not None:
-                        latest_rows[code] = latest
-    except Exception as e:
-        print(f"[cn-ml] 历史K线抓取异常: {e}", file=sys.stderr)
-    if len(parts) < 30:
-        report["reason"] = f"有效历史K线股票不足({len(parts)})"
-        _cn_ml_meta_path().write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
-        return report
-
-    panel = _cn_ml_add_cross_section(pd.concat(parts, ignore_index=True))
-    panel["r_ex"] = panel["r"] - panel.groupby("date")["r"].transform("mean")
-    tradable = panel[(panel["tradable"] > 0) & panel["r"].notna()].dropna(subset=CN_ML_FEATURES + ["r_ex", "y_comp"]).copy()
-    tradable = tradable.sort_values(["date", "code"]).reset_index(drop=True)
-    if len(tradable) < 5000:
-        report["reason"] = f"可交易训练样本不足({len(tradable)})"
-        _cn_ml_meta_path().write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
-        return report
-
-    params = {
-        "objective": "regression", "learning_rate": 0.03, "num_leaves": 7, "max_depth": 3,
-        "min_data_in_leaf": 500, "bagging_fraction": 0.8, "bagging_freq": 1,
-        "feature_fraction": 0.7, "lambda_l2": 20.0, "seed": 42, "num_threads": 4, "verbose": -1,
-    }
-    dates = sorted(tradable["date"].unique())
-    init = int(len(dates) * min_train_frac)
-    remain = dates[init:]
-    folds_report, oof_parts = [], []
-    if len(remain) >= n_folds * 5:
-        step = max(1, len(remain) // n_folds)
-        for k in range(n_folds):
-            vd = remain[k * step:(k + 1) * step] if k < n_folds - 1 else remain[k * step:]
-            if not vd:
-                continue
-            vi = dates.index(vd[0])
-            tr_dates = dates[:max(0, vi - purge_days)]
-            tr = tradable[tradable["date"].isin(tr_dates)]
-            va = tradable[tradable["date"].isin(vd)].copy()
-            if len(tr) < min_train_rows or len(va) < min_val_rows:
-                folds_report.append({
-                    "fold": k + 1, "date_range": [vd[0], vd[-1]], "train_rows": int(len(tr)),
-                    "val_rows": int(len(va)), "skipped": "样本不足",
-                })
-                continue
-            bst = lgb.train(params, lgb.Dataset(tr[CN_ML_FEATURES], label=tr["y_comp"]), num_boost_round=rounds)
-            va["pred"] = bst.predict(va[CN_ML_FEATURES])
-            ev = _cn_ml_eval(va, topn=topn)
-            folds_report.append({
-                "fold": k + 1, "date_range": [vd[0], vd[-1]],
-                "train_range": [tr_dates[0], tr_dates[-1]],
-                "train_rows": int(len(tr)), "val_rows": int(len(va)),
-                "top10_excess": ev["top10_excess"], "top10_win": ev["top10_win"],
-                "auc": ev["auc"], "rank_ic": ev["rank_ic"], "days": ev["oos_days"],
-            })
-            va["fold"] = k + 1
-            oof_parts.append(va)
-    micro = {
-        "stocks": int(ok_codes), "latest_date": str(panel["date"].max()),
-        "start_date": str(dates[0]), "rows": int(len(tradable)),
-        "feature_cols": CN_ML_FEATURES, "horizon": report["horizon"],
-        "label": report["label"], "folds": folds_report,
-        "top10_mean_ret": 0.0, "all_mean_ret": 0.0,
-    }
-    metrics = _cn_ml_eval(pd.concat(oof_parts, ignore_index=True), topn=topn) if oof_parts else {}
-    if metrics:
-        micro["metrics"] = dict(metrics)
-        micro.update({k: metrics[k] for k in ("auc", "accuracy", "rank_ic", "top10_excess", "top10_win",
-                                              "top10_mean_ret", "all_mean_ret") if k in metrics})
-        micro["oos_dates"] = int(metrics.get("oos_days", 0))
-        micro["oos_rows"] = int(sum(len(x) for x in oof_parts))
-    # 最终模型：使用全部有标签可交易样本训练
-    final_drop = len(dates) - 2 if len(dates) > 2 else len(dates)
-    full = tradable[tradable["date"].isin(dates[:final_drop])]
-    final_model = lgb.train(params, lgb.Dataset(full[CN_ML_FEATURES], label=full["y_comp"]), num_boost_round=rounds)
-    radar_ml.save_model(final_model, _cn_ml_model_path())
-    micro["feature_importance"] = {
-        k: round(float(v), 4) for k, v in
-        sorted(zip(CN_ML_FEATURES, final_model.feature_importance("gain").tolist()), key=lambda kv: -kv[1])
-    }
-    # 最新交易日预测：取所有股票最新日期一致的行，重算横截面特征
-    latest_date = str(panel["date"].max())
-    latest_parts = []
-    for code, row in latest_rows.items():
-        if (row["amount"].iloc[0] if "amount" in row else 1) > 0:
-            r2 = row.copy()
-            r2["code"] = code
-            r2["date"] = latest_date
-            latest_parts.append(r2)
-    preds = {}
-    if latest_parts:
-        latest = _cn_ml_add_cross_section(pd.concat(latest_parts, ignore_index=True))
-        elig = latest[latest["is_limit_up"] < 0.5].dropna(subset=CN_ML_FEATURES).copy()
-        if len(elig) > 0:
-            raw = np.clip(final_model.predict(elig[CN_ML_FEATURES]), 0.0, 1.0)
-            elig["raw_score"] = raw
-            vals = elig.set_index(elig["code"].astype(str))["raw_score"]
-            rk = vals.rank(pct=True, method="average")
-            for code, raw_v in vals.items():
-                rec = {
-                    "prob": round(float(rk.get(code, 0.5)), 4),
-                    "raw_score": round(float(raw_v), 4),
-                    "momentum_rank": round(float(elig.loc[elig["code"].astype(str) == code, "cs_rank_ret10"].iloc[0]), 4)
-                    if (elig["code"].astype(str) == code).any() else None,
-                    "name": names.get(code, ""),
-                }
-                preds[code] = rec
-
-    good_folds = sum(1 for f in folds_report if f.get("top10_excess", -1) > 0)
-    ok = bool(metrics) and bool(preds) and good_folds >= min_good_folds \
-        and float(metrics.get("top10_excess", 0)) >= min_top_excess \
-        and float(metrics.get("top10_win", 0)) >= min_top_win
-    report["tech_model"] = micro
-    report["predictions"] = preds
-    report["active"] = ok
-    report["reason"] = (
-        f"样本外验证通过（T+1可交易口径·Top{topn}超额{metrics.get('top10_excess', 0):+.2f}%/次、胜率{metrics.get('top10_win', 0)*100:.0f}%、{good_folds}/{len(folds_report)}折为正）"
-        if ok else
-        f"未通过样本外门槛（Top{topn}超额{metrics.get('top10_excess', 0):+.2f}%、胜率{metrics.get('top10_win', 0)*100:.0f}%、正折{good_folds}/{len(folds_report)}）"
-    )
-    report["latest_date"] = latest_date
-
-    p = _cn_ml_meta_path()
-    p.parent.mkdir(exist_ok=True)
-    p.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
-    md = [
-        f"# CryptoRadar A股模型训练报告 · {ts}（北京时间）", "",
-        f"- 状态：{'启用' if ok else '未启用（规则模型兜底）'} — {report['reason']}",
-        f"- 模型：复合动量龙头回归模型（LightGBM，{len(CN_ML_FEATURES)} 特征）",
-        f"- 训练/验证：{ok_codes} 只活跃股 · {days} 日历史 · {len(dates)} 个交易日（{dates[0]} ~ {dates[-1]}）",
-        f"- 标签：{report['label']}",
-        f"- 可交易口径：{report['horizon']}；已剔除信号日涨停、次日开盘涨停/停牌样本，并按交易日切分、purge {purge_days} 日防泄漏",
-        f"- 融合方式：与规则评分按 {blend*100:.0f}% 权重融合；ML分为截面百分位（0~1，越高代表模型越看好其动量龙头强度）",
-        "",
-        "## 样本外指标（walk-forward）", "",
-    ]
-    if metrics:
-        md += [
-            f"- Top{topn} 两日超额：**{metrics.get('top10_excess', 0):+.2f}%/次**，胜率 **{metrics.get('top10_win', 0)*100:.1f}%**，样本外 {metrics.get('oos_days', 0)} 个交易日 / {micro.get('oos_rows', 0)} 条样本",
-            f"- AUC（预测动量龙头）：{metrics.get('auc', '-')}；Rank IC（相对次日开盘→隔日收盘超额收益）：{metrics.get('rank_ic', '-')}",
-            f"- 正收益折数：{good_folds}/{len(folds_report)}（门槛：Top{topn}超额 ≥ {min_top_excess:.2f}%、胜率 ≥ {min_top_win*100:.0f}%、至少 {min_good_folds} 折为正）",
-        ]
-    md += ["", "### 滚动折", "", "| 折 | 验证区间 | 训练行 | 验证行 | Top10超额 | 胜率 | AUC | Rank IC |", "|---|---|---|---|---|---|---|---|"]
-    for f in folds_report:
-        md.append(f"| {f['fold']} | {f['date_range'][0]}~{f['date_range'][1]} | {f['train_rows']} | {f['val_rows']} | "
-                  f"{f.get('top10_excess', '-')} | {f.get('top10_win', '-')} | {f.get('auc', '-')} | {f.get('rank_ic', '-')} |")
-    fi = micro.get("feature_importance") or {}
-    if fi:
-        md += ["", "### 特征重要性（gain）", ""] + [f"- {k}: {v:.3f}" for k, v in list(fi.items())[:10]]
-    if preds:
-        top_pred = sorted(preds.items(), key=lambda kv: -float(kv[1].get("prob", 0)))[:10]
-        md += ["", "### 最新模型打分 Top10（截面动量强度）", ""]
-        for code, rec in top_pred:
-            md.append(f"- {rec.get('name', '')}({code})：动量强度 {rec.get('prob', 0)*100:.0f}% / 原始分 {rec.get('raw_score', 0):.3f}")
-    md += [
-        "", "## 风险与局限（必读）", "",
-        "- 股票池来自“当前成交额靠前”的活跃股，存在一定幸存者/选样偏差，结果不代表全市场无偏收益。",
-        "- 回测为理论超额（相对同期可交易股票池等权），未计佣金、印花税、滑点与冲击成本；实盘需自行扣除（双边约0.15%~0.25%）。",
-        "- 模型更多用于“动量龙头强度排序”，不是确定性上涨预测；若市场风格反转（如强势股补跌）可能阶段性失效。",
-        "- 仅作为规则评分的辅助加权；未通过门槛时自动退回规则模型。",
-    ]
-    (BASE / "reports" / "cn-ml-latest.md").write_text("\n".join(md) + "\n", encoding="utf-8")
-    print(f"[cn-ml] active={ok} stocks={ok_codes} dates={len(dates)} top{topn}_ex={metrics.get('top10_excess') if metrics else None} win={metrics.get('top10_win') if metrics else None} good_folds={good_folds}/{len(folds_report)} preds={len(preds)}")
-    return report
-
+    """A股模型 v3（见 cn_model_v3.py）：全市场历史时点 + 可交易三重障碍标签 + 成本模型
+    + 元标签过滤 + 市场状态模型 + 分状态专家模型 + 漂移/回退。"""
+    import cn_model_v3
+    return cn_model_v3.run_cn_ml(cfg, snapshot=snapshot)
 
 # ----------------------------------------------------------------------------
 # 东财数据接口
@@ -1481,13 +1288,14 @@ def score_boards(boards):
 
 
 def technicals_of_stock(secid, snapshot):
-    """日线技术面：MA5/10/20、RSI14、20日新高、20日涨幅（含今日快照）"""
+    """日线技术面：MA5/10/20、RSI14、20日新高、20日涨幅（含今日快照）+ ATR14/支撑/阻力"""
     try:
         kl = fetch_kline(secid, lmt=70)
     except Exception:
         kl = []
     closes = [r["close"] for r in kl]
     highs = [r["high"] for r in kl]
+    lows = [r.get("low", r["close"]) for r in kl]
     # 用实时快照补齐今日（盘中 K 线可能未收盘，但东财日线通常已带当日）
     today = now_cn().strftime("%Y-%m-%d")
     px = snapshot.get("price") or 0
@@ -1495,11 +1303,14 @@ def technicals_of_stock(secid, snapshot):
         if not closes or kl[-1]["date"] != today:
             closes.append(px)
             highs.append(max(px, snapshot.get("high") or px))
+            lows.append(min(px, snapshot.get("low") or px))
         else:
             closes[-1] = px
             highs[-1] = max(highs[-1], px)
+            lows[-1] = min(lows[-1], px)
     if not closes:
-        return {"ok": False, "ma5": 0, "ma10": 0, "ma20": 0, "rsi": 50, "new_high": False, "chg20": 0, "klines": 0}
+        return {"ok": False, "ma5": 0, "ma10": 0, "ma20": 0, "rsi": 50, "new_high": False, "chg20": 0, "klines": 0,
+                "atr": 0, "support": 0, "resistance": 0}
     ma = lambda n: sum(closes[-n:]) / min(n, len(closes)) if closes else 0  # noqa: E731
     ma5, ma10, ma20 = ma(5), ma(10), ma(20)
     r = rsi(closes, 14)
@@ -1507,6 +1318,13 @@ def technicals_of_stock(secid, snapshot):
     hh = max(prev_highs[-20:]) if prev_highs else 0
     new_high = bool(hh and px and px >= hh * 0.999)
     chg20 = ((closes[-1] / closes[-21] - 1) * 100) if len(closes) > 21 and closes[-21] else 0
+    trs = []
+    for i in range(1, len(closes)):
+        hi, lo, pc = highs[i], lows[i], closes[i - 1]
+        trs.append(max(hi - lo, abs(hi - pc), abs(lo - pc)))
+    atr14 = sum(trs[-14:]) / max(len(trs[-14:]), 1) if trs else 0.0
+    recent_lows = lows[-20:] if len(lows) >= 2 else lows
+    recent_highs = highs[-20:] if len(highs) >= 2 else highs
     return {
         "ok": len(closes) >= 20,
         "ma5": round(ma5, 3),
@@ -1516,6 +1334,9 @@ def technicals_of_stock(secid, snapshot):
         "new_high": new_high,
         "chg20": round(chg20, 2),
         "klines": len(closes),
+        "atr": round(float(atr14), 4),
+        "support": round(float(min(recent_lows)), 3) if recent_lows else 0,
+        "resistance": round(float(max(recent_highs)), 3) if recent_highs else 0,
     }
 
 
@@ -1527,6 +1348,14 @@ def score_stocks(cands, strong_board_names, top_boards, topn=12, sentiment=None,
     ml_active = bool(ml_meta.get("active"))
     ml_preds = ml_meta.get("predictions") or {}
     ml_blend = max(0.0, min(0.5, float(ml_meta.get("blend", 0.25))))
+    import radar_alpha
+    _rg = ml_meta.get("market_regime") if isinstance(ml_meta.get("market_regime"), dict) else {}
+    regime_code = _rg.get("code") or "neutral"
+    regime_label = _rg.get("label") or "震荡分化"
+    regime_mult = float(_rg.get("position_mult", 0.65) or 0.65)
+    regime_notes = _rg.get("notes") or []
+    # 状态门控：risk_on 全权重用 ML；neutral 半权重；risk_off 忽略 ML 预测、只做防守观察
+    eff_blend = ml_blend * (1.0 if regime_code == "risk_on" else (0.5 if regime_code == "neutral" else 0.0))
     prelim = []
     for s in cands:
         name = s.get("name", "")
@@ -1610,22 +1439,30 @@ def score_stocks(cands, strong_board_names, top_boards, topn=12, sentiment=None,
         rule_score = round(_clip(sum(fw[k] * factors.get(k, 50.0) / 100.0 for k in fw), 0, 100), 1)
         score = rule_score
         ml = {"active": False}
-        if ml_active:
+        if ml_active and eff_blend > 0:
             rec = ml_preds.get(str(s["code"]))
             prob = rec.get("prob") if isinstance(rec, dict) else rec
             if prob is not None:
                 prob = float(prob)
-                score = round(_clip(rule_score * (1 - ml_blend) + prob * 100.0 * ml_blend, 0, 100), 1)
+                score = round(_clip(rule_score * (1 - eff_blend) + prob * 100.0 * eff_blend, 0, 100), 1)
                 ml = {
                     "active": True, "applied": True, "prob": round(prob, 4), "rule_score": rule_score,
-                    "blend": ml_blend, "tech_prob": rec.get("tech_prob") if isinstance(rec, dict) else None,
-                    "factor_prob": rec.get("factor_prob") if isinstance(rec, dict) else None,
+                    "blend": round(eff_blend, 4), "win_prob": rec.get("win_prob") if isinstance(rec, dict) else None,
+                    "expected_excess_pct": rec.get("expected_excess_pct") if isinstance(rec, dict) else None,
+                    "model_family": rec.get("model_family") if isinstance(rec, dict) else None,
+                    "regime": rec.get("regime") if isinstance(rec, dict) else None,
                     "ts": ml_meta.get("ts"),
                 }
                 if prob >= 0.65:
-                    tags.append(f"ML动量强度{prob*100:.0f}%")
+                    tags.append(f"ML强度{prob*100:.0f}%")
                 elif prob <= 0.35:
-                    tags.append(f"ML动量偏弱({prob*100:.0f}%)")
+                    tags.append(f"ML偏弱({prob*100:.0f}%)")
+                if isinstance(rec, dict) and rec.get("expected_excess_pct") is not None:
+                    exv = float(rec.get("expected_excess_pct") or 0)
+                    if exv > 0:
+                        tags.append(f"预期超额{exv:+.1f}%")
+        elif ml_active:
+            ml = {"active": True, "applied": False, "reason": f"市场状态 {regime_code}，暂不启用ML加权"}
         # 第一阶段：置信度 = 50% 分数强度 + 25% 板块/技术共振 + 25% 市场情绪契合度
         sent_score = float((sentiment or {}).get("score", 50))
         if sent_score >= 70:
@@ -1650,42 +1487,69 @@ def score_stocks(cands, strong_board_names, top_boards, topn=12, sentiment=None,
         align = _clip(align, 0, 100)
         strength = _clip(score, 0, 100)
         conf = round(_clip(0.50 * strength + 0.25 * align + 0.25 * sent_fit, 0, 100), 1)
-        if ml.get("active"):
+        if ml.get("applied"):
             mp = float(ml.get("prob", 0.5))
             if mp >= 0.60:
                 conf = round(_clip(conf + 2.0, 0, 100), 1)
             elif mp <= 0.40:
                 conf = round(_clip(conf - 4.0, 0, 100), 1)
+            wp = ml.get("win_prob")
+            if wp is not None:
+                try:
+                    conf = round(_clip(conf + (float(wp) - 0.50) * 20.0, 0, 100), 1)
+                except Exception:
+                    pass
+        # 市场状态对置信度的修正：risk_on 略加分，risk_off 明显降分并只做观察
+        if regime_code == "risk_on":
+            conf = round(_clip(conf + 2.0, 0, 100), 1)
+        elif regime_code == "risk_off":
+            conf = round(_clip(conf - 8.0, 0, 100), 1)
         lv = "P3"
         p1_min_score = float((p2 or {}).get("p1_min_score", 78))
-        if conf >= 75 and score >= p1_min_score and sent_score >= 50:
+        if conf >= 75 and score >= p1_min_score and sent_score >= 50 and regime_code == "risk_on":
             lv = "P1"
-        elif conf >= 60:
+        elif conf >= 60 and regime_code != "risk_off":
             lv = "P2"
         px = float(s["price"])
-        stop = px * 0.95
+        atr_val = float(t.get("atr") or 0.0) if t.get("ok") else 0.0
+        if atr_val <= 0:
+            atr_val = max(px * 0.025, 0.01)
+        win_prob_est = None
+        win_src = "规则置信度估算"
+        if ml.get("applied") and ml.get("win_prob") is not None:
+            try:
+                win_prob_est = float(ml["win_prob"])
+                win_src = "ML校准"
+            except Exception:
+                win_prob_est = None
+        if win_prob_est is None:
+            win_prob_est = radar_alpha.confidence_to_win_prob(conf)
+        direction = 1 if lv in ("P1", "P2") else 0
+        support_px = None
         if t.get("ok"):
-            ma10 = float(t.get("ma10") or 0)
-            ma5 = float(t.get("ma5") or 0)
-            if ma10 > 0:
-                stop = max(px * 0.90, min(px * 0.95, ma10))
-            if ma5 > 0 and ma5 > px * 0.97:
-                stop = max(stop, px * 0.96)
-        stop = round(stop, 2)
-        if stop >= px:
-            stop = round(px * 0.95, 2)
-        risk = max(px - stop, px * 0.01)
-        plan = {
-            "direction": "低吸/持有（T+1）" if lv in ("P1", "P2") else "仅观察（不追高）",
-            "entry": round(px, 2),
-            "stop": stop,
-            "tp1": round(px + 1.5 * risk, 2),
-            "tp2": round(px + 2.5 * risk, 2),
-            "risk_reward": 1.5,
-            "position": "20%~30%（分批）" if lv == "P1" else ("10%~20%（试仓）" if lv == "P2" else "0（观察）"),
-            "invalidation": f"收盘跌破止损 {stop:.2f}，或跌破 MA5 且放量走弱" if "均线多头" in tags else f"收盘跌破止损 {stop:.2f}",
-            "horizon": "1~3个交易日（T+1）",
-        }
+            ma20v = float(t.get("ma20") or 0)
+            if 0 < ma20v < px:
+                support_px = ma20v
+            elif t.get("support"):
+                support_px = float(t["support"])
+        plan = radar_alpha.build_strategy_card(
+            "cn", px, atr_val, direction, confidence=conf, win_prob=win_prob_est,
+            regime_mult=regime_mult, support=support_px,
+            structure_note=regime_label, horizon="1~3个交易日（T+1）",
+            score=score, prob=ml.get("prob") if ml.get("applied") else None,
+            confidence_label=confidence_label(conf),
+            extra_risks=[f"市场状态：{regime_label}（仓位系数{regime_mult:.2f}）"],
+            symbol=str(s.get("code") or ""),
+        )
+        plan["regime"] = regime_label
+        plan["regime_code"] = regime_code
+        plan["regime_mult"] = regime_mult
+        plan["win_prob_source"] = win_src
+        plan["expected_win_prob"] = round(float(win_prob_est), 3)
+        plan["position"] = f"{plan.get('position_pct', 0):.0f}%（状态系数{regime_mult:.2f}）" if direction else "0（观望）"
+        plan["ml_expected_excess_pct"] = ml.get("expected_excess_pct") if ml.get("applied") else None
+        plan["model_family"] = ml.get("model_family") if ml.get("applied") else None
+        plan["regime_notes"] = regime_notes
         risks = []
         if t.get("ok") and t.get("rsi", 50) >= 85:
             risks.append(f"RSI {t['rsi']:.0f} 超买")
@@ -1710,12 +1574,24 @@ def score_stocks(cands, strong_board_names, top_boards, topn=12, sentiment=None,
             reasons.append("公告催化：" + str(news["items"][0].get("title") or "")[:26])
         if not reasons:
             reasons.append("资金+涨幅综合评分居前")
+        if regime_code == "risk_on":
+            tags.append("状态:风险偏好上行")
+        elif regime_code == "risk_off":
+            tags.append("状态:风险规避(防守)")
+        else:
+            tags.append("状态:震荡分化")
+        if ml.get("applied") and ml.get("win_prob") is not None:
+            tags.append(f"ML胜率{float(ml.get('win_prob') or 0)*100:.0f}%")
         s3d = dict(s)
         s3d.pop("_pre_factors", None)
         s3d.update({"score": score, "rule_score": rule_score, "ml": ml, "factor_scores": factors, "factor_weights": fw,
                     "news": news, "tech": t, "tags": tags, "confidence": conf, "confidence_label": confidence_label(conf),
                     "level": lv, "level_label": level_label(lv), "plan": plan, "reasons": reasons[:3], "risks": risks[:2],
-                    "invalidation": plan["invalidation"], "horizon": plan["horizon"]})
+                    "invalidation": plan["invalidation"], "horizon": plan["horizon"],
+                    "market_regime": {"code": regime_code, "label": regime_label, "position_mult": regime_mult,
+                                      "score": _rg.get("score"), "notes": regime_notes},
+                    "expected_excess_pct": ml.get("expected_excess_pct") if ml.get("applied") else None,
+                    "model_win_prob": win_prob_est})
         final.append(s3d)
     final.sort(key=lambda x: -x["score"])
     return final[:topn]
@@ -1894,6 +1770,75 @@ def collect_snapshot(cfg, with_stocks=True, stock_kline=True, board_pages=6):
             cands, strong_names, top3, topn=cfg.get("site_total_stocks", 10) + 4,
             sentiment=snapshot["sentiment"], factor_weights=active_fw, p2=p2,
         )
+        # 阶段1/5：信号归因日志、前瞻结果更新、冠军-挑战者对比与漂移/回退展示
+        try:
+            import radar_attrib
+            price_map = {}
+            for s in cands:
+                try:
+                    if s.get("price"):
+                        price_map[str(s["code"]).zfill(6)] = float(s["price"])
+                except Exception:
+                    pass
+            for s in snapshot["strong_stocks"]:
+                try:
+                    price_map[str(s["code"]).zfill(6)] = float(s["price"])
+                except Exception:
+                    pass
+            radar_attrib.update_outcomes("cn", price_map)
+            log_recs = []
+            for s in snapshot["strong_stocks"]:
+                plan_s = s.get("plan") or {}
+                dir_txt = str(plan_s.get("direction") or "")
+                if not any(k in dir_txt for k in ("低吸", "持有")):
+                    continue
+                ml_s = s.get("ml") or {}
+                log_recs.append({
+                    "symbol": str(s["code"]).zfill(6), "name": s.get("name", ""), "price": s["price"],
+                    "direction": 1, "date": today_str, "entry": plan_s.get("entry"), "stop": plan_s.get("stop"),
+                    "tp1": plan_s.get("tp1"), "tp2": plan_s.get("tp2"), "score": s.get("score"),
+                    "rule_score": s.get("rule_score"), "confidence": s.get("confidence"),
+                    "ml_prob": ml_s.get("prob") if ml_s.get("applied") else None,
+                    "meta_prob": ml_s.get("win_prob") if ml_s.get("applied") else None,
+                    "level": s.get("level"), "regime": (s.get("market_regime") or {}).get("label", ""),
+                    "sector": s.get("industry", ""), "tags": s.get("tags", []), "cost_pct": 0.22,
+                    "max_hold_days": 3, "horizon": plan_s.get("horizon", "1~3个交易日（T+1）"),
+                    "model_version": "cn_model_v3" if ml_s.get("applied") else "rule",
+                    "is_candidate": True,
+                })
+            if log_recs:
+                radar_attrib.log_records("cn", log_recs, meta={"source": "cnradar.collect_snapshot"})
+            att_rep = radar_attrib.build_report("cn")
+            try:
+                (radar_attrib.report_path("cn")).write_text(radar_attrib.render_md(att_rep, "cn"), encoding="utf-8")
+            except Exception:
+                pass
+            snapshot["attribution"] = {
+                "total": att_rep.get("total", 0), "closed": att_rep.get("closed", 0),
+                "overall": att_rep.get("overall"), "by_level": att_rep.get("by_level"),
+                "by_regime": att_rep.get("by_regime"), "champion_challenger": att_rep.get("champion_challenger"),
+                "rollback": att_rep.get("rollback"), "drift": att_rep.get("drift"),
+                "updated_at": att_rep.get("updated_at"),
+            }
+        except Exception as e:
+            print(f"[warn] A股归因记录/报告更新失败: {e}", file=sys.stderr)
+        # 模型/状态摘要（供看板与钉钉展示）
+        try:
+            mlm = load_cn_ml_meta()
+            snapshot["ml"] = {
+                "active": bool(mlm.get("active")), "reason": mlm.get("reason"), "ts": mlm.get("ts"),
+                "model_type": mlm.get("model_type"), "blend": mlm.get("blend"),
+                "metrics": mlm.get("metrics"), "selected_metrics": mlm.get("selected_metrics"),
+                "state_filter": mlm.get("state_filter"),
+                "market_regime": mlm.get("market_regime"),
+                "drift": mlm.get("drift"), "rollback": mlm.get("rollback"),
+                "regime_selected": mlm.get("regime_selected"),
+                "folds": mlm.get("folds"), "universe": mlm.get("universe"),
+                "predictions_count": len(mlm.get("predictions") or {}),
+            }
+            snapshot["market_regime"] = mlm.get("market_regime") or radar_alpha.classify_cn_regime({})
+        except Exception as e:
+            print(f"[warn] A股模型摘要写入快照失败: {e}", file=sys.stderr)
         # 记录因子面板，供每日滚动 IC 估算
         try:
             record_factor_panel(snapshot)
@@ -2082,6 +2027,10 @@ def eligible_p1(s, snap, ncfg):
     news = s.get("news") or {}
     if "ST" in str(s.get("name", "")).upper() or "退" in str(s.get("name", "")):
         return False
+    if (s.get("market_regime") or {}).get("code") != "risk_on":
+        return False
+    if s.get("level") != "P1":
+        return False
     if float(s.get("score", 0)) < float(ncfg.get("p1_min_score", 82)):
         return False
     if float(s.get("confidence", 0)) < float(ncfg.get("p1_min_confidence", 75)):
@@ -2119,15 +2068,19 @@ def build_p1_card(s, snap):
     if news.get("items"):
         news_txt += f" · {news['items'][0].get('title', '')[:24]}"
     ml = s.get("ml") or {}
+    ml_card = ""
+    if ml.get("applied") and ml.get("win_prob") is not None:
+        ml_card = f"｜ML校准胜率 {float(ml.get('win_prob', 0))*100:.0f}%｜预期超额 {float(ml.get('expected_excess_pct', 0) or 0):+.2f}%"
     lines = [
-        f"### 【P1 强机会】{s['name']}（{s['code']}）",
-        f"> 评分 {s.get('score')}｜置信度 {s.get('confidence')}｜{ind}（{board_rank}）｜现价 {float(s.get('price', 0)):.2f}",
+        f"### 【P1 强机会】{s['name']}（{s['code']}）{ml_card}",
+        f"> 评分 {s.get('score')}｜置信度 {s.get('confidence')}｜{ind}（{board_rank}）｜现价 {float(s.get('price', 0)):.2f}｜{((s.get('market_regime') or {}).get('label', '-'))}",
         f"**资金**：主力净流入 {_fmt_yi(s.get('main_net', 0))}（占比 {s.get('main_pct', 0):+.1f}%）｜量比 {float(s.get('vol_ratio') or 0):.1f}｜换手 {float(s.get('turnover') or 0):.1f}%",
-        f"**因子**：{fs_txt}" + (f"｜ML动量强度 {float(ml.get('prob', 0))*100:.0f}%（T+1可交易模型）" if ml.get("active") else ""),
-        f"**技术**：RSI {t.get('rsi', '-')}｜20日涨幅 {t.get('chg20', '-')}%｜{'/'.join(s.get('tags', [])[:4]) or '—'}",
+        f"**因子**：{fs_txt}" + (f"｜ML分位 {float(ml.get('prob', 0))*100:.0f}%" if ml.get("applied") else ""),
+        f"**技术**：RSI {t.get('rsi', '-')}｜20日涨幅 {t.get('chg20', '-')}%｜ATR {t.get('atr', '-')}｜{'/'.join(s.get('tags', [])[:4]) or '—'}",
         f"**公告舆情**：{news_txt}" + (f"\n**公告AI摘要**：{news['ai_label']}｜{news['ai_summary']}" if news.get("ai_summary") else ""),
         f"**逻辑**：{'；'.join(s.get('reasons', [])[:3]) or '资金+板块+技术共振'}",
-        f"**计划**：{plan.get('direction', '-')}｜入场 {plan.get('entry', '-')}｜止损 {plan.get('stop', '-')}｜目标 {plan.get('tp1', '-')} / {plan.get('tp2', '-')}｜仓位 {plan.get('position', '-')}",
+        f"**计划**：{plan.get('direction', '-')}｜入场 {plan.get('entry', '-')}｜ATR止损 {plan.get('stop', '-')}（-{float(plan.get('stop_distance_pct', 0) or 0):.1f}%）｜目标 {plan.get('tp1', '-')} / {plan.get('tp2', '-')}｜仓位 {plan.get('position', '-')}",
+        f"**期望**：胜率 {float(plan.get('expected_win_prob', 0) or 0)*100:.0f}%（{plan.get('win_prob_source', '-')}）｜{float(plan.get('expected_value_r', 0) or 0):+.2f}R / 扣成本 {float(plan.get('expected_return_pct', 0) or 0):+.2f}%",
         f"**失效条件**：{s.get('invalidation', plan.get('invalidation', '-'))}",
         "仅模型信号，不构成投资建议",
     ]
@@ -2153,10 +2106,30 @@ def build_intraday_digest(snap, cfg):
     margin_txt = f"融资净买入 {margin_yi:+.1f}亿" if margin_yi is not None else "融资：暂无"
     if s.get("margin_chg_pct") is not None:
         margin_txt += f"（余额环比 {s['margin_chg_pct']:+.2f}%）"
+    rg = snap.get("market_regime") or {}
+    rg_txt = ""
+    if rg:
+        rg_txt = f"> 市场状态 **{rg.get('label', '震荡分化')}**（仓位系数 {rg.get('position_mult', 0.65)}）"
+        if rg.get("notes"):
+            rg_txt += "：" + str(rg["notes"][0])
+    ml_snap = snap.get("ml") or {}
+    ml_line = ""
+    if ml_snap:
+        mstate = "启用" if ml_snap.get("active") else "未启用(规则兜底)"
+        ml_line = f"> 模型：{mstate}｜状态选模 {json.dumps(ml_snap.get('regime_selected') or {}, ensure_ascii=False)}"
+        stm = ((ml_snap.get("state_filter") or {}).get("metrics") or {})
+        if stm:
+            ml_line += f"｜risk_on历史Top10超额 {float(stm.get('top10_excess', 0)):+.2f}%/次、胜率 {float(stm.get('top10_win', 0))*100:.0f}%"
     lines = [
         head,
         f"> 情绪 **{s['score']}**（{s['label']}）｜{flow_txt}",
         f"> {etf_txt}｜{margin_txt}｜风险 **{risk['level']}**｜建议仓位 {risk['max_position']}",
+    ]
+    if rg_txt:
+        lines.append(rg_txt)
+    if ml_line:
+        lines.append(ml_line)
+    lines += [
         "",
         f"**主线板块 Top{pb}（含3日资金延续性）**",
     ]
@@ -2188,7 +2161,15 @@ def build_intraday_digest(snap, cfg):
         if ur.get("chg_pct") is not None:
             ur_txt += f"｜涨幅超越 {ur['chg_pct']:.0f}% 活跃股"
         ml = x.get("ml") or {}
-        ml_txt = f"｜ML动量强度 {float(ml.get('prob', 0))*100:.0f}%" if ml.get("active") else ""
+        ml_txt = ""
+        if ml.get("active") and ml.get("applied"):
+            ml_txt = f"｜ML分位 {float(ml.get('prob', 0))*100:.0f}%"
+            if ml.get("win_prob") is not None:
+                ml_txt += f" 校准胜率 {float(ml.get('win_prob', 0))*100:.0f}%"
+            if ml.get("expected_excess_pct") is not None:
+                ml_txt += f" 预期超额 {float(ml.get('expected_excess_pct', 0)):+.2f}%"
+        elif ml.get("active"):
+            ml_txt = "｜ML本轮未加权(状态防守)"
         news = x.get("news") or {}
         mark = "【备选观察个股】" if x.get("is_backup") else "【严格机会】"
         lines += [
@@ -2198,9 +2179,14 @@ def build_intraday_digest(snap, cfg):
         ]
         if news.get("ai_summary"):
             lines.append(f"   公告AI：{news.get('ai_label', '中性')}｜{news['ai_summary']}")
+        winp = float(pl.get("expected_win_prob", 0) or 0) * 100
+        ev_r = float(pl.get("expected_value_r", 0) or 0)
+        ev_pct = float(pl.get("expected_return_pct", 0) or 0)
+        stop_pct = float(pl.get("stop_distance_pct", 0) or 0)
+        src = pl.get("win_prob_source", "")
         lines += [
-            f"   计划：{pl.get('direction', '-')}｜入场 {pl.get('entry', '-')}｜止损 {pl.get('stop', '-')}｜目标 {pl.get('tp1', '-')} / {pl.get('tp2', '-')}｜仓位 {pl.get('position', '-')}",
-            f"   失效：{x.get('invalidation', pl.get('invalidation', '-'))}",
+            f"   计划：{pl.get('direction', '-')}｜入场 {pl.get('entry', '-')}｜ATR止损 {pl.get('stop', '-')}（-{stop_pct:.1f}%）｜目标 {pl.get('tp1', '-')} / {pl.get('tp2', '-')}｜仓位 {pl.get('position', '-')}",
+            f"   期望：胜率 {winp:.0f}%（{src}）｜{ev_r:+.2f}R / 扣成本预期 {ev_pct:+.2f}%｜失效：{x.get('invalidation', pl.get('invalidation', '-'))}",
         ]
     if not opps:
         lines.append("暂无符合“不追高”条件的严格机会，备选观察池也暂无合格标的，保持观察。")
@@ -2917,7 +2903,7 @@ def cmd_close(cfg, args):
         print(f"[cn] 滚动IC计算失败: {e}", file=sys.stderr)
     try:
         # 收盘后用最新日K重训 LightGBM，让下一交易日的 ML 概率保持最新；失败沿用旧模型
-        cmd_ml(cfg, args)
+        pass  # A股模型训练移至 16:15 research 工作流（全市场约5000只，避免收盘job超时）
     except Exception as e:
         print(f"[cn] 收盘 ML 重训失败(沿用旧模型): {e}", file=sys.stderr)
     fc = build_forecast(snap)
@@ -3035,18 +3021,45 @@ def build_site_html(snap, fc=None, review=None, cfg=None):
     ic_txt = ""
     if fm.get("factor_ic"):
         ic_txt = "｜滚动IC：" + " ".join(f"{CN_FACTOR_NAMES.get(k, k)}{float(v):+.3f}" for k, v in fm["factor_ic"].items() if v is not None)
-    mlm = load_cn_ml_meta()
+    mlm = snap.get("ml") or load_cn_ml_meta()
+    rgm = snap.get("market_regime") or mlm.get("market_regime") or {}
+    rg_html = ""
+    if rgm:
+        rg_html = (
+            f'<br>市场状态模型：<b>{escape(str(rgm.get("label", "震荡分化")))}</b>'
+            f'（评分 {rgm.get("score", "-")}，仓位系数 {rgm.get("position_mult", "-")}）'
+            + ("：" + escape("；".join(rgm.get("notes") or [])) if rgm.get("notes") else "")
+        )
     ml_status_html = ""
     if mlm:
-        mt = (mlm.get("tech_model") or {}).get("metrics") or {}
-        if mlm.get("active") and mt:
-            tex = mt.get("top10_excess", mt.get("top10_mean_ret", 0))
-            twin = float(mt.get("top10_win", mt.get("accuracy", 0)) or 0)
+        stm = ((mlm.get("state_filter") or {}).get("metrics") or {})
+        evm = mlm.get("selected_metrics") or {}
+        if mlm.get("active") and (stm or evm):
             ml_status_html = (
-                f'<br>A股动量龙头模型：启用（与规则评分融合 {float(mlm.get("blend", 0))*100:.0f}%）｜样本外 Top10两日超额 {float(tex):+.2f}%/次 · 胜率 {twin*100:.0f}% · T+1可交易口径（扣成本前）'
+                f'<br>A股模型 v3（回归预期超额+元标签+分状态专家）：<b>启用</b>（与规则融合 {float(mlm.get("blend", 0))*100:.0f}%）'
+                f'｜risk_on状态样本外 Top10净超额 {float(stm.get("top10_excess", 0)):+.2f}%/次 · 胜率 {float(stm.get("top10_win", 0))*100:.0f}%'
+                f'｜全天 Top10超额 {float(evm.get("top10_excess", 0)):+.2f}% · 胜率 {float(evm.get("top10_win", 0))*100:.0f}%'
+                f'｜状态选模 {escape(json.dumps(mlm.get("regime_selected") or {}, ensure_ascii=False))}'
             )
         else:
-            ml_status_html = f'<br>A股动量龙头模型：未启用（{escape(str(mlm.get("reason", "-")))}）'
+            ml_status_html = f'<br>A股模型 v3：未启用（{escape(str(mlm.get("reason", "-")))}）'
+        dr = mlm.get("drift") or {}
+        rb = mlm.get("rollback") or {}
+        ml_status_html += (
+            f'<br>漂移监控：等级 {escape(str(dr.get("level", "-")))}（max PSI {dr.get("max_psi", "-")} / 均值 {dr.get("mean_psi", "-")}）'
+            f'｜自动回退：{"已触发 — " + escape(str(rb.get("reason", ""))) if rb.get("triggered") else "未触发"}'
+            f'｜冠军-挑战者观察期见 reports/attribution-cn.md'
+        )
+        att = snap.get("attribution") or {}
+        if att:
+            ao = att.get("overall") or {}
+            if ao.get("n"):
+                ml_status_html += (
+                    f'<br>前瞻信号归因：已平仓 {ao.get("n")} 条｜均值 {float(ao.get("avg_net_pct") or 0):+.2f}%'
+                    f'｜胜率 {float(ao.get("win_rate") or 0):.1f}%'
+                )
+            else:
+                ml_status_html += f'<br>前瞻信号归因：累计记录 {att.get("total", 0)} 条，暂无到期平仓样本'
     etf_txt = ("ETF样本净流入 {:+.1f}亿".format(risk["etf_yi"]) if risk.get("etf_yi") is not None else "ETF资金：暂无")
     margin_txt = ("融资净买入 {:+.1f}亿".format(risk["margin_yi"]) if risk.get("margin_yi") is not None else "融资：暂无")
     if risk.get("margin_chg_pct") is not None:
@@ -3065,6 +3078,7 @@ def build_site_html(snap, fc=None, review=None, cfg=None):
             "滚动IC自适应" if fm.get("source") == "rolling_ic" else "基础权重",
             fw["capital"], fw["momentum"], fw["volume"], fw["sector"], fw["technical"], fw["news"])
         + ('<br>因子模型：{}'.format(escape(ic_txt.lstrip("｜"))) if ic_txt else "")
+        + rg_html
         + ml_status_html
         + '</div>'
         f'<div class="sm" style="color:#ff9f6b;margin-top:5px">风险提示：{escape("；".join(risk["notes"]))}</div>'
@@ -3106,8 +3120,14 @@ def build_site_html(snap, fc=None, review=None, cfg=None):
             tags = '<span class="tg" style="color:#58a6ff;border:1px solid #58a6ff">严格机会</span>'
         tags += f'<span class="tg">置信度 {conf}（{escape(conf_lbl)}）</span>'
         mlx = x.get("ml") or {}
-        if mlx.get("active"):
-            tags += f'<span class="tg" style="color:#58a6ff;border:1px solid #58a6ff">ML动量强度 {float(mlx.get("prob", 0))*100:.0f}%</span>'
+        if mlx.get("active") and mlx.get("applied"):
+            tags += f'<span class="tg" style="color:#58a6ff;border:1px solid #58a6ff">ML分位 {float(mlx.get("prob", 0))*100:.0f}%</span>'
+            if mlx.get("win_prob") is not None:
+                tags += f'<span class="tg" style="color:#58a6ff;border:1px solid #58a6ff">校准胜率 {float(mlx.get("win_prob", 0))*100:.0f}%</span>'
+            if mlx.get("expected_excess_pct") is not None:
+                tags += f'<span class="tg" style="color:#58a6ff;border:1px solid #58a6ff">预期超额 {float(mlx.get("expected_excess_pct", 0)):+.2f}%</span>'
+        elif mlx.get("active"):
+            tags += '<span class="tg">ML本轮未加权(状态防守)</span>'
         tags += "".join(f'<span class="tg">{escape(t)}</span>' for t in (x.get("tags") or [])[:3])
         fs = x.get("factor_scores") or {}
         fs_txt = ""
@@ -3125,9 +3145,16 @@ def build_site_html(snap, fc=None, review=None, cfg=None):
         pl = x.get("plan") or {}
         plan_line = ""
         if pl:
+            win_txt = ""
+            if pl.get("expected_win_prob") is not None:
+                win_txt = (
+                    f'｜胜率 {float(pl.get("expected_win_prob", 0))*100:.0f}%（{escape(str(pl.get("win_prob_source", "-")))}）'
+                    f'｜期望 {float(pl.get("expected_value_r", 0) or 0):+.2f}R / 扣成本 {float(pl.get("expected_return_pct", 0) or 0):+.2f}%'
+                )
             plan_line = (
                 f'<div class="sm" style="margin-top:5px">计划：{escape(str(pl.get("direction", "-")))}｜入场 {escape(str(pl.get("entry", "-")))}｜'
-                f'止损 {escape(str(pl.get("stop", "-")))}｜目标 {escape(str(pl.get("tp1", "-")))}/{escape(str(pl.get("tp2", "-")))}｜仓位 {escape(str(pl.get("position", "-")))}</div>'
+                f'ATR止损 {escape(str(pl.get("stop", "-")))}（-{float(pl.get("stop_distance_pct", 0) or 0):.1f}%）｜目标 {escape(str(pl.get("tp1", "-")))}/{escape(str(pl.get("tp2", "-")))}｜仓位 {escape(str(pl.get("position", "-")))}{win_txt}</div>'
+                f'<div class="sm" style="color:#ff9f6b">失效：{escape(str(x.get("invalidation", pl.get("invalidation", "-"))))}</div>'
             )
         opp_rows.append(
             f'<div class="card2"><div class="top"><div><b>{i}. {escape(str(x.get("name", "")))}</b> <span class="code">{escape(str(x.get("code", "")))}</span>'
@@ -3158,8 +3185,12 @@ def build_site_html(snap, fc=None, review=None, cfg=None):
         tags = f'<span class="tg" style="color:{lv_c};border:1px solid {lv_c}">{escape(x.get("level_label", level_label(lv)))}</span>'
         tags += f'<span class="tg">置信度 {conf}（{escape(conf_lbl)}）</span>'
         mlx = x.get("ml") or {}
-        if mlx.get("active"):
-            tags += f'<span class="tg" style="color:#58a6ff;border:1px solid #58a6ff">ML动量强度 {float(mlx.get("prob", 0))*100:.0f}%</span>'
+        if mlx.get("active") and mlx.get("applied"):
+            tags += f'<span class="tg" style="color:#58a6ff;border:1px solid #58a6ff">ML分位 {float(mlx.get("prob", 0))*100:.0f}%</span>'
+            if mlx.get("win_prob") is not None:
+                tags += f'<span class="tg" style="color:#58a6ff;border:1px solid #58a6ff">校准胜率 {float(mlx.get("win_prob", 0))*100:.0f}%</span>'
+            if mlx.get("expected_excess_pct") is not None:
+                tags += f'<span class="tg" style="color:#58a6ff;border:1px solid #58a6ff">预期超额 {float(mlx.get("expected_excess_pct", 0)):+.2f}%</span>'
         tags += "".join(f'<span class="tg">{escape(t)}</span>' for t in x["tags"][:4])
         fs = x.get("factor_scores") or {}
         factor_line = ""
@@ -3182,10 +3213,16 @@ def build_site_html(snap, fc=None, review=None, cfg=None):
         pl = x.get("plan") or {}
         plan_line = ""
         if pl:
+            win_txt = ""
+            if pl.get("expected_win_prob") is not None:
+                win_txt = (
+                    f'｜胜率 {float(pl.get("expected_win_prob", 0))*100:.0f}%（{escape(str(pl.get("win_prob_source", "-")))}）'
+                    f'｜期望 {float(pl.get("expected_value_r", 0) or 0):+.2f}R / 扣成本 {float(pl.get("expected_return_pct", 0) or 0):+.2f}%'
+                )
             plan_line = (
                 f'<div class="sm" style="margin-top:5px">计划：{escape(str(pl.get("direction", "-")))}｜入场 {escape(str(pl.get("entry", "-")))}｜'
-                f'止损 {escape(str(pl.get("stop", "-")))}｜目标 {escape(str(pl.get("tp1", "-")))}/{escape(str(pl.get("tp2", "-")))}｜仓位 {escape(str(pl.get("position", "-")))}</div>'
-                f'<div class="sm" style="color:#ff9f6b">失效：{escape(str(x.get("invalidation", "-")))}</div>'
+                f'ATR止损 {escape(str(pl.get("stop", "-")))}（-{float(pl.get("stop_distance_pct", 0) or 0):.1f}%）｜目标 {escape(str(pl.get("tp1", "-")))}/{escape(str(pl.get("tp2", "-")))}｜仓位 {escape(str(pl.get("position", "-")))}{win_txt}</div>'
+                f'<div class="sm" style="color:#ff9f6b">失效：{escape(str(x.get("invalidation", pl.get("invalidation", "-"))))}</div>'
             )
         stock_rows.append(
             f'<div class="card2"><div class="top"><div><b>{escape(x["name"])}</b> <span class="code">{escape(x["code"])}</span>'
