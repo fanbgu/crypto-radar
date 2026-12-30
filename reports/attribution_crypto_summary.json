@@ -1,6 +1,6 @@
 {
   "market": "crypto",
-  "updated_at": "2026-12-30 17:21:16",
+  "updated_at": "2026-12-30 17:23:25",
   "total": 4,
   "closed": 0,
   "open": 4,
@@ -142,8 +142,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 48614.0,
-      "last_update_ts": "2026-12-30 17:20:53"
+      "last_price": 48628.1,
+      "last_update_ts": "2026-12-30 17:23:10"
     },
     {
       "id": "crypto:2026-12-30:ETH/USDT:1",
@@ -152,11 +152,11 @@
       "symbol": "ETH/USDT",
       "name": "ETH/USDT",
       "direction": 1,
-      "price": 1571.67,
-      "entry": 1571.67,
-      "stop": 1556.49,
-      "tp1": 1594.44,
-      "tp2": 1609.61,
+      "price": 1572.04,
+      "entry": 1572.04,
+      "stop": 1556.86,
+      "tp1": 1594.81,
+      "tp2": 1609.98,
       "score": 63.5,
       "rule_score": 71.2,
       "confidence": 78.8,
@@ -177,7 +177,7 @@
       "is_candidate": true,
       "status": "open",
       "first_ts": "2026-12-30 16:51:19",
-      "last_ts": "2026-12-30 17:21:16",
+      "last_ts": "2026-12-30 17:23:25",
       "first_price": 1577.7,
       "best_score": 72.0,
       "max_favorable_pct": 0.0,
@@ -195,11 +195,11 @@
       "symbol": "SOL/USDT",
       "name": "SOL/USDT",
       "direction": 1,
-      "price": 60.47,
-      "entry": 60.47,
-      "stop": 59.85,
-      "tp1": 61.4,
-      "tp2": 62.03,
+      "price": 60.52,
+      "entry": 60.52,
+      "stop": 59.9,
+      "tp1": 61.45,
+      "tp2": 62.08,
       "score": 71.2,
       "rule_score": 84.4,
       "confidence": 77.5,
@@ -209,7 +209,7 @@
       "regime": "风险偏好上行",
       "sector": "crypto",
       "tags": [
-        "LightGBM 校准胜率 32% / 预期净收益 -0.74%",
+        "LightGBM 校准胜率 32% / 预期净收益 -0.77%",
         "趋势：多头排列，EMA20 上行",
         "MACD：MACD 红柱，动能增强"
       ],
@@ -220,7 +220,7 @@
       "is_candidate": true,
       "status": "open",
       "first_ts": "2026-12-30 16:51:19",
-      "last_ts": "2026-12-30 17:21:16",
+      "last_ts": "2026-12-30 17:23:25",
       "first_price": 60.68,
       "best_score": 71.2,
       "max_favorable_pct": 0.0,
@@ -267,14 +267,14 @@
       "first_price": 460.7,
       "best_score": 63.4,
       "max_favorable_pct": 0.0,
-      "max_adverse_pct": -0.17,
+      "max_adverse_pct": -0.22,
       "outcome_ret_pct": null,
       "outcome_net_pct": null,
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 459.8,
-      "last_update_ts": "2026-12-30 17:20:53"
+      "last_price": 459.6,
+      "last_update_ts": "2026-12-30 17:23:10"
     }
   ]
 }
