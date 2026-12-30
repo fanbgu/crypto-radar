@@ -1,59 +1,24 @@
 {
-  "crypto": [
+  "cn": [
     {
-      "ts": "2026-12-30 17:35:14",
+      "ts": "2026-12-30 17:39:15",
       "status": "ok",
-      "count": 6,
+      "count": 14,
       "failures": 0,
       "degraded": false,
-      "latency_sec": 22.3,
+      "latency_sec": null,
       "note": "",
       "extra": {
         "sources": [
-          "gate-rest",
-          "Gate衍生品",
-          "OKX基差"
+          "东方财富指数/板块",
+          "eastmoney",
+          "ETF",
+          "融资"
         ],
-        "guard_total_pct": 0.0,
-        "paused": false
-      }
-    },
-    {
-      "ts": "2026-12-30 17:37:29",
-      "status": "ok",
-      "count": 6,
-      "failures": 0,
-      "degraded": false,
-      "latency_sec": 31.5,
-      "note": "",
-      "extra": {
-        "sources": [
-          "gate-rest",
-          "Gate衍生品",
-          "OKX基差"
-        ],
-        "guard_total_pct": 0.0,
-        "paused": false
-      }
-    },
-    {
-      "ts": "2026-12-30 17:39:20",
-      "status": "ok",
-      "count": 6,
-      "failures": 0,
-      "degraded": false,
-      "latency_sec": 23.2,
-      "note": "",
-      "extra": {
-        "sources": [
-          "gate-rest",
-          "Gate衍生品",
-          "OKX基差"
-        ],
-        "guard_total_pct": 0.0,
-        "paused": false
+        "board_cache_ts": null,
+        "guard_total_pct": 0.0
       }
     }
   ],
-  "updated_at": "2026-12-30 17:39:20"
+  "updated_at": "2026-12-30 17:39:15"
 }

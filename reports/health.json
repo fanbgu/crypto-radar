@@ -1,24 +1,25 @@
 {
-  "crypto": {
-    "market": "crypto",
+  "cn": {
+    "market": "cn",
     "status": "ok",
-    "ts": "2026-12-30 17:39:20",
-    "count": 6,
+    "ts": "2026-12-30 17:39:15",
+    "count": 14,
     "failures": 0,
     "consecutive_failures": 0,
     "degraded": false,
     "note": "",
-    "latency_sec": 23.2,
-    "last_ok_ts": "2026-12-30 17:39:20",
+    "latency_sec": null,
+    "last_ok_ts": "2026-12-30 17:39:15",
     "extra": {
       "sources": [
-        "gate-rest",
-        "Gate衍生品",
-        "OKX基差"
+        "东方财富指数/板块",
+        "eastmoney",
+        "ETF",
+        "融资"
       ],
-      "guard_total_pct": 0.0,
-      "paused": false
+      "board_cache_ts": null,
+      "guard_total_pct": 0.0
     }
   },
-  "updated_at": "2026-12-30 17:39:20"
+  "updated_at": "2026-12-30 17:39:15"
 }
