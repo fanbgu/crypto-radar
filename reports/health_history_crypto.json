@@ -1,25 +1,7 @@
 {
   "market": "crypto",
-  "updated_at": "2026-12-31 03:44:20",
+  "updated_at": "2026-12-31 03:46:25",
   "items": [
-    {
-      "ts": "2026-12-30 22:20:27",
-      "status": "ok",
-      "count": 6,
-      "failures": 0,
-      "degraded": false,
-      "latency_sec": 26.4,
-      "note": "",
-      "extra": {
-        "sources": [
-          "gate-rest",
-          "Gate衍生品",
-          "OKX基差"
-        ],
-        "guard_total_pct": 0.0,
-        "paused": false
-      }
-    },
     {
       "ts": "2026-12-30 22:22:32",
       "status": "ok",
@@ -2866,6 +2848,24 @@
     },
     {
       "ts": "2026-12-31 03:44:20",
+      "status": "ok",
+      "count": 6,
+      "failures": 0,
+      "degraded": false,
+      "latency_sec": 24.5,
+      "note": "",
+      "extra": {
+        "sources": [
+          "gate-rest",
+          "Gate衍生品",
+          "OKX基差"
+        ],
+        "guard_total_pct": 0.0,
+        "paused": true
+      }
+    },
+    {
+      "ts": "2026-12-31 03:46:25",
       "status": "ok",
       "count": 6,
       "failures": 0,
