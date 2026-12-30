@@ -43,8 +43,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 48895.2,
-      "last_update_ts": "2026-12-30 23:16:48"
+      "last_price": 48965.3,
+      "last_update_ts": "2026-12-30 23:19:00"
     },
     {
       "id": "crypto:2026-12-30:ETH/USDT:1",
@@ -88,8 +88,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 1583.05,
-      "last_update_ts": "2026-12-30 23:16:48"
+      "last_price": 1584.37,
+      "last_update_ts": "2026-12-30 23:19:00"
     },
     {
       "id": "crypto:2026-12-30:SOL/USDT:1",
@@ -133,8 +133,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 60.12,
-      "last_update_ts": "2026-12-30 23:16:48"
+      "last_price": 60.18,
+      "last_update_ts": "2026-12-30 23:19:00"
     },
     {
       "id": "crypto:2026-12-30:BNB/USDT:1",
@@ -178,8 +178,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 460.3,
-      "last_update_ts": "2026-12-30 23:16:48"
+      "last_price": 460.4,
+      "last_update_ts": "2026-12-30 23:19:00"
     },
     {
       "id": "crypto:2026-12-30:XRP/USDT:-1",
@@ -188,22 +188,22 @@
       "symbol": "XRP/USDT",
       "name": "XRP/USDT",
       "direction": -1,
-      "price": 0.7511,
-      "entry": 0.7511,
+      "price": 0.7521,
+      "entry": 0.7521,
       "stop": 0.7605,
-      "tp1": 0.737,
-      "tp2": 0.7276,
-      "score": 37.7,
-      "rule_score": 38.2,
+      "tp1": 0.7395,
+      "tp2": 0.7311,
+      "score": 37.4,
+      "rule_score": 38.0,
       "confidence": 64.8,
-      "ml_prob": 0.3603,
-      "meta_prob": 0.3603,
+      "ml_prob": 0.3579,
+      "meta_prob": 0.3579,
       "level": "P2",
       "regime": "风险偏好上行",
       "sector": "crypto",
       "tags": [
-        "微观结构：盘口失衡 +0.61｜主动买盘 90%｜大单流 +0.82｜跨所基差 +0.000%",
-        "LightGBM 校准胜率 36% / 预期净收益 -0.14%",
+        "微观结构：盘口失衡 +0.62｜主动买盘 96%｜大单流 +0.97｜跨所基差 +0.013%",
+        "LightGBM 校准胜率 36% / 预期净收益 -0.16%",
         "资金费率：资金费率中性"
       ],
       "cost_pct": 0.2,
@@ -213,7 +213,7 @@
       "is_candidate": true,
       "status": "open",
       "first_ts": "2026-12-30 22:40:20",
-      "last_ts": "2026-12-30 23:17:18",
+      "last_ts": "2026-12-30 23:19:24",
       "first_price": 0.7524,
       "best_score": 37.7,
       "max_favorable_pct": 0.0,
@@ -225,7 +225,7 @@
       "closed_at": null
     }
   ],
-  "updated_at": "2026-12-30 23:17:18",
+  "updated_at": "2026-12-30 23:19:24",
   "meta": {
     "source": "radar.cmd_notify"
   }
