@@ -1,0 +1,3 @@
+{"ts": "2026-12-30 20:30:12", "symbol": "ETH/USDT", "name": "ETH/USDT", "decision": "ML否决", "reason": "ML胜率低于否决阈值", "score": 68.2, "level": "P3", "pushed": false}
+{"ts": "2026-12-30 20:30:12", "symbol": "SOL/USDT", "name": "SOL/USDT", "decision": "ML否决", "reason": "ML胜率低于否决阈值", "score": 65.3, "level": "P3", "pushed": false}
+{"ts": "2026-12-30 20:30:12", "symbol": "BNB/USDT", "name": "BNB/USDT", "decision": "ML否决", "reason": "ML胜率低于否决阈值", "score": 60.7, "level": "P3", "pushed": false}

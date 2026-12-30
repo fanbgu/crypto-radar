@@ -1,6 +1,6 @@
 {
   "market": "crypto",
-  "updated_at": "2026-12-30 20:28:32",
+  "updated_at": "2026-12-30 20:30:12",
   "items": [
     {
       "ts": "2026-12-30 17:43:27",
@@ -1461,12 +1461,12 @@
       }
     },
     {
-      "ts": "2026-12-30 20:28:32",
+      "ts": "2026-12-30 20:30:12",
       "status": "ok",
       "count": 6,
       "failures": 0,
       "degraded": false,
-      "latency_sec": 22.6,
+      "latency_sec": 37.2,
       "note": "",
       "extra": {
         "sources": [
