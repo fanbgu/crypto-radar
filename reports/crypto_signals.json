@@ -1465,6 +1465,50 @@
         "LightGBM 上涨概率仅 45%（与规则方向冲突）",
         "多头拥挤（拥挤度 80）：追多性价比低"
       ]
+    },
+    {
+      "id": "crypto-20261230160104-ETH/USDT",
+      "market": "crypto",
+      "ts": "2026-12-30T16:01:04.318286+08:00",
+      "symbol": "ETH/USDT",
+      "name": "ETH/USDT",
+      "secid": null,
+      "direction": 1,
+      "direction_label": "做多/看多",
+      "price": 1575.78,
+      "score": 72.1,
+      "level": "P1",
+      "confidence": 91.2,
+      "tags": [
+        "强烈信号·强烈看多"
+      ],
+      "checks": {
+        "1h": {
+          "hours": 1,
+          "ret": null,
+          "done": false
+        },
+        "4h": {
+          "hours": 4,
+          "ret": null,
+          "done": false
+        },
+        "1d": {
+          "hours": 24,
+          "ret": null,
+          "done": false
+        }
+      },
+      "horizon": "4小时~2个交易日",
+      "reasons": [
+        "LightGBM 未来24小时上涨概率 49%",
+        "MACD：MACD 红柱，动能增强",
+        "RSI：RSI 66 强势区",
+        "资金费率：资金费率中性"
+      ],
+      "risks": [
+        "暂无极端风险因子"
+      ]
     }
   ]
 }
