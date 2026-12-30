@@ -1142,6 +1142,89 @@
         "主力净占比 +11.6%",
         "公告催化：当升科技:关于子公司常州当升签订建设项目工程总承包合"
       ]
+    },
+    {
+      "id": "cn-20261230135356-002709",
+      "market": "cn",
+      "ts": "2026-12-30T13:53:56.268180+08:00",
+      "symbol": "002709",
+      "name": "天赐材料",
+      "secid": "0.002709",
+      "direction": 1,
+      "direction_label": "做多/看多",
+      "price": 25.45,
+      "score": 74.7,
+      "level": "P2",
+      "confidence": 69.3,
+      "tags": [
+        "主力大幅流入",
+        "公告利好",
+        "ML动量强度83%",
+        "资金雷达观察池"
+      ],
+      "checks": {
+        "1d": {
+          "hours": 24,
+          "ret": null,
+          "done": false
+        },
+        "3d": {
+          "hours": 72,
+          "ret": null,
+          "done": false
+        },
+        "5d": {
+          "hours": 120,
+          "ret": null,
+          "done": false
+        }
+      },
+      "category": "digest",
+      "reasons": [
+        "主力净占比 +13.5%",
+        "公告催化：天赐材料:关于与宁德时代签订采购合作协议的公告"
+      ]
+    },
+    {
+      "id": "cn-20261230135356-002842",
+      "market": "cn",
+      "ts": "2026-12-30T13:53:56.268180+08:00",
+      "symbol": "002842",
+      "name": "翔鹭钨业",
+      "secid": "0.002842",
+      "direction": 1,
+      "direction_label": "做多/看多",
+      "price": 21.76,
+      "score": 63.1,
+      "level": "P2",
+      "confidence": 61.5,
+      "tags": [
+        "大涨",
+        "主力大幅流入",
+        "资金雷达观察池",
+        "备选观察个股"
+      ],
+      "checks": {
+        "1d": {
+          "hours": 24,
+          "ret": null,
+          "done": false
+        },
+        "3d": {
+          "hours": 72,
+          "ret": null,
+          "done": false
+        },
+        "5d": {
+          "hours": 120,
+          "ret": null,
+          "done": false
+        }
+      },
+      "category": "digest",
+      "reasons": [
+        "主力净占比 +16.9%"
+      ]
     }
   ]
 }
