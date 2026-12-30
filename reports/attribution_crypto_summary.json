@@ -1,6 +1,6 @@
 {
   "market": "crypto",
-  "updated_at": "2026-12-31 01:10:08",
+  "updated_at": "2026-12-31 01:12:14",
   "total": 8,
   "closed": 1,
   "open": 7,
@@ -210,8 +210,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 48678.6,
-      "last_update_ts": "2026-12-31 01:09:45"
+      "last_price": 48722.6,
+      "last_update_ts": "2026-12-31 01:11:50"
     },
     {
       "id": "crypto:2026-12-30:ETH/USDT:1",
@@ -255,8 +255,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 1569.81,
-      "last_update_ts": "2026-12-31 01:09:45"
+      "last_price": 1570.17,
+      "last_update_ts": "2026-12-31 01:11:50"
     },
     {
       "id": "crypto:2026-12-30:SOL/USDT:1",
@@ -348,7 +348,7 @@
       "exit_reason": null,
       "closed_at": null,
       "last_price": 458.1,
-      "last_update_ts": "2026-12-31 01:09:45"
+      "last_update_ts": "2026-12-31 01:11:50"
     },
     {
       "id": "crypto:2026-12-30:XRP/USDT:-1",
@@ -392,8 +392,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 0.7472,
-      "last_update_ts": "2026-12-31 01:09:45"
+      "last_price": 0.7466,
+      "last_update_ts": "2026-12-31 01:11:50"
     },
     {
       "id": "crypto:2026-12-30:DOGE/USDT:-1",
@@ -437,8 +437,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 0.04626,
-      "last_update_ts": "2026-12-31 01:09:45"
+      "last_price": 0.0463,
+      "last_update_ts": "2026-12-31 01:11:50"
     },
     {
       "id": "crypto:2026-12-31:XRP/USDT:-1",
@@ -447,22 +447,22 @@
       "symbol": "XRP/USDT",
       "name": "XRP/USDT",
       "direction": -1,
-      "price": 0.7472,
-      "entry": 0.7472,
-      "stop": 0.753349,
-      "tp1": 0.737977,
-      "tp2": 0.731828,
-      "score": 32.9,
-      "rule_score": 31.6,
-      "confidence": 67.7,
-      "ml_prob": 0.3692,
-      "meta_prob": 0.3692,
+      "price": 0.7466,
+      "entry": 0.7466,
+      "stop": 0.752749,
+      "tp1": 0.737377,
+      "tp2": 0.731228,
+      "score": 34.8,
+      "rule_score": 33.4,
+      "confidence": 65.7,
+      "ml_prob": 0.3881,
+      "meta_prob": 0.3881,
       "level": "P2",
       "regime": "风险偏好上行",
       "sector": "crypto",
       "tags": [
-        "微观结构：盘口失衡 +0.62｜主动买盘 98%｜大单流 +0.98｜跨所基差 +0.027%",
-        "LightGBM 校准胜率 37% / 预期净收益 -0.21%",
+        "微观结构：盘口失衡 +0.79｜主动买盘 96%｜大单流 +0.94｜跨所基差 +0.000%",
+        "LightGBM 校准胜率 39% / 预期净收益 -0.12%",
         "资金费率：资金费率中性"
       ],
       "cost_pct": 0.2,
@@ -472,7 +472,7 @@
       "is_candidate": true,
       "status": "open",
       "first_ts": "2026-12-31 00:01:33",
-      "last_ts": "2026-12-31 01:10:08",
+      "last_ts": "2026-12-31 01:12:14",
       "first_price": 0.7495,
       "best_score": 37.1,
       "max_favorable_pct": 0.0,
@@ -490,22 +490,22 @@
       "symbol": "DOGE/USDT",
       "name": "DOGE/USDT",
       "direction": -1,
-      "price": 0.04626,
-      "entry": 0.04626,
-      "stop": 0.046734,
-      "tp1": 0.045548,
-      "tp2": 0.045074,
-      "score": 37.6,
-      "rule_score": 37.1,
-      "confidence": 66.8,
-      "ml_prob": 0.3904,
-      "meta_prob": 0.3904,
+      "price": 0.0463,
+      "entry": 0.0463,
+      "stop": 0.047091,
+      "tp1": 0.045114,
+      "tp2": 0.044323,
+      "score": 37.1,
+      "rule_score": 36.4,
+      "confidence": 67.5,
+      "ml_prob": 0.3919,
+      "meta_prob": 0.3919,
       "level": "P2",
       "regime": "风险偏好上行",
       "sector": "crypto",
       "tags": [
-        "微观结构：盘口失衡 +0.20｜主动买盘 42%｜大单流 -0.16｜跨所基差 +0.000%",
-        "LightGBM 校准胜率 39% / 预期净收益 -0.60%",
+        "微观结构：盘口失衡 +0.00｜主动买盘 44%｜大单流 -0.11｜跨所基差 -0.022%",
+        "LightGBM 校准胜率 39% / 预期净收益 -0.57%",
         "资金费率：资金费率中性"
       ],
       "cost_pct": 0.2,
@@ -515,7 +515,7 @@
       "is_candidate": true,
       "status": "open",
       "first_ts": "2026-12-31 00:45:21",
-      "last_ts": "2026-12-31 01:10:08",
+      "last_ts": "2026-12-31 01:12:14",
       "first_price": 0.04628,
       "best_score": 39.3,
       "max_favorable_pct": 0.0,
