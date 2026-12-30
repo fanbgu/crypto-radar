@@ -33,7 +33,7 @@
     "sector_positions": {},
     "sector_counts": {}
   },
-  "updated_at": "2026-12-31 01:17:12",
+  "updated_at": "2026-12-31 01:18:56",
   "crypto": {
     "enabled": true,
     "market": "crypto",
@@ -55,7 +55,7 @@
       "streak_breach": false,
       "cooldown_hours": 12.0,
       "reasons": [],
-      "updated_at": "2026-12-31 01:17:12"
+      "updated_at": "2026-12-31 01:18:56"
     },
     "paused": false,
     "risk_scale": 1.0,
@@ -64,16 +64,21 @@
     "group_positions": {
       "alt": 40.0
     },
-    "dropped": [],
-    "capped": [
+    "dropped": [
       {
         "symbol": "DOGE/USDT",
+        "reason": "相关性组[alt]上限 40%"
+      }
+    ],
+    "capped": [
+      {
+        "symbol": "BNB/USDT",
         "from": 30.0,
         "to": 10.0,
         "reason": "相关性组[alt]上限 40%"
       }
     ],
-    "updated_at": "2026-12-31 01:17:12",
+    "updated_at": "2026-12-31 01:18:56",
     "correlation": {
       "window": 48,
       "avg_corr": 0.87,
