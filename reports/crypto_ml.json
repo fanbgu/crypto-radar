@@ -1,5 +1,5 @@
 {
-  "ts": "2026-12-30 16:50:54",
+  "ts": "2026-12-30 16:58:57",
   "active": true,
   "reason": "样本外验证通过（3周期集成·方向收益/元标签与成本模型·衍生品特征·状态专家·已校准）",
   "blend": 0.25,
@@ -68,11 +68,11 @@
   },
   "predictions": {},
   "latest_pred": {
-    "BTC/USDT": 0.364,
-    "ETH/USDT": 0.4084,
+    "BTC/USDT": 0.3751,
+    "ETH/USDT": 0.3933,
     "SOL/USDT": 0.3038,
-    "BNB/USDT": 0.3169,
-    "XRP/USDT": 0.3131,
+    "BNB/USDT": 0.3174,
+    "XRP/USDT": 0.3123,
     "DOGE/USDT": 0.3038
   },
   "regime_selected_by_h": {
@@ -186,14 +186,14 @@
         "rank_ic": 0.1163,
         "top_decile_precision": 0.5443,
         "base_precision": 0.4073,
-        "top_lift": 0.137,
+        "top_lift": 0.1369,
         "top_mean_net": 0.3996,
-        "base_mean_net": -0.8415,
+        "base_mean_net": -0.8414,
         "top10_precision": 0.5443,
         "top10_mean_ret": 0.3996,
-        "all_mean_ret": -0.8415,
+        "all_mean_ret": -0.8414,
         "accuracy": 0.531,
-        "brier": 0.2944
+        "brier": 0.2945
       },
       "pooled_metrics": {
         "oos_rows": 15366,
@@ -203,12 +203,12 @@
         "top_decile_precision": 0.5065,
         "base_precision": 0.4073,
         "top_lift": 0.0992,
-        "top_mean_net": 0.0,
-        "base_mean_net": -0.8415,
+        "top_mean_net": 0.0001,
+        "base_mean_net": -0.8414,
         "top10_precision": 0.5065,
-        "top10_mean_ret": 0.0,
-        "all_mean_ret": -0.8415,
-        "accuracy": 0.5335,
+        "top10_mean_ret": 0.0001,
+        "all_mean_ret": -0.8414,
+        "accuracy": 0.5334,
         "brier": 0.295
       },
       "expert_metrics": {
@@ -220,11 +220,11 @@
         "base_precision": 0.4073,
         "top_lift": 0.1513,
         "top_mean_net": 0.3777,
-        "base_mean_net": -0.8415,
+        "base_mean_net": -0.8414,
         "top10_precision": 0.5586,
         "top10_mean_ret": 0.3777,
-        "all_mean_ret": -0.8415,
-        "accuracy": 0.5427,
+        "all_mean_ret": -0.8414,
+        "accuracy": 0.5426,
         "brier": 0.2916
       },
       "regime_selected": {
