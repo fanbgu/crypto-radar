@@ -169,6 +169,176 @@
           "news": 67.6
         }
       }
+    },
+    "2026-12-30": {
+      "002594": {
+        "name": "比亚迪",
+        "price": 77.67,
+        "factors": {
+          "capital": 97.5,
+          "momentum": 49.5,
+          "volume": 75.0,
+          "sector": 72.0,
+          "technical": 80.0,
+          "news": 50.0
+        }
+      },
+      "002474": {
+        "name": "榕基软件",
+        "price": 7.6,
+        "factors": {
+          "capital": 81.8,
+          "momentum": 99.9,
+          "volume": 100.0,
+          "sector": 0.0,
+          "technical": 100.0,
+          "news": 50.0
+        }
+      },
+      "601668": {
+        "name": "中国建筑",
+        "price": 4.96,
+        "factors": {
+          "capital": 70.2,
+          "momentum": 37.7,
+          "volume": 75.0,
+          "sector": 72.0,
+          "technical": 100.0,
+          "news": 58.0
+        }
+      },
+      "601669": {
+        "name": "中国电建",
+        "price": 4.72,
+        "factors": {
+          "capital": 67.0,
+          "momentum": 37.4,
+          "volume": 75.0,
+          "sector": 72.0,
+          "technical": 100.0,
+          "news": 67.6
+        }
+      },
+      "601390": {
+        "name": "中国中铁",
+        "price": 4.52,
+        "factors": {
+          "capital": 67.0,
+          "momentum": 41.5,
+          "volume": 75.0,
+          "sector": 72.0,
+          "technical": 100.0,
+          "news": 50.0
+        }
+      },
+      "601800": {
+        "name": "中国交建",
+        "price": 6.83,
+        "factors": {
+          "capital": 64.4,
+          "momentum": 57.3,
+          "volume": 75.0,
+          "sector": 72.0,
+          "technical": 80.0,
+          "news": 58.0
+        }
+      },
+      "600241": {
+        "name": "时代万恒",
+        "price": 7.42,
+        "factors": {
+          "capital": 55.0,
+          "momentum": 69.2,
+          "volume": 100.0,
+          "sector": 72.0,
+          "technical": 60.0,
+          "news": 50.0
+        }
+      },
+      "300779": {
+        "name": "惠城环保",
+        "price": 32.39,
+        "factors": {
+          "capital": 69.7,
+          "momentum": 100.0,
+          "volume": 100.0,
+          "sector": 0.0,
+          "technical": 80.0,
+          "news": 70.0
+        }
+      },
+      "002709": {
+        "name": "天赐材料",
+        "price": 24.62,
+        "factors": {
+          "capital": 73.4,
+          "momentum": 29.7,
+          "volume": 75.0,
+          "sector": 72.0,
+          "technical": 60.0,
+          "news": 91.6
+        }
+      },
+      "300750": {
+        "name": "宁德时代",
+        "price": 212.94,
+        "factors": {
+          "capital": 100.0,
+          "momentum": 15.0,
+          "volume": 75.0,
+          "sector": 72.0,
+          "technical": 80.0,
+          "news": 50.0
+        }
+      },
+      "600654": {
+        "name": "中安科",
+        "price": 3.23,
+        "factors": {
+          "capital": 69.4,
+          "momentum": 98.6,
+          "volume": 100.0,
+          "sector": 0.0,
+          "technical": 80.0,
+          "news": 50.0
+        }
+      },
+      "002812": {
+        "name": "恩捷股份",
+        "price": 41.35,
+        "factors": {
+          "capital": 67.0,
+          "momentum": 50.8,
+          "volume": 75.0,
+          "sector": 72.0,
+          "technical": 60.0,
+          "news": 28.0
+        }
+      },
+      "601868": {
+        "name": "中国能建",
+        "price": 2.36,
+        "factors": {
+          "capital": 70.4,
+          "momentum": 35.1,
+          "volume": 75.0,
+          "sector": 72.0,
+          "technical": 60.0,
+          "news": 40.0
+        }
+      },
+      "600512": {
+        "name": "腾达建设",
+        "price": 1.44,
+        "factors": {
+          "capital": 42.5,
+          "momentum": 82.7,
+          "volume": 75.0,
+          "sector": 72.0,
+          "technical": 20.0,
+          "news": 67.6
+        }
+      }
     }
   }
 }
