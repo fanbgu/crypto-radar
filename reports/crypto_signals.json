@@ -313,8 +313,9 @@
         },
         "1d": {
           "hours": 24,
-          "ret": null,
-          "done": false
+          "ret": -2.36,
+          "done": true,
+          "evaluated_at": "2026-12-30T22:39:09.229908+08:00"
         }
       },
       "horizon": "4小时~2个交易日",
@@ -359,8 +360,9 @@
         },
         "1d": {
           "hours": 24,
-          "ret": null,
-          "done": false
+          "ret": -0.15,
+          "done": true,
+          "evaluated_at": "2026-12-30T22:39:09.229908+08:00"
         }
       },
       "horizon": "4小时~2个交易日",
