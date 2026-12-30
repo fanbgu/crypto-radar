@@ -43,8 +43,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 48728.7,
-      "last_update_ts": "2026-12-30 23:34:59"
+      "last_price": 48713.0,
+      "last_update_ts": "2026-12-30 23:36:58"
     },
     {
       "id": "crypto:2026-12-30:ETH/USDT:1",
@@ -88,8 +88,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 1573.41,
-      "last_update_ts": "2026-12-30 23:34:59"
+      "last_price": 1572.91,
+      "last_update_ts": "2026-12-30 23:36:58"
     },
     {
       "id": "crypto:2026-12-30:SOL/USDT:1",
@@ -180,8 +180,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 459.3,
-      "last_update_ts": "2026-12-30 23:34:59"
+      "last_price": 458.7,
+      "last_update_ts": "2026-12-30 23:36:58"
     },
     {
       "id": "crypto:2026-12-30:XRP/USDT:-1",
@@ -190,22 +190,22 @@
       "symbol": "XRP/USDT",
       "name": "XRP/USDT",
       "direction": -1,
-      "price": 0.7496,
-      "entry": 0.7496,
-      "stop": 0.7605,
-      "tp1": 0.73325,
-      "tp2": 0.72235,
+      "price": 0.7487,
+      "entry": 0.7487,
+      "stop": 0.759605,
+      "tp1": 0.732343,
+      "tp2": 0.721439,
       "score": 35.8,
       "rule_score": 35.7,
-      "confidence": 71.7,
-      "ml_prob": 0.3614,
-      "meta_prob": 0.3614,
+      "confidence": 72.5,
+      "ml_prob": 0.3595,
+      "meta_prob": 0.3595,
       "level": "P2",
       "regime": "风险偏好上行",
       "sector": "crypto",
       "tags": [
-        "微观结构：盘口失衡 +0.01｜主动买盘 55%｜大单流 +0.17｜跨所基差 +0.013%",
-        "LightGBM 校准胜率 36% / 预期净收益 -0.12%",
+        "微观结构：盘口失衡 +0.67｜主动买盘 6%｜大单流 -0.91｜跨所基差 -0.013%",
+        "LightGBM 校准胜率 36% / 预期净收益 -0.08%",
         "资金费率：资金费率中性"
       ],
       "cost_pct": 0.2,
@@ -215,7 +215,7 @@
       "is_candidate": true,
       "status": "open",
       "first_ts": "2026-12-30 22:40:20",
-      "last_ts": "2026-12-30 23:35:36",
+      "last_ts": "2026-12-30 23:37:31",
       "first_price": 0.7524,
       "best_score": 38.9,
       "max_favorable_pct": 0.0,
@@ -227,7 +227,7 @@
       "closed_at": null
     }
   ],
-  "updated_at": "2026-12-30 23:35:36",
+  "updated_at": "2026-12-30 23:37:31",
   "meta": {
     "source": "radar.cmd_notify"
   }
