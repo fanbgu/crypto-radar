@@ -43,8 +43,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 48628.1,
-      "last_update_ts": "2026-12-30 17:23:10"
+      "last_price": 48632.2,
+      "last_update_ts": "2026-12-30 17:25:01"
     },
     {
       "id": "crypto:2026-12-30:ETH/USDT:1",
@@ -53,22 +53,22 @@
       "symbol": "ETH/USDT",
       "name": "ETH/USDT",
       "direction": 1,
-      "price": 1572.04,
-      "entry": 1572.04,
-      "stop": 1556.86,
-      "tp1": 1594.81,
-      "tp2": 1609.98,
+      "price": 1572.26,
+      "entry": 1572.26,
+      "stop": 1557.08,
+      "tp1": 1595.03,
+      "tp2": 1610.2,
       "score": 63.5,
       "rule_score": 71.2,
       "confidence": 78.8,
-      "ml_prob": 0.4028,
-      "meta_prob": 0.4028,
+      "ml_prob": 0.4058,
+      "meta_prob": 0.4058,
       "level": "P2",
       "regime": "风险偏好上行",
       "sector": "crypto",
       "tags": [
-        "LightGBM 校准胜率 40% / 预期净收益 +0.22%",
-        "RSI：RSI 61 强势区",
+        "LightGBM 校准胜率 41% / 预期净收益 +0.20%",
+        "RSI：RSI 62 强势区",
         "资金费率：资金费率中性"
       ],
       "cost_pct": 0.2,
@@ -78,7 +78,7 @@
       "is_candidate": true,
       "status": "open",
       "first_ts": "2026-12-30 16:51:19",
-      "last_ts": "2026-12-30 17:23:25",
+      "last_ts": "2026-12-30 17:25:19",
       "first_price": 1577.7,
       "best_score": 72.0,
       "max_favorable_pct": 0.0,
@@ -96,11 +96,11 @@
       "symbol": "SOL/USDT",
       "name": "SOL/USDT",
       "direction": 1,
-      "price": 60.52,
-      "entry": 60.52,
-      "stop": 59.9,
-      "tp1": 61.45,
-      "tp2": 62.08,
+      "price": 60.48,
+      "entry": 60.48,
+      "stop": 59.86,
+      "tp1": 61.41,
+      "tp2": 62.04,
       "score": 71.2,
       "rule_score": 84.4,
       "confidence": 77.5,
@@ -110,7 +110,7 @@
       "regime": "风险偏好上行",
       "sector": "crypto",
       "tags": [
-        "LightGBM 校准胜率 32% / 预期净收益 -0.77%",
+        "LightGBM 校准胜率 32% / 预期净收益 -0.74%",
         "趋势：多头排列，EMA20 上行",
         "MACD：MACD 红柱，动能增强"
       ],
@@ -121,7 +121,7 @@
       "is_candidate": true,
       "status": "open",
       "first_ts": "2026-12-30 16:51:19",
-      "last_ts": "2026-12-30 17:23:25",
+      "last_ts": "2026-12-30 17:25:19",
       "first_price": 60.68,
       "best_score": 71.2,
       "max_favorable_pct": 0.0,
@@ -174,11 +174,11 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 459.6,
-      "last_update_ts": "2026-12-30 17:23:10"
+      "last_price": 459.8,
+      "last_update_ts": "2026-12-30 17:25:01"
     }
   ],
-  "updated_at": "2026-12-30 17:23:25",
+  "updated_at": "2026-12-30 17:25:19",
   "meta": {
     "source": "radar.cmd_notify"
   }
