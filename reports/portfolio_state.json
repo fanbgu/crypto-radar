@@ -29,7 +29,7 @@
     "sector_positions": {},
     "sector_counts": {}
   },
-  "updated_at": "2026-12-30 19:57:49",
+  "updated_at": "2026-12-30 19:59:34",
   "crypto": {
     "enabled": true,
     "market": "crypto",
@@ -40,6 +40,10 @@
       "window": 0,
       "equity": 100.0,
       "max_drawdown_pct": 0.0,
+      "daily_pnl_pct": 0.0,
+      "daily_closed": 0,
+      "daily_loss_breach": false,
+      "max_daily_loss_pct": 3.0,
       "consecutive_losses": 0,
       "paused": false,
       "risk_scale": 1.0,
@@ -47,7 +51,7 @@
       "streak_breach": false,
       "cooldown_hours": 12.0,
       "reasons": [],
-      "updated_at": "2026-12-30 19:57:49"
+      "updated_at": "2026-12-30 19:59:34"
     },
     "paused": false,
     "risk_scale": 1.0,
@@ -56,7 +60,66 @@
     "group_positions": {},
     "dropped": [],
     "capped": [],
-    "updated_at": "2026-12-30 19:57:49",
+    "updated_at": "2026-12-30 19:59:34",
+    "correlation": {
+      "window": 48,
+      "avg_corr": 0.87,
+      "threshold": 0.85,
+      "high_pairs": [
+        {
+          "a": "BTC/USDT",
+          "b": "ETH/USDT",
+          "corr": 0.93
+        },
+        {
+          "a": "BTC/USDT",
+          "b": "SOL/USDT",
+          "corr": 0.89
+        },
+        {
+          "a": "BNB/USDT",
+          "b": "DOGE/USDT",
+          "corr": 0.89
+        },
+        {
+          "a": "ETH/USDT",
+          "b": "SOL/USDT",
+          "corr": 0.88
+        },
+        {
+          "a": "ETH/USDT",
+          "b": "BNB/USDT",
+          "corr": 0.88
+        },
+        {
+          "a": "SOL/USDT",
+          "b": "DOGE/USDT",
+          "corr": 0.88
+        },
+        {
+          "a": "XRP/USDT",
+          "b": "DOGE/USDT",
+          "corr": 0.88
+        },
+        {
+          "a": "BTC/USDT",
+          "b": "BNB/USDT",
+          "corr": 0.87
+        },
+        {
+          "a": "SOL/USDT",
+          "b": "BNB/USDT",
+          "corr": 0.87
+        },
+        {
+          "a": "ETH/USDT",
+          "b": "DOGE/USDT",
+          "corr": 0.86
+        }
+      ],
+      "updated_at": "2026-12-30 19:59:04",
+      "source": "gate-spot-1h"
+    },
     "sector_positions": {},
     "sector_counts": {}
   }

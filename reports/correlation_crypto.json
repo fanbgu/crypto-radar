@@ -1,0 +1,59 @@
+{
+  "window": 48,
+  "avg_corr": 0.87,
+  "threshold": 0.85,
+  "high_pairs": [
+    {
+      "a": "BTC/USDT",
+      "b": "ETH/USDT",
+      "corr": 0.93
+    },
+    {
+      "a": "BTC/USDT",
+      "b": "SOL/USDT",
+      "corr": 0.89
+    },
+    {
+      "a": "BNB/USDT",
+      "b": "DOGE/USDT",
+      "corr": 0.89
+    },
+    {
+      "a": "ETH/USDT",
+      "b": "SOL/USDT",
+      "corr": 0.88
+    },
+    {
+      "a": "ETH/USDT",
+      "b": "BNB/USDT",
+      "corr": 0.88
+    },
+    {
+      "a": "SOL/USDT",
+      "b": "DOGE/USDT",
+      "corr": 0.88
+    },
+    {
+      "a": "XRP/USDT",
+      "b": "DOGE/USDT",
+      "corr": 0.88
+    },
+    {
+      "a": "BTC/USDT",
+      "b": "BNB/USDT",
+      "corr": 0.87
+    },
+    {
+      "a": "SOL/USDT",
+      "b": "BNB/USDT",
+      "corr": 0.87
+    },
+    {
+      "a": "ETH/USDT",
+      "b": "DOGE/USDT",
+      "corr": 0.86
+    }
+  ],
+  "updated_at": "2026-12-30 19:59:04",
+  "source": "gate-spot-1h"
+}
