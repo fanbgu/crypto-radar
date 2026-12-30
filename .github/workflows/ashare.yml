@@ -1,12 +1,24 @@
-name: A股盯盘（交易时段）
+name: A股盯盘（Worker 交易时段调度）
 
 on:
-  schedule:
-    # 盘中每 5 分钟巡检（UTC 01:00-07:55 = 北京时间 09:00-15:55，脚本内部判断是否交易时段）
-    - cron: "*/5 1-7 * * 1-5"
-    # 收盘后总结 + 下一交易日预判（UTC 07:10 = 北京时间 15:10）
-    - cron: "10 7 * * 1-5"
-  workflow_dispatch: {}   # 手动触发：会先尝试盘中巡检，再生成收盘总结并推送
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "运行模式：intraday=盘中巡检，close=收盘总结"
+        required: false
+        default: "intraday"
+        type: choice
+        options:
+          - intraday
+          - close
+      force:
+        description: "是否强制运行（看板手动立即运行=true；Worker定时=false）"
+        required: false
+        default: "false"
+        type: choice
+        options:
+          - "false"
+          - "true"
 
 permissions:
   contents: write
@@ -35,21 +47,21 @@ jobs:
       - name: 安装依赖
         run: pip install -r requirements.txt
 
-      - name: 盘中巡检（仅强信号/异动时推钉钉；手动触发强制运行一轮并刷新看板）
-        if: github.event_name == 'workflow_dispatch' || github.event.schedule == '*/5 1-7 * * 1-5'
+      - name: 盘中巡检（Worker 2分钟调度 / 手动立即运行强制刷新）
+        if: ${{ github.event.inputs.mode != 'close' }}
         env:
           DINGTALK_WEBHOOK: ${{ secrets.DINGTALK_WEBHOOK }}
           DINGTALK_SECRET: ${{ secrets.DINGTALK_SECRET }}
           CRYPTO_RADAR_KEY: ${{ secrets.CRYPTO_RADAR_KEY }}
         run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+          if [ "${{ github.event.inputs.force }}" = "true" ]; then
             python cnradar.py --notify --force
           else
             python cnradar.py --notify
           fi
 
-      - name: 收盘总结 + 下一交易日预判
-        if: github.event.schedule == '10 7 * * 1-5'
+      - name: 收盘总结 + 下一交易日预判（15:10 Worker 调度）
+        if: ${{ github.event.inputs.mode == 'close' }}
         env:
           DINGTALK_WEBHOOK: ${{ secrets.DINGTALK_WEBHOOK }}
           DINGTALK_SECRET: ${{ secrets.DINGTALK_SECRET }}

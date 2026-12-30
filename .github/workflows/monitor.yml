@@ -1,10 +1,7 @@
-name: CryptoRadar 加密盯盘（每5分钟）
+name: CryptoRadar 加密盯盘（Worker 每2分钟调度）
 
 on:
-  schedule:
-    # 每 5 分钟跑一轮（GitHub Actions 定时最小粒度；UTC 与北京时间无时差影响）
-    - cron: "*/5 * * * *"
-  workflow_dispatch: {}   # 支持在 Actions 页面手动点 Run workflow
+  workflow_dispatch: {}   # 由 Cloudflare Worker 每分钟检查、约每2分钟触发一轮；也支持 Actions 页面手动触发
 
 permissions:
   contents: write

@@ -1,15 +1,20 @@
-// CryptoRadar 运行中转（Cloudflare Worker 免费版即可）
-// 作用：让公开的手机看板能安全地触发 GitHub Actions，并读取实时进度。
-// 部署后在 Worker 的 Settings → Variables and Secrets 里加 Secret：GH_TOKEN = 你的 GitHub PAT（建议细粒度、只给本仓库 Actions: Read and write）
-// 高频巡检：在 Worker 的 Settings → Triggers → Cron Triggers 添加 `* * * * *`（每分钟检查一次；
-// 只有上一轮已结束才触发新的一轮，避免排队，实际每约 2~3 分钟跑一轮加密盯盘）。
+// CryptoRadar 统一调度 Worker（Cloudflare Workers 免费版即可）
+// 作用：
+//   1) Cron 每分钟触发一次（Settings → Triggers → Cron Triggers 添加 `* * * * *`）
+//   2) 加密盯盘：24 小时全天候，空闲且距上一轮开始 ≥2 分钟就触发下一轮（实际约 2~3 分钟一轮）
+//   3) A股盯盘：交易日 09:30–11:30、13:00–15:00（北京时间）空闲且距上一轮 ≥2 分钟触发；
+//      15:10 单独触发一次收盘总结（含模型重训）；节假日由脚本内部 is_trade_day 判断跳过
+//   4) 手机看板“立即运行一轮”按钮：POST /run?wf=monitor|ashare（手动 A股为强制立即运行）
 //
+// 部署后在 Worker 的 Settings → Variables and Secrets 里加 Secret：GH_TOKEN = GitHub PAT
 // 接口：
-//   POST /run?wf=monitor|ashare          触发一轮 workflow_dispatch，返回 run_id
+//   POST /run?wf=monitor|ashare          手动触发一轮 workflow_dispatch，返回 run_id
 //   GET  /status?wf=...&after=秒&run_id= 查询最新一轮状态与步骤进度
 
 const REPO = 'fanbgu/crypto-radar';
 const WFS = { monitor: 'monitor.yml', ashare: 'ashare.yml' };
+const ACTIVE_STATUS = ['in_progress', 'queued', 'waiting', 'pending', 'requested'];
+const MIN_GAP_MS = 110 * 1000; // 目标 2 分钟密度；留 10 秒余量避免 cron 抖动导致漏掉下一整分钟
 const CORS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET,POST,OPTIONS',
@@ -74,28 +79,104 @@ async function buildStatus(env, run) {
   };
 }
 
-// 高频巡检：Cron 每分钟调用；上一轮 monitor 还在排队/运行则跳过，空闲才触发新的一轮
-async function triggerMonitor(env) {
-  if (!env.GH_TOKEN) {
-    console.error('GH_TOKEN secret 未配置，无法定时触发');
-    return { ok: false, error: 'missing GH_TOKEN' };
-  }
-  const l = await gh(env, '/repos/' + REPO + '/actions/workflows/' + WFS.monitor + '/runs?per_page=5');
-  const runs = (l.json && l.json.workflow_runs) || [];
-  const active = runs.some((x) => ['in_progress', 'queued', 'waiting', 'pending', 'requested'].includes(x.status));
-  if (active) return { ok: true, skipped: true };
-  const d = await gh(env, '/repos/' + REPO + '/actions/workflows/' + WFS.monitor + '/dispatches', {
+function isActive(run) {
+  return ACTIVE_STATUS.includes(run.status);
+}
+
+async function listRuns(env, wf, perPage = 5) {
+  const l = await gh(env, '/repos/' + REPO + '/actions/workflows/' + wf + '/runs?per_page=' + perPage);
+  if (l.status !== 200 || !l.json) throw new Error('GitHub runs 查询失败 HTTP ' + l.status);
+  return l.json.workflow_runs || [];
+}
+
+async function dispatchRun(env, wf, inputs) {
+  const body = { ref: 'main' };
+  if (inputs && Object.keys(inputs).length) body.inputs = inputs;
+  const d = await gh(env, '/repos/' + REPO + '/actions/workflows/' + wf + '/dispatches', {
     method: 'POST',
-    body: JSON.stringify({ ref: 'main' }),
+    body: JSON.stringify(body),
   });
   const ok = d.status === 204 || d.status === 201 || d.status === 200;
-  if (!ok) console.error('定时触发 monitor 失败: HTTP ' + d.status + ' ' + (d.text || '').slice(0, 200));
+  if (!ok) console.error('触发失败 ' + wf + ': HTTP ' + d.status + ' ' + (d.text || '').slice(0, 200));
   return { ok, status: d.status };
+}
+
+// --- 北京时间工具（Cloudflare 运行环境是 UTC）---
+function bjNowParts() {
+  const d = new Date(Date.now() + 8 * 3600 * 1000);
+  const y = d.getUTCFullYear(), m = d.getUTCMonth() + 1, day = d.getUTCDate();
+  return {
+    key: y + '-' + String(m).padStart(2, '0') + '-' + String(day).padStart(2, '0'),
+    dow: d.getUTCDay(),
+    hm: d.getUTCHours() * 60 + d.getUTCMinutes(),
+  };
+}
+
+function bjRunParts(run) {
+  const t = Date.parse(run.created_at);
+  if (!Number.isFinite(t)) return { key: '', hm: -1 };
+  const d = new Date(t + 8 * 3600 * 1000);
+  const y = d.getUTCFullYear(), m = d.getUTCMonth() + 1, day = d.getUTCDate();
+  return {
+    key: y + '-' + String(m).padStart(2, '0') + '-' + String(day).padStart(2, '0'),
+    hm: d.getUTCHours() * 60 + d.getUTCMinutes(),
+  };
+}
+
+// 加密：全天候，上一轮结束且距开始 ≥110 秒就开下一轮
+async function triggerMonitor(env) {
+  const runs = await listRuns(env, WFS.monitor, 5);
+  if (runs.some(isActive)) return { ok: true, skipped: 'active' };
+  const last = runs[0];
+  if (last && last.created_at && Date.now() - Date.parse(last.created_at) < MIN_GAP_MS) {
+    return { ok: true, skipped: 'gap' };
+  }
+  return dispatchRun(env, WFS.monitor);
+}
+
+// A股盘中：交易时段内同加密节奏，每 2 分钟一轮；不带 force，由脚本自身再做交易日/时段兜底
+async function triggerAshareIntraday(env) {
+  const runs = await listRuns(env, WFS.ashare, 5);
+  if (runs.some(isActive)) return { ok: true, skipped: 'active' };
+  const last = runs[0];
+  if (last && last.created_at && Date.now() - Date.parse(last.created_at) < MIN_GAP_MS) {
+    return { ok: true, skipped: 'gap' };
+  }
+  return dispatchRun(env, WFS.ashare, { mode: 'intraday', force: 'false' });
+}
+
+// A股收盘：15:10–16:00 窗口内触发一次 mode=close；当天已有 15:09 之后的运行则视为已触发
+async function triggerAshareClose(env) {
+  const runs = await listRuns(env, WFS.ashare, 10);
+  if (runs.some(isActive)) return { ok: true, skipped: 'active' };
+  const now = bjNowParts();
+  const already = runs.some((r) => {
+    const b = bjRunParts(r);
+    return b.key === now.key && b.hm >= 15 * 60 + 9;
+  });
+  if (already) return { ok: true, skipped: 'done' };
+  return dispatchRun(env, WFS.ashare, { mode: 'close', force: 'false' });
+}
+
+async function scheduledTick(env) {
+  const bj = bjNowParts();
+  const tasks = [triggerMonitor(env).catch((e) => ({ ok: false, task: 'monitor', error: String(e) }))];
+  if (bj.dow >= 1 && bj.dow <= 5) {
+    const intraday = (570 <= bj.hm && bj.hm <= 690) || (780 <= bj.hm && bj.hm <= 900); // 09:30-11:30 / 13:00-15:00
+    if (intraday) {
+      tasks.push(triggerAshareIntraday(env).catch((e) => ({ ok: false, task: 'ashare-intraday', error: String(e) })));
+    } else if (bj.hm >= 910 && bj.hm <= 960) { // 15:10-16:00 收盘窗口
+      tasks.push(triggerAshareClose(env).catch((e) => ({ ok: false, task: 'ashare-close', error: String(e) })));
+    }
+  }
+  const results = await Promise.all(tasks);
+  console.log('scheduled', JSON.stringify({ bj, results }));
+  return results;
 }
 
 export default {
   async scheduled(event, env, ctx) {
-    ctx.waitUntil(triggerMonitor(env));
+    ctx.waitUntil(scheduledTick(env));
   },
   async fetch(req, env) {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
@@ -107,12 +188,11 @@ export default {
     if (u.pathname === '/run' && req.method === 'POST') {
       const before = await gh(env, '/repos/' + REPO + '/actions/workflows/' + wf + '/runs?per_page=1');
       const prevId = (before.json && before.json.workflow_runs && before.json.workflow_runs[0] && before.json.workflow_runs[0].id) || 0;
-      const d = await gh(env, '/repos/' + REPO + '/actions/workflows/' + wf + '/dispatches', {
-        method: 'POST',
-        body: JSON.stringify({ ref: 'main' }),
-      });
-      if (d.status !== 204 && d.status !== 201 && d.status !== 200) {
-        return json({ ok: false, error: 'GitHub 触发失败 ' + d.status + ' ' + (d.text || '').slice(0, 160) }, 502);
+      // 手机看板手动“立即运行一轮”：A股强制运行，不受交易时段/冷却限制
+      const inputs = wf === WFS.ashare ? { mode: 'intraday', force: 'true' } : undefined;
+      const d = await dispatchRun(env, wf, inputs);
+      if (!d.ok) {
+        return json({ ok: false, error: 'GitHub 触发失败 ' + d.status }, 502);
       }
       let run = null;
       for (let i = 0; i < 8; i++) {
