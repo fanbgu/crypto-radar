@@ -1,6 +1,6 @@
 {
   "market": "crypto",
-  "updated_at": "2026-12-31 00:05:23",
+  "updated_at": "2026-12-31 00:07:30",
   "total": 7,
   "closed": 1,
   "open": 6,
@@ -210,8 +210,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 48946.1,
-      "last_update_ts": "2026-12-31 00:04:56"
+      "last_price": 48949.3,
+      "last_update_ts": "2026-12-31 00:06:54"
     },
     {
       "id": "crypto:2026-12-30:ETH/USDT:1",
@@ -255,8 +255,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 1578.69,
-      "last_update_ts": "2026-12-31 00:04:56"
+      "last_price": 1578.07,
+      "last_update_ts": "2026-12-31 00:06:54"
     },
     {
       "id": "crypto:2026-12-30:SOL/USDT:1",
@@ -347,8 +347,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 460.0,
-      "last_update_ts": "2026-12-31 00:04:56"
+      "last_price": 460.3,
+      "last_update_ts": "2026-12-31 00:06:54"
     },
     {
       "id": "crypto:2026-12-30:XRP/USDT:-1",
@@ -385,15 +385,15 @@
       "last_ts": "2026-12-30 23:59:25",
       "first_price": 0.7524,
       "best_score": 38.9,
-      "max_favorable_pct": 0.04,
+      "max_favorable_pct": 0.08,
       "max_adverse_pct": -0.03,
       "outcome_ret_pct": null,
       "outcome_net_pct": null,
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 0.75,
-      "last_update_ts": "2026-12-31 00:04:56"
+      "last_price": 0.7492,
+      "last_update_ts": "2026-12-31 00:06:54"
     },
     {
       "id": "crypto:2026-12-30:DOGE/USDT:-1",
@@ -437,8 +437,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 0.04653,
-      "last_update_ts": "2026-12-31 00:04:56"
+      "last_price": 0.04642,
+      "last_update_ts": "2026-12-31 00:06:54"
     },
     {
       "id": "crypto:2026-12-31:XRP/USDT:-1",
@@ -447,22 +447,22 @@
       "symbol": "XRP/USDT",
       "name": "XRP/USDT",
       "direction": -1,
-      "price": 0.75,
-      "entry": 0.75,
-      "stop": 0.760311,
-      "tp1": 0.734533,
-      "tp2": 0.724222,
-      "score": 35.6,
-      "rule_score": 35.0,
-      "confidence": 72.4,
-      "ml_prob": 0.3759,
-      "meta_prob": 0.3759,
+      "price": 0.7492,
+      "entry": 0.7492,
+      "stop": 0.759511,
+      "tp1": 0.733733,
+      "tp2": 0.723422,
+      "score": 35.1,
+      "rule_score": 34.3,
+      "confidence": 72.1,
+      "ml_prob": 0.3767,
+      "meta_prob": 0.3767,
       "level": "P2",
       "regime": "风险偏好上行",
       "sector": "crypto",
       "tags": [
-        "微观结构：盘口失衡 +0.58｜主动买盘 6%｜大单流 -0.89｜跨所基差 +0.000%",
-        "LightGBM 校准胜率 38% / 预期净收益 +0.09%",
+        "微观结构：盘口失衡 +0.61｜主动买盘 22%｜大单流 -0.56｜跨所基差 +0.027%",
+        "LightGBM 校准胜率 38% / 预期净收益 +0.13%",
         "资金费率：资金费率中性"
       ],
       "cost_pct": 0.2,
@@ -472,7 +472,7 @@
       "is_candidate": true,
       "status": "open",
       "first_ts": "2026-12-31 00:01:33",
-      "last_ts": "2026-12-31 00:05:23",
+      "last_ts": "2026-12-31 00:07:30",
       "first_price": 0.7495,
       "best_score": 36.5,
       "max_favorable_pct": 0.0,
