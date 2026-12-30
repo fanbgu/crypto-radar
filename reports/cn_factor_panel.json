@@ -171,6 +171,18 @@
       }
     },
     "2026-12-30": {
+      "301292": {
+        "name": "海科新源",
+        "price": 45.32,
+        "factors": {
+          "capital": 93.5,
+          "momentum": 99.9,
+          "volume": 25.0,
+          "sector": 0.0,
+          "technical": 100.0,
+          "news": 50.0
+        }
+      },
       "002474": {
         "name": "榕基软件",
         "price": 7.6,
@@ -183,28 +195,28 @@
           "news": 50.0
         }
       },
-      "603026": {
-        "name": "石大胜华",
-        "price": 48.35,
+      "002439": {
+        "name": "启明星辰",
+        "price": 21.3,
         "factors": {
-          "capital": 65.1,
+          "capital": 100.0,
           "momentum": 100.0,
-          "volume": 50.0,
+          "volume": 25.0,
           "sector": 0.0,
           "technical": 100.0,
           "news": 50.0
         }
       },
-      "002439": {
-        "name": "启明星辰",
-        "price": 21.25,
+      "300674": {
+        "name": "宇信科技",
+        "price": 23.58,
         "factors": {
           "capital": 100.0,
-          "momentum": 97.6,
-          "volume": 25.0,
+          "momentum": 70.9,
+          "volume": 50.0,
           "sector": 0.0,
-          "technical": 100.0,
-          "news": 50.0
+          "technical": 80.0,
+          "news": 40.0
         }
       },
       "600850": {
@@ -217,18 +229,6 @@
           "sector": 0.0,
           "technical": 100.0,
           "news": 50.0
-        }
-      },
-      "002812": {
-        "name": "恩捷股份",
-        "price": 43.29,
-        "factors": {
-          "capital": 100.0,
-          "momentum": 100.0,
-          "volume": 50.0,
-          "sector": 0.0,
-          "technical": 60.0,
-          "news": 28.0
         }
       },
       "003029": {
@@ -267,28 +267,52 @@
           "news": 70.0
         }
       },
-      "300674": {
-        "name": "宇信科技",
-        "price": 24.56,
+      "603026": {
+        "name": "石大胜华",
+        "price": 48.35,
         "factors": {
-          "capital": 100.0,
-          "momentum": 94.7,
+          "capital": 64.9,
+          "momentum": 100.0,
           "volume": 50.0,
           "sector": 0.0,
           "technical": 20.0,
+          "news": 50.0
+        }
+      },
+      "002842": {
+        "name": "翔鹭钨业",
+        "price": 22.19,
+        "factors": {
+          "capital": 83.3,
+          "momentum": 100.0,
+          "volume": 50.0,
+          "sector": 0.0,
+          "technical": 60.0,
           "news": 40.0
         }
       },
-      "301292": {
-        "name": "海科新源",
-        "price": 45.32,
+      "002812": {
+        "name": "恩捷股份",
+        "price": 43.29,
         "factors": {
-          "capital": 93.5,
-          "momentum": 99.9,
-          "volume": 25.0,
+          "capital": 100.0,
+          "momentum": 100.0,
+          "volume": 50.0,
           "sector": 0.0,
           "technical": 20.0,
-          "news": 50.0
+          "news": 28.0
+        }
+      },
+      "002378": {
+        "name": "章源钨业",
+        "price": 16.7,
+        "factors": {
+          "capital": 82.8,
+          "momentum": 100.0,
+          "volume": 50.0,
+          "sector": 0.0,
+          "technical": 60.0,
+          "news": 40.0
         }
       },
       "000839": {
@@ -299,7 +323,7 @@
           "momentum": 100.0,
           "volume": 50.0,
           "sector": 0.0,
-          "technical": 60.0,
+          "technical": 20.0,
           "news": 40.0
         }
       },
@@ -311,32 +335,8 @@
           "momentum": 100.0,
           "volume": 50.0,
           "sector": 0.0,
-          "technical": 60.0,
-          "news": 50.0
-        }
-      },
-      "688795": {
-        "name": "摩尔线程",
-        "price": 346.53,
-        "factors": {
-          "capital": 100.0,
-          "momentum": 40.1,
-          "volume": 50.0,
-          "sector": 0.0,
-          "technical": 60.0,
-          "news": 58.0
-        }
-      },
-      "002378": {
-        "name": "章源钨业",
-        "price": 16.7,
-        "factors": {
-          "capital": 82.6,
-          "momentum": 100.0,
-          "volume": 25.0,
-          "sector": 0.0,
           "technical": 20.0,
-          "news": 40.0
+          "news": 50.0
         }
       }
     }
