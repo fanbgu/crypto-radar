@@ -1712,6 +1712,51 @@
       "risks": [
         "LightGBM 上涨概率仅 40%（与规则方向冲突）"
       ]
+    },
+    {
+      "id": "crypto-20261230223949-XRP/USDT",
+      "market": "crypto",
+      "ts": "2026-12-30T22:39:49.688156+08:00",
+      "symbol": "XRP/USDT",
+      "name": "XRP/USDT",
+      "secid": null,
+      "direction": -1,
+      "direction_label": "做空/看空",
+      "price": 0.7524,
+      "score": 36.2,
+      "level": "P2",
+      "confidence": 71.8,
+      "tags": [
+        "分数突变 51.2→36.2"
+      ],
+      "checks": {
+        "1h": {
+          "hours": 1,
+          "ret": null,
+          "done": false
+        },
+        "4h": {
+          "hours": 4,
+          "ret": null,
+          "done": false
+        },
+        "1d": {
+          "hours": 24,
+          "ret": null,
+          "done": false
+        }
+      },
+      "horizon": "4小时~2个交易日",
+      "reasons": [
+        "微观结构：盘口失衡 +0.62｜主动买盘 18%｜大单流 -0.74｜跨所基差 +0.000%",
+        "LightGBM 校准胜率 36% / 预期净收益 -0.14%",
+        "资金费率：资金费率中性",
+        "布林：中轨下方，偏弱",
+        "MACD：MACD 红柱，动能减弱"
+      ],
+      "risks": [
+        "与大盘状态冲突（风险偏好上行）"
+      ]
     }
   ]
 }
