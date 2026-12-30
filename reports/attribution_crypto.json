@@ -43,8 +43,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 48826.3,
-      "last_update_ts": "2026-12-31 00:32:50"
+      "last_price": 48827.5,
+      "last_update_ts": "2026-12-31 00:35:11"
     },
     {
       "id": "crypto:2026-12-30:ETH/USDT:1",
@@ -88,8 +88,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 1576.41,
-      "last_update_ts": "2026-12-31 00:32:50"
+      "last_price": 1576.64,
+      "last_update_ts": "2026-12-31 00:35:11"
     },
     {
       "id": "crypto:2026-12-30:SOL/USDT:1",
@@ -181,7 +181,7 @@
       "exit_reason": null,
       "closed_at": null,
       "last_price": 459.9,
-      "last_update_ts": "2026-12-31 00:32:50"
+      "last_update_ts": "2026-12-31 00:35:11"
     },
     {
       "id": "crypto:2026-12-30:XRP/USDT:-1",
@@ -226,7 +226,7 @@
       "exit_reason": null,
       "closed_at": null,
       "last_price": 0.749,
-      "last_update_ts": "2026-12-31 00:32:50"
+      "last_update_ts": "2026-12-31 00:35:11"
     },
     {
       "id": "crypto:2026-12-30:DOGE/USDT:-1",
@@ -270,8 +270,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 0.04643,
-      "last_update_ts": "2026-12-31 00:32:50"
+      "last_price": 0.04646,
+      "last_update_ts": "2026-12-31 00:35:11"
     },
     {
       "id": "crypto:2026-12-31:XRP/USDT:-1",
@@ -285,16 +285,16 @@
       "stop": 0.759611,
       "tp1": 0.733083,
       "tp2": 0.722472,
-      "score": 36.6,
+      "score": 36.5,
       "rule_score": 35.3,
-      "confidence": 70.5,
-      "ml_prob": 0.4043,
-      "meta_prob": 0.4043,
+      "confidence": 71.0,
+      "ml_prob": 0.4011,
+      "meta_prob": 0.4011,
       "level": "P2",
       "regime": "风险偏好上行",
       "sector": "crypto",
       "tags": [
-        "微观结构：盘口失衡 +0.77｜主动买盘 8%｜大单流 -0.87｜跨所基差 +0.013%",
+        "微观结构：盘口失衡 +0.52｜主动买盘 13%｜大单流 -0.77｜跨所基差 -0.013%",
         "LightGBM 校准胜率 40% / 预期净收益 +0.17%",
         "资金费率：资金费率中性"
       ],
@@ -305,7 +305,7 @@
       "is_candidate": true,
       "status": "open",
       "first_ts": "2026-12-31 00:01:33",
-      "last_ts": "2026-12-31 00:33:22",
+      "last_ts": "2026-12-31 00:35:34",
       "first_price": 0.7495,
       "best_score": 37.0,
       "max_favorable_pct": 0.0,
@@ -317,7 +317,7 @@
       "closed_at": null
     }
   ],
-  "updated_at": "2026-12-31 00:33:22",
+  "updated_at": "2026-12-31 00:35:34",
   "meta": {
     "source": "radar.cmd_notify"
   }
