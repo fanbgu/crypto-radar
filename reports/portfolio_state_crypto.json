@@ -4,25 +4,25 @@
   "account": {
     "market": "crypto",
     "enabled": true,
-    "closed_samples": 4,
-    "window": 4,
-    "equity": 95.69,
-    "max_drawdown_pct": -4.31,
-    "daily_pnl_pct": -3.16,
-    "daily_closed": 3,
+    "closed_samples": 5,
+    "window": 5,
+    "equity": 94.47,
+    "max_drawdown_pct": -5.53,
+    "daily_pnl_pct": -4.43,
+    "daily_closed": 4,
     "daily_loss_breach": true,
     "max_daily_loss_pct": 3.0,
-    "consecutive_losses": 4,
+    "consecutive_losses": 5,
     "paused": true,
     "risk_scale": 0.0,
     "dd_breach": false,
     "streak_breach": true,
     "cooldown_hours": 12.0,
     "reasons": [
-      "当日已平仓累计 -3.16%，触及日内亏损上限 -3.0%，今日停止开新仓",
-      "连亏 4 笔达到上限"
+      "当日已平仓累计 -4.43%，触及日内亏损上限 -3.0%，今日停止开新仓",
+      "连亏 5 笔达到上限"
     ],
-    "updated_at": "2026-12-31 05:29:47"
+    "updated_at": "2026-12-31 05:32:11"
   },
   "paused": true,
   "risk_scale": 0.0,
@@ -31,7 +31,7 @@
   "group_positions": {},
   "dropped": [],
   "capped": [],
-  "updated_at": "2026-12-31 05:29:47",
+  "updated_at": "2026-12-31 05:32:11",
   "correlation": {
     "window": 48,
     "avg_corr": 0.88,
