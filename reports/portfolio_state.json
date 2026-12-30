@@ -29,7 +29,7 @@
     "sector_positions": {},
     "sector_counts": {}
   },
-  "updated_at": "2026-12-30 19:00:01",
+  "updated_at": "2026-12-30 19:02:09",
   "crypto": {
     "enabled": true,
     "market": "crypto",
@@ -47,7 +47,7 @@
       "streak_breach": false,
       "cooldown_hours": 12.0,
       "reasons": [],
-      "updated_at": "2026-12-30 19:00:01"
+      "updated_at": "2026-12-30 19:02:09"
     },
     "paused": false,
     "risk_scale": 1.0,
@@ -56,7 +56,7 @@
     "group_positions": {},
     "dropped": [],
     "capped": [],
-    "updated_at": "2026-12-30 19:00:01",
+    "updated_at": "2026-12-30 19:02:09",
     "sector_positions": {},
     "sector_counts": {}
   }

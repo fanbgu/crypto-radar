@@ -36,15 +36,15 @@
       "last_ts": "2026-12-30 17:33:12",
       "first_price": 48784.8,
       "best_score": 66.8,
-      "max_favorable_pct": 0.15,
+      "max_favorable_pct": 0.33,
       "max_adverse_pct": -0.39,
       "outcome_ret_pct": null,
       "outcome_net_pct": null,
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 48817.7,
-      "last_update_ts": "2026-12-30 18:58:49"
+      "last_price": 48902.6,
+      "last_update_ts": "2026-12-30 19:01:00"
     },
     {
       "id": "crypto:2026-12-30:ETH/USDT:1",
@@ -81,15 +81,15 @@
       "last_ts": "2026-12-30 17:33:12",
       "first_price": 1577.7,
       "best_score": 72.0,
-      "max_favorable_pct": 0.26,
+      "max_favorable_pct": 0.51,
       "max_adverse_pct": -0.29,
       "outcome_ret_pct": null,
       "outcome_net_pct": null,
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 1579.72,
-      "last_update_ts": "2026-12-30 18:58:49"
+      "last_price": 1583.71,
+      "last_update_ts": "2026-12-30 19:01:00"
     },
     {
       "id": "crypto:2026-12-30:SOL/USDT:1",
@@ -133,8 +133,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 60.47,
-      "last_update_ts": "2026-12-30 18:58:49"
+      "last_price": 60.56,
+      "last_update_ts": "2026-12-30 19:01:00"
     },
     {
       "id": "crypto:2026-12-30:BNB/USDT:1",
@@ -171,18 +171,18 @@
       "last_ts": "2026-12-30 17:13:11",
       "first_price": 460.7,
       "best_score": 63.4,
-      "max_favorable_pct": 0.28,
+      "max_favorable_pct": 0.3,
       "max_adverse_pct": -0.22,
       "outcome_ret_pct": null,
       "outcome_net_pct": null,
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 461.9,
-      "last_update_ts": "2026-12-30 18:58:49"
+      "last_price": 462.0,
+      "last_update_ts": "2026-12-30 19:01:00"
     }
   ],
-  "updated_at": "2026-12-30 18:58:49",
+  "updated_at": "2026-12-30 19:01:00",
   "meta": {
     "source": "radar.cmd_notify"
   }
