@@ -33,7 +33,7 @@
     "sector_positions": {},
     "sector_counts": {}
   },
-  "updated_at": "2026-12-31 00:17:51",
+  "updated_at": "2026-12-31 00:20:13",
   "crypto": {
     "enabled": true,
     "market": "crypto",
@@ -55,18 +55,25 @@
       "streak_breach": false,
       "cooldown_hours": 12.0,
       "reasons": [],
-      "updated_at": "2026-12-31 00:17:51"
+      "updated_at": "2026-12-31 00:20:13"
     },
     "paused": false,
     "risk_scale": 1.0,
     "max_total_position_pct": 60.0,
-    "total_position_pct": 30.0,
+    "total_position_pct": 40.0,
     "group_positions": {
-      "alt": 30.0
+      "alt": 40.0
     },
     "dropped": [],
-    "capped": [],
-    "updated_at": "2026-12-31 00:17:51",
+    "capped": [
+      {
+        "symbol": "DOGE/USDT",
+        "from": 30.0,
+        "to": 10.0,
+        "reason": "相关性组[alt]上限 40%"
+      }
+    ],
+    "updated_at": "2026-12-31 00:20:13",
     "correlation": {
       "window": 48,
       "avg_corr": 0.87,
