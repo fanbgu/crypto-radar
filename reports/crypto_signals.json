@@ -1010,6 +1010,50 @@
       "risks": [
         "多头拥挤（拥挤度 72）：追多性价比低"
       ]
+    },
+    {
+      "id": "crypto-20261230103353-BNB/USDT",
+      "market": "crypto",
+      "ts": "2026-12-30T10:33:53.403214+08:00",
+      "symbol": "BNB/USDT",
+      "name": "BNB/USDT",
+      "secid": null,
+      "direction": -1,
+      "direction_label": "做空/看空",
+      "price": 456.1,
+      "score": 36.8,
+      "level": "P2",
+      "confidence": 78.9,
+      "tags": [
+        "分数突变 51.9→36.8"
+      ],
+      "checks": {
+        "1h": {
+          "hours": 1,
+          "ret": null,
+          "done": false
+        },
+        "4h": {
+          "hours": 4,
+          "ret": null,
+          "done": false
+        },
+        "1d": {
+          "hours": 24,
+          "ret": null,
+          "done": false
+        }
+      },
+      "horizon": "4小时~2个交易日",
+      "reasons": [
+        "LightGBM 未来24小时上涨概率 46%",
+        "资金费率：资金费率中性",
+        "量能：缩量回调",
+        "布林：接近下轨，弱势"
+      ],
+      "risks": [
+        "暂无极端风险因子"
+      ]
     }
   ]
 }
