@@ -171,6 +171,18 @@
       }
     },
     "2026-12-30": {
+      "301292": {
+        "name": "海科新源",
+        "price": 45.32,
+        "factors": {
+          "capital": 93.7,
+          "momentum": 99.9,
+          "volume": 25.0,
+          "sector": 0.0,
+          "technical": 100.0,
+          "news": 50.0
+        }
+      },
       "002474": {
         "name": "榕基软件",
         "price": 7.6,
@@ -183,37 +195,13 @@
           "news": 50.0
         }
       },
-      "002709": {
-        "name": "天赐材料",
-        "price": 25.37,
+      "002439": {
+        "name": "启明星辰",
+        "price": 21.3,
         "factors": {
-          "capital": 93.3,
-          "momentum": 61.1,
-          "volume": 50.0,
-          "sector": 0.0,
-          "technical": 80.0,
-          "news": 91.6
-        }
-      },
-      "300674": {
-        "name": "宇信科技",
-        "price": 23.18,
-        "factors": {
-          "capital": 99.5,
-          "momentum": 61.3,
-          "volume": 50.0,
-          "sector": 0.0,
-          "technical": 80.0,
-          "news": 40.0
-        }
-      },
-      "600850": {
-        "name": "电科数字",
-        "price": 16.95,
-        "factors": {
-          "capital": 77.0,
-          "momentum": 99.9,
-          "volume": 50.0,
+          "capital": 100.0,
+          "momentum": 100.0,
+          "volume": 25.0,
           "sector": 0.0,
           "technical": 100.0,
           "news": 50.0
@@ -255,27 +243,39 @@
           "news": 70.0
         }
       },
-      "301292": {
-        "name": "海科新源",
-        "price": 45.32,
-        "factors": {
-          "capital": 93.7,
-          "momentum": 99.9,
-          "volume": 25.0,
-          "sector": 0.0,
-          "technical": 20.0,
-          "news": 50.0
-        }
-      },
       "002842": {
         "name": "翔鹭钨业",
         "price": 22.19,
         "factors": {
-          "capital": 88.5,
+          "capital": 84.6,
           "momentum": 100.0,
           "volume": 50.0,
           "sector": 0.0,
           "technical": 60.0,
+          "news": 40.0
+        }
+      },
+      "301053": {
+        "name": "远信工业",
+        "price": 28.25,
+        "factors": {
+          "capital": 73.1,
+          "momentum": 94.0,
+          "volume": 50.0,
+          "sector": 0.0,
+          "technical": 80.0,
+          "news": 50.0
+        }
+      },
+      "300674": {
+        "name": "宇信科技",
+        "price": 23.2,
+        "factors": {
+          "capital": 100.0,
+          "momentum": 61.7,
+          "volume": 50.0,
+          "sector": 0.0,
+          "technical": 20.0,
           "news": 40.0
         }
       },
@@ -289,18 +289,6 @@
           "sector": 0.0,
           "technical": 20.0,
           "news": 40.0
-        }
-      },
-      "002439": {
-        "name": "启明星辰",
-        "price": 21.3,
-        "factors": {
-          "capital": 100.0,
-          "momentum": 100.0,
-          "volume": 25.0,
-          "sector": 0.0,
-          "technical": 20.0,
-          "news": 50.0
         }
       },
       "603876": {
@@ -337,6 +325,18 @@
           "sector": 0.0,
           "technical": 20.0,
           "news": 36.0
+        }
+      },
+      "600850": {
+        "name": "电科数字",
+        "price": 16.95,
+        "factors": {
+          "capital": 77.0,
+          "momentum": 99.9,
+          "volume": 50.0,
+          "sector": 0.0,
+          "technical": 20.0,
+          "news": 50.0
         }
       }
     }
