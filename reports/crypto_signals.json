@@ -1836,8 +1836,9 @@
       "checks": {
         "1h": {
           "hours": 1,
-          "ret": null,
-          "done": false
+          "ret": 0.22,
+          "done": true,
+          "evaluated_at": "2026-12-31T02:57:59.839597+08:00"
         },
         "4h": {
           "hours": 4,
