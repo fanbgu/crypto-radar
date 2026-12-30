@@ -830,8 +830,9 @@
         },
         "1d": {
           "hours": 24,
-          "ret": null,
-          "done": false
+          "ret": -1.19,
+          "done": true,
+          "evaluated_at": "2026-12-31T02:41:02.782454+08:00"
         }
       },
       "horizon": "4小时~2个交易日",
@@ -876,8 +877,9 @@
         },
         "1d": {
           "hours": 24,
-          "ret": null,
-          "done": false
+          "ret": -1.96,
+          "done": true,
+          "evaluated_at": "2026-12-31T02:41:02.782454+08:00"
         }
       },
       "horizon": "4小时~2个交易日",
@@ -1747,8 +1749,9 @@
         },
         "4h": {
           "hours": 4,
-          "ret": null,
-          "done": false
+          "ret": 0.91,
+          "done": true,
+          "evaluated_at": "2026-12-31T02:39:50.336916+08:00"
         },
         "1d": {
           "hours": 24,
@@ -1787,8 +1790,9 @@
       "checks": {
         "1h": {
           "hours": 1,
-          "ret": null,
-          "done": false
+          "ret": -0.08,
+          "done": true,
+          "evaluated_at": "2026-12-31T02:41:02.782454+08:00"
         },
         "4h": {
           "hours": 4,
