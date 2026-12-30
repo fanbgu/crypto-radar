@@ -109,9 +109,16 @@ def run_cn_ml(cfg, snapshot=None):
     import radar_ml
     import radar_alpha
     import radar_attrib
+    import radar_registry
 
     mlcfg = cfg.get("ml") if isinstance(cfg.get("ml"), dict) else {}
     ts = c.now_cn().strftime("%Y-%m-%d %H:%M:%S")
+    neutralize_size = bool(mlcfg.get("neutralize_size", True))
+    # 训练前备份当前线上冠军；挑战者失败时自动恢复旧冠军
+    try:
+        radar_registry.backup_champion("cn")
+    except Exception:
+        pass
     blend = float(mlcfg.get("blend", 0.25))
     import os
     full_universe = bool(mlcfg.get("full_universe", True))
@@ -151,7 +158,15 @@ def run_cn_ml(cfg, snapshot=None):
         "model_type": "meta_excess_regime_expert_v3",
         "model_file": "cn_lgbm.txt", "feature_cols": feats,
         "horizon": f"信号日收盘出分→次日开盘买入(T+1)→第{horizon}日收盘/障碍退出（可执行）",
-        "label": f"两阶段元标签：候选池=当日流动性前30%；标签1=三重障碍{up_atr:.1f}×ATR/-{dn_atr:.1f}×ATR(T+1第2日起判定，第{horizon}日时间退出)是否盈利；标签2=扣双边成本{cost_pct:.2f}%后绝对净收益>0",
+        "label": (f"两阶段元标签：候选池=当日流动性前30%；{'标签=相对同日同流动性分位的规模中性超额（剔除市值/成交额风格）' if neutralize_size else '标签=相对同日可交易池等权超额'}；"
+                  f"标签1=三重障碍{up_atr:.1f}×ATR/-{dn_atr:.1f}×ATR(T+1第2日起判定，第{horizon}日时间退出)是否盈利；标签2=扣双边成本{cost_pct:.2f}%后净收益为正"),
+        "neutralize_size": neutralize_size,
+        "known_limitations": [
+            "A股历史成分股/行业分类尚无严格 point-in-time 数据库，当前按每日实时股票池快照逐步积累，历史回测存在成分/行业前视偏差",
+            "尚未接入历史公告事件与财报发布时点，事件特征仅在实时打分阶段参考新闻/公告",
+            "复权因子依赖免费行情接口，历史除权处理可能不完全精确",
+            "回测未模拟涨跌停无法卖出、停牌与冲击成本，仅以成本与可交易过滤近似",
+        ],
         "cost_model": {"roundtrip_pct": cost_pct, "note": "佣金/印花税/滑点合计约0.22%/次；买入按次日开盘，剔除信号日涨停与次日开盘涨停/停牌；卖出按三重障碍/第3日收盘"},
         "universe": {"pages": universe_pages, "size_cap": universe_cap, "days": days, "full_universe": full_universe,
                      "candidate_pool": "当日成交额70%分位以上（流动性前30%）"},
@@ -237,6 +252,8 @@ def run_cn_ml(cfg, snapshot=None):
                 "r_net": pd.to_numeric(tb["tb_ret"], errors="coerce").astype("float32").to_numpy(),
                 "tb_success": pd.to_numeric(tb["tb_success"], errors="coerce").astype("float32").to_numpy(),
                 "tb_hit": pd.to_numeric(tb["tb_hit"], errors="coerce").astype("float32").to_numpy(),
+                # 历史每日成交额（此前只在 latest 行写入，导致训练时截面成交额排名恒为 0.5 / 候选池退化为全市场）
+                "log_amount": np.log1p(np.clip(pd.to_numeric(df["amount"], errors="coerce").fillna(0).to_numpy(dtype=float), 0, None)).astype("float32"),
             })
             for col in c.CN_ML_BASE_FEATURES:
                 if col in feats_df.columns:
@@ -271,7 +288,21 @@ def run_cn_ml(cfg, snapshot=None):
     tradable_pool = panel[panel["tradable"] > 0.5]
     if len(tradable_pool):
         day_mean = tradable_pool.groupby("date")["r_net"].mean()
-        panel["r_ex"] = panel["r_net"] - panel["date"].map(day_mean)
+        if neutralize_size and "log_amount" in panel.columns:
+            # 规模/流动性中性：减去同日同成交额分位（5组）的等权平均，消除小盘/大盘风格暴露
+            tmp = panel[["date", "r_net", "log_amount"]].copy()
+            try:
+                tmp["_sz_bucket"] = tmp.groupby("date")["log_amount"].transform(
+                    lambda s: pd.qcut(s.rank(method="first"), 5, labels=False, duplicates="drop") if s.notna().any() else 0
+                )
+            except Exception:
+                tmp["_sz_bucket"] = 0
+            bucket_mean = tmp.groupby(["date", "_sz_bucket"])["r_net"].transform("mean")
+            panel["r_ex"] = panel["r_net"] - bucket_mean.to_numpy()
+            report["neutralization"] = "size/liquidity quintile neutral (5 buckets per day)"
+        else:
+            panel["r_ex"] = panel["r_net"] - panel["date"].map(day_mean)
+            report["neutralization"] = "market equal-weight neutral"
     else:
         panel["r_ex"] = np.nan
     tradable = panel[(panel["tradable"] > 0.5) & panel["r_net"].notna()].copy()
@@ -592,9 +623,27 @@ def run_cn_ml(cfg, snapshot=None):
             f"全天超额{ev['selected'].get('top10_excess', 0):+.2f}%）"
         )
 
+    report["calibration_updated_at"] = ts
+    candidate_info = dict(report)
+    restored = None
+    if not ok:
+        try:
+            restored = radar_registry.restore_champion("cn")
+            if restored:
+                radar_registry.record("cn", candidate_info, "kept_champion",
+                                      note=f"挑战者未通过：{report.get('reason', '')[:180]}")
+        except Exception:
+            restored = None
+    if restored:
+        print("[cn-ml] 挑战者未通过，已恢复旧冠军模型文件与报告", file=sys.stderr)
+        return restored
     p = c._cn_ml_meta_path()
     p.parent.mkdir(exist_ok=True)
     p.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    try:
+        radar_registry.record("cn", report, "promoted" if ok else "rejected")
+    except Exception:
+        pass
     # ---- Markdown ----
     md = [
         f"# CryptoRadar A股模型训练报告 v3 · {ts}（北京时间）", "",

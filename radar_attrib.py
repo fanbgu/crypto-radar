@@ -237,6 +237,91 @@ def update_outcomes(market, price_map, now_ts=None, max_records=5000):
     return changed, data
 
 
+def open_positions(market):
+    """当前未平仓信号（用于看板止盈止损跟踪）。"""
+    data = _load(journal_path(market), {"records": []})
+    out = []
+    for r in (data.get("records") or []):
+        if r.get("status") != "open":
+            continue
+        entry = _f(r.get("entry")) or _f(r.get("price"))
+        px = _f(r.get("last_price")) or entry
+        d = int(r.get("direction", 1) or 1)
+        pnl = ((px / entry - 1.0) * 100.0 * d) if entry else 0.0
+        stop = _f(r.get("stop"))
+        tp1 = _f(r.get("tp1"))
+        dist_stop = ((px - stop) / px * 100.0 * d) if (stop and px) else None
+        dist_tp1 = ((tp1 - px) / px * 100.0 * d) if (tp1 and px) else None
+        out.append({
+            "id": r.get("id"), "symbol": r.get("symbol"), "name": r.get("name") or r.get("symbol"),
+            "direction": d, "entry": entry, "price": px, "stop": stop, "tp1": tp1, "tp2": _f(r.get("tp2")),
+            "pnl_pct": round(pnl, 2), "dist_stop_pct": round(dist_stop, 2) if dist_stop is not None else None,
+            "dist_tp1_pct": round(dist_tp1, 2) if dist_tp1 is not None else None,
+            "first_ts": r.get("first_ts"), "level": r.get("level"), "max_hold_days": r.get("max_hold_days"),
+            "win_prob": r.get("meta_prob") or r.get("ml_prob"),
+            "near_stop": bool(dist_stop is not None and dist_stop <= 0.6),
+            "near_tp1": bool(dist_tp1 is not None and dist_tp1 <= 0.6),
+        })
+    return out
+
+
+def pop_closed_alerts(market, mark=True):
+    """取出尚未推送的已平仓信号（止损/止盈/到期），可选标记已推送，用于钉钉跟踪提醒。"""
+    path = journal_path(market)
+    data = _load(path, {"market": market, "records": []})
+    recs = data.get("records") if isinstance(data.get("records"), list) else []
+    fresh = []
+    for r in recs:
+        if r.get("status") == "closed" and not r.get("push_notified"):
+            fresh.append(r)
+    if fresh and mark:
+        for r in fresh:
+            r["push_notified"] = True
+        data["records"] = recs
+        _save(path, data)
+    return fresh
+
+
+def tracking_panel_html(market):
+    """手机看板：持仓跟踪（止盈/止损距离、浮盈亏）+ 最近平仓提醒（P2-⑨）。"""
+    from html import escape
+    opens = open_positions(market)
+    data = _load(journal_path(market), {"records": []})
+    closed = [r for r in (data.get("records") or []) if r.get("status") == "closed"]
+    closed.sort(key=lambda r: str(r.get("closed_at") or ""), reverse=True)
+    recent = closed[:5]
+    lines = ['<div class="panel"><h2>🎯 止盈止损跟踪与失效条件</h2>']
+    if opens:
+        for o in opens[:10]:
+            d_txt = "做多" if o["direction"] > 0 else "做空"
+            c = "#16c784" if o["pnl_pct"] >= 0 else "#ea3943"
+            flags = []
+            if o.get("near_stop"):
+                flags.append('<span class="tag" style="color:#ea3943">接近止损</span>')
+            if o.get("near_tp1"):
+                flags.append('<span class="tag" style="color:#16c784">接近止盈1</span>')
+            lines.append(
+                f'<div class="sm2" style="margin-top:5px"><b>{escape(str(o.get("symbol") or "-"))}</b> {d_txt}'
+                f'｜入场 {o.get("entry")} → 现价 {o.get("price")}｜浮动 <span style="color:{c}">{o.get("pnl_pct"):+.2f}%</span>'
+                f'｜距止损 {o.get("dist_stop_pct")}%｜距止盈1 {o.get("dist_tp1_pct")}% {"".join(flags)}</div>'
+            )
+    else:
+        lines.append('<div class="sm2">当前没有未平仓的已记录信号；触发的 P1/P2 信号会在此跟踪至止损/止盈/到期。</div>')
+    if recent:
+        lines.append('<div class="sm2" style="margin-top:7px"><b>最近平仓</b></div>')
+        for r in recent:
+            d_txt = "做多" if int(r.get("direction", 1) or 1) > 0 else "做空"
+            rsn = {"stop": "止损", "tp1": "止盈1", "time": "到期"}.get(str(r.get("exit_reason")), str(r.get("exit_reason") or "平仓"))
+            net = _f(r.get("outcome_net_pct"), 0.0)
+            lines.append(
+                f'<div class="sm2">{escape(str(r.get("symbol") or "-"))} {d_txt} {escape(rsn)}'
+                f'｜净收益 <span style="color:{"#16c784" if net >= 0 else "#ea3943"}">{net:+.2f}%</span>'
+                f'｜{escape(str(r.get("closed_at") or "-"))}</div>'
+            )
+    lines.append('<div class="sm2" style="margin-top:5px">失效条件在每张信号卡的交易计划中给出；触发止损/止盈/到期后自动在此跟踪并推送提醒。</div></div>')
+    return "".join(lines)
+
+
 def _stats(items):
     rets = [_f(r.get("outcome_net_pct")) for r in items if r.get("status") == "closed" and _f(r.get("outcome_net_pct")) is not None]
     rets = [x for x in rets if x is not None]

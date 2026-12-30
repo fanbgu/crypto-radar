@@ -1584,6 +1584,8 @@ def score_stocks(cands, strong_board_names, top_boards, topn=12, sentiment=None,
             tags.append(f"ML胜率{float(ml.get('win_prob') or 0)*100:.0f}%")
         s3d = dict(s)
         s3d.pop("_pre_factors", None)
+        if not s3d.get("industry"):
+            s3d["industry"] = s3d.get("sector") or s3d.get("board") or "未分类"
         s3d.update({"score": score, "rule_score": rule_score, "ml": ml, "factor_scores": factors, "factor_weights": fw,
                     "news": news, "tech": t, "tags": tags, "confidence": conf, "confidence_label": confidence_label(conf),
                     "level": lv, "level_label": level_label(lv), "plan": plan, "reasons": reasons[:3], "risks": risks[:2],
@@ -1770,6 +1772,19 @@ def collect_snapshot(cfg, with_stocks=True, stock_kline=True, board_pages=6):
             cands, strong_names, top3, topn=cfg.get("site_total_stocks", 10) + 4,
             sentiment=snapshot["sentiment"], factor_weights=active_fw, p2=p2,
         )
+        # P0-③ 组合风控：总仓位 / 单票上限 / 同板块集中度 / 回撤连亏熔断（原地缩放 plan 并写 portfolio_state.json）
+        try:
+            import radar_risk
+            guard = radar_risk.apply_portfolio_limits("cn", snapshot["strong_stocks"], cfg)
+            snapshot["portfolio_guard"] = guard
+        except Exception as e:
+            print(f"[warn] A股组合风控计算失败(不影响主流程): {e}", file=sys.stderr)
+        # P1-⑤ 数据治理：每日记录股票池快照（含 ST/停牌/行情源），同时供健康看板
+        try:
+            import radar_governance
+            snapshot["governance"] = radar_governance.record_cn_universe(ranks, stocks_source, boards_cached)
+        except Exception as e:
+            print(f"[warn] A股股票池快照记录失败: {e}", file=sys.stderr)
         # 阶段1/5：信号归因日志、前瞻结果更新、冠军-挑战者对比与漂移/回退展示
         try:
             import radar_attrib
@@ -1786,6 +1801,7 @@ def collect_snapshot(cfg, with_stocks=True, stock_kline=True, board_pages=6):
                 except Exception:
                     pass
             radar_attrib.update_outcomes("cn", price_map)
+            snapshot["closed_alerts"] = radar_attrib.pop_closed_alerts("cn", mark=False)
             log_recs = []
             for s in snapshot["strong_stocks"]:
                 plan_s = s.get("plan") or {}
@@ -1844,6 +1860,27 @@ def collect_snapshot(cfg, with_stocks=True, stock_kline=True, board_pages=6):
             record_factor_panel(snapshot)
         except Exception as e:
             print(f"[warn] 因子面板记录失败: {e}", file=sys.stderr)
+    try:
+        import radar_health
+        deg_parts = []
+        if snapshot.get("boards_cached"):
+            deg_parts.append("板块使用缓存")
+        if snapshot.get("stocks_source") == "sina":
+            deg_parts.append("个股榜使用新浪备用源")
+        if not (snapshot.get("flow") or {}).get("ok"):
+            deg_parts.append("大盘资金流缺失")
+        radar_health.record_health(
+            "cn", status="ok" if not deg_parts else "degraded", failures=0,
+            count=len(snapshot.get("strong_stocks") or []), degraded=bool(deg_parts),
+            note="；".join(deg_parts),
+            extra={"sources": ["东方财富指数/板块", snapshot.get("stocks_source", "-"),
+                               "ETF" if (snapshot.get("etf") or {}).get("ok") else "ETF降级",
+                               "融资" if (snapshot.get("margin") or {}).get("ok") else "融资降级"],
+                   "board_cache_ts": snapshot.get("boards_cache_ts"),
+                   "guard_total_pct": (snapshot.get("portfolio_guard") or {}).get("total_position_pct")},
+        )
+    except Exception as e:
+        print(f"[warn] 健康状态记录失败: {e}", file=sys.stderr)
     return snapshot
 
 
@@ -1952,7 +1989,7 @@ def _board_leader(snap, name):
 
 def _opp_ok(s, snap, min_score):
     """机会池基础门槛：上涨但未涨停/未追高、主力净流入为正、评分达标、站上MA20、有计划。"""
-    if not isinstance(s, dict) or not s.get("plan"):
+    if not isinstance(s, dict) or s.get("trade_blocked") or not s.get("plan"):
         return False
     lim = limit_pct(s["code"])
     if s.get("chg", 0) <= 0 or s.get("chg", 0) >= lim - 0.3 or s.get("chg", 0) >= 9.5:
@@ -2018,7 +2055,7 @@ def rank_cn_opportunities(snap, ncfg=None):
 
 def eligible_p1(s, snap, ncfg):
     """P1 机会卡硬门槛：资金、板块、技术、不追高多重共振。"""
-    if not s or not s.get("plan"):
+    if not s or s.get("trade_blocked") or not s.get("plan"):
         return False
     fs = s.get("factor_scores") or {}
     t = s.get("tech") or {}
@@ -2190,6 +2227,16 @@ def build_intraday_digest(snap, cfg):
         ]
     if not opps:
         lines.append("暂无符合“不追高”条件的严格机会，备选观察池也暂无合格标的，保持观察。")
+    closed_alerts = snap.get("closed_alerts") or []
+    if closed_alerts:
+        lines += ["", "**持仓跟踪提醒（止盈/止损/到期）**"]
+        for r in closed_alerts[:6]:
+            rsn = {"stop": "止损离场", "tp1": "触及止盈1", "time": "到期平仓"}.get(str(r.get("exit_reason")), str(r.get("exit_reason") or "平仓"))
+            net = float(r.get("outcome_net_pct") or 0)
+            lines.append(
+                f"- {rsn}：**{r.get('name') or r.get('symbol')}**｜入场 {r.get('entry')} → 退出 {r.get('exit_price')}"
+                f"｜净收益 {net:+.2f}%｜平仓 {r.get('closed_at', '-')}"
+            )
     deg = []
     if snap.get("boards_cached"):
         deg.append(f"板块使用缓存（{snap.get('boards_cache_ts') or '上次'}）")
@@ -2272,6 +2319,8 @@ def cmd_notify(cfg, args):
     if same_day and prev.get("risk_level") and prev.get("risk_level") != risk["level"]:
         digest_due = True
     if same_day and prev.get("top_boards") and prev.get("top_boards") != cur_top[:3]:
+        digest_due = True
+    if snap.get("closed_alerts"):
         digest_due = True
 
     # ---- P1 强机会卡：高门槛 + 冷却 + 每日上限 ----
@@ -2380,6 +2429,12 @@ def cmd_notify(cfg, args):
                     extra={"category": "digest", "reasons": opp.get("reasons", [])[:3]},
                 )
             _log(f"{snap['ts']} 资金雷达 digest push=ok boards={','.join(cur_top[:3])}")
+            if snap.get("closed_alerts"):
+                try:
+                    import radar_attrib as _ra
+                    _ra.pop_closed_alerts("cn", mark=True)
+                except Exception:
+                    pass
         else:
             push_ok = False
             _log(f"{snap['ts']} 资金雷达 digest push=fail {msg}")
@@ -3224,11 +3279,15 @@ def build_site_html(snap, fc=None, review=None, cfg=None):
                 f'ATR止损 {escape(str(pl.get("stop", "-")))}（-{float(pl.get("stop_distance_pct", 0) or 0):.1f}%）｜目标 {escape(str(pl.get("tp1", "-")))}/{escape(str(pl.get("tp2", "-")))}｜仓位 {escape(str(pl.get("position", "-")))}{win_txt}</div>'
                 f'<div class="sm" style="color:#ff9f6b">失效：{escape(str(x.get("invalidation", pl.get("invalidation", "-"))))}</div>'
             )
+        why_line = (
+            f'<div class="sm" style="margin-top:4px">为什么推：{escape("；".join(x.get("reasons", [])[:3]) or "-")}</div>'
+            f'<div class="sm" style="color:#ff9f6b">风险：{escape("；".join(x.get("risks", [])[:3]) or "-")}</div>'
+        )
         stock_rows.append(
             f'<div class="card2"><div class="top"><div><b>{escape(x["name"])}</b> <span class="code">{escape(x["code"])}</span>'
             f'<div class="sm">{escape(x["industry"])}｜主力 {x["main_net"]/1e8:+.2f}亿｜量比 {x["vol_ratio"]:.1f}｜换手 {x["turnover"]:.1f}%</div></div>'
             f'<div class="right"><div style="color:{c};font-weight:700;font-size:15px">{x["chg"]:+.2f}%</div>'
-            f'<div class="sm">{x["price"]:.2f} · {x["score"]}分</div></div></div><div class="tgs">{tags}</div>{factor_line}{plan_line}</div>'
+            f'<div class="sm">{x["price"]:.2f} · {x["score"]}分</div></div></div><div class="tgs">{tags}</div>{factor_line}{why_line}{plan_line}</div>'
         )
 
     flow = snap.get("flow", {})
@@ -3258,6 +3317,15 @@ def build_site_html(snap, fc=None, review=None, cfg=None):
             f'<div class="sm" style="margin-bottom:6px">生成 {escape(str(rv.get("ts", "-")))} · 来源：{"大模型" if rv.get("source") == "llm" else "规则降级（LLM暂不可用）"} · 仅基于上方公开数据生成，不构成投资建议</div>'
             f'<p class="txt" style="white-space:pre-wrap">{escape(str(rv["text"]))}</p></div>'
         )
+
+    extra_cn_panels = ""
+    try:
+        import radar_risk as _rr, radar_health as _rh, radar_registry as _rg, radar_attrib as _ra, radar_governance as _gov
+        extra_cn_panels = (_rr.risk_panel_html("cn") + _rh.health_panel_html("cn")
+                           + _ra.tracking_panel_html("cn") + _gov.governance_panel_html()
+                           + _rg.registry_panel_html("cn"))
+    except Exception as _e:
+        print(f"[warn] A股看板风控/健康面板生成失败: {_e}", file=sys.stderr)
 
     return f"""<!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8">
@@ -3289,8 +3357,9 @@ h1{{font-size:18px;margin:0 0 4px}} h2{{font-size:15px;margin:0 0 10px}} .sub{{f
 {RUN_UI_CSS}
 </style></head><body>
 <h1>🇨🇳 CryptoRadar · A股盯盘看板</h1>
-<div class="sub">更新于 {snap['ts']}（北京时间）· 数据源 东方财富（个股榜单不可用时自动切新浪备用）· 交易时段云端每 5 分钟巡检</div>
-{run_ui_html('ashare', snap['ts'])}
+<div class="sub">更新于 {snap['ts']}（北京时间）· 数据源 东方财富（个股榜单不可用时自动切新浪备用）· 交易时段云端每 2 分钟巡检</div>
+{run_ui_html('ashare', snap['ts'], cfg)}
+{extra_cn_panels}
 
 <div class="panel">
   <div class="sent"><div class="big" style="color:{tone_c}">{s['score']}</div>

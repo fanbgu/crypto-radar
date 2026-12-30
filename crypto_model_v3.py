@@ -200,7 +200,13 @@ def run_crypto_ml(md, cfg, symbols):
     import radar_ml
     import radar_alpha
     import radar_attrib
+    import radar_registry
 
+    # 训练前备份当前冠军；挑战者未通过时自动恢复旧模型文件与报告
+    try:
+        radar_registry.backup_champion("crypto")
+    except Exception:
+        pass
     mlcfg = cfg.get("ml", {}) if isinstance(cfg.get("ml"), dict) else {}
     horizons = mlcfg.get("horizons") or [24, 36, 48]
     horizons = [int(x) for x in horizons if int(x) > 0] or [24]
@@ -611,9 +617,33 @@ def run_crypto_ml(md, cfg, symbols):
                 continue
         report["latest_pred"] = latest_pred
 
+    report["calibration_updated_at"] = ts
+    report["known_limitations"] = [
+        "衍生品历史仅约166天且为4h采样前向对齐；订单簿/主动买卖/跨所基差等微观结构特征在实时打分使用，未进入长历史训练",
+        "状态模型为单币种趋势/波动代理，非全市场宽度模型",
+        "回测按下一根开盘入场/第h根收盘退出估算成本，未完全模拟极端插针滑点与强平",
+    ]
     reports = radar.BASE / "reports"
     reports.mkdir(exist_ok=True)
+    candidate_info = dict(report)
+    restored = None
+    if not report["active"]:
+        try:
+            restored = radar_registry.restore_champion("crypto")
+            if restored:
+                radar_registry.record("crypto", candidate_info, "kept_champion",
+                                      note=f"挑战者未通过：{report.get('reason', '')[:180]}")
+        except Exception:
+            restored = None
+    if restored:
+        radar._CRYPTO_ML_CACHE.update(ts=None, meta=None, models=None)
+        print("[crypto-v3] 挑战者未通过，已恢复旧冠军模型文件与报告", file=sys.stderr)
+        return restored
     radar._crypto_ml_meta_file().write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    try:
+        radar_registry.record("crypto", report, "promoted" if report["active"] else "rejected")
+    except Exception:
+        pass
     radar._CRYPTO_ML_CACHE.update(ts=None, meta=None, models=None)
     # Markdown 报告
     lines = [

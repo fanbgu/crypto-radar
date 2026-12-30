@@ -98,3 +98,10 @@ jobs:
               exit 1
             fi
           fi
+
+      - name: 任务失败告警（钉钉）
+        if: failure()
+        env:
+          DINGTALK_WEBHOOK: ${{ secrets.DINGTALK_WEBHOOK }}
+          DINGTALK_SECRET: ${{ secrets.DINGTALK_SECRET }}
+        run: python radar_alert.py --workflow "A股盯盘(ashare)" --status failure --run-url "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"

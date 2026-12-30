@@ -43,6 +43,9 @@ jobs:
       - name: A股模型 v3 全市场滚动训练（三重障碍/元标签/状态专家）
         run: python cnradar.py --ml
 
+      - name: 组合级回测（并发/仓位约束/成本敏感性）
+        run: python radar_portfolio.py --market both
+
       - name: 提交研究报告
         run: |
           git config user.name "github-actions[bot]"
@@ -66,3 +69,10 @@ jobs:
               sleep 3
             done
           fi
+
+      - name: 任务失败告警（钉钉）
+        if: failure()
+        env:
+          DINGTALK_WEBHOOK: ${{ secrets.DINGTALK_WEBHOOK }}
+          DINGTALK_SECRET: ${{ secrets.DINGTALK_SECRET }}
+        run: python radar_alert.py --workflow "研究训练(research)" --status failure --run-url "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"

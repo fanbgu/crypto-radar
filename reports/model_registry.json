@@ -1,0 +1,74 @@
+{
+  "champion": {
+    "crypto": {
+      "ts": "2026-12-30 17:25:56",
+      "market": "crypto",
+      "action": "promoted",
+      "action_label": "挑战者通过并晋级",
+      "active": true,
+      "metrics": {
+        "oos_rows": 10831,
+        "auc": 0.6047,
+        "rank_ic": 0.175,
+        "top10_precision": 0.5969,
+        "base_precision": 0.3688,
+        "brier_raw": 0.2384,
+        "brier_cal": 0.2232,
+        "top_lift": 0.2281
+      },
+      "note": "初始化登记：沿用已通过样本外验证的 v3 冠军",
+      "known_limitations": [
+        "微观结构/订单流仅用于实时打分，未纳入长历史训练；OKX 不可达时跨所基差退化为 Gate 现货-合约基差；样本外窗口有限，行情切换时存在失效风险。"
+      ]
+    }
+  },
+  "history": [
+    {
+      "ts": "2026-12-30 17:25:56",
+      "market": "crypto",
+      "action": "promoted",
+      "action_label": "挑战者通过并晋级",
+      "active": true,
+      "metrics": {
+        "oos_rows": 10831,
+        "auc": 0.6047,
+        "rank_ic": 0.175,
+        "top10_precision": 0.5969,
+        "base_precision": 0.3688,
+        "brier_raw": 0.2384,
+        "brier_cal": 0.2232,
+        "top_lift": 0.2281
+      },
+      "note": "初始化登记：沿用已通过样本外验证的 v3 冠军",
+      "known_limitations": [
+        "微观结构/订单流仅用于实时打分，未纳入长历史训练；OKX 不可达时跨所基差退化为 Gate 现货-合约基差；样本外窗口有限，行情切换时存在失效风险。"
+      ]
+    },
+    {
+      "ts": "2026-12-30 17:25:56",
+      "market": "cn",
+      "action": "rejected",
+      "action_label": "挑战者未通过（无旧冠军可保留）",
+      "active": false,
+      "metrics": {
+        "top10_net": -0.2411,
+        "top10_excess": -0.0661,
+        "top10_win": 0.4343,
+        "profit_factor": 0.86,
+        "avg_win": 3.336,
+        "avg_loss": -2.987,
+        "auc": null,
+        "rank_ic": 0.0244,
+        "oos_days": 105,
+        "base_win": 0.4389,
+        "base_net": -0.2196,
+        "cal_accuracy": 0.5623
+      },
+      "note": "初始化登记：A股 v3 当前未启用，规则模型兜底",
+      "known_limitations": [
+        "当前未启用（样本外未通过），由规则模型兜底；A股历史行业分类、公告时点与复权因子不可得，治理仅覆盖每日真实股票池快照与规模中性标签。"
+      ]
+    }
+  ],
+  "updated_at": "2026-12-30 17:25:56"
+}

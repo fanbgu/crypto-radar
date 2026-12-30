@@ -46,6 +46,7 @@ RUN_UI_CSS = """
 RUN_UI_JS = r"""
 (function(){
   var WF='__WF__', TS='__TS__', REPO='fanbgu/crypto-radar';
+  var WORKER='__WORKER__';
   var TOKEN_KEY='crypto_radar_gh_token';
   var API='https://api.github.com/repos/'+REPO;
   var hint=document.getElementById('hint');
@@ -144,12 +145,38 @@ RUN_UI_JS = r"""
       pollTimer=setTimeout(function(){ poll(startedAt, runId, tries+1); }, 3000);
     });
   }
-  btn.addEventListener('click', function(){
-    if(busy) return;
+  function pollWorker(runId, tries){
+    if(!WORKER){ legacyStart(); return; }
+    var url=WORKER+'/status?wf='+WF+(runId?('&run_id='+runId):'');
+    fetch(url,{cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){
+      if(!j || !j.ok) throw new Error((j&&j.error)||'查询失败');
+      if(j.status==='completed'){
+        if(j.conclusion==='success') finish(true,'本轮巡检完成，正在更新看板…');
+        else finish(false,'本轮结束但失败（'+j.conclusion+'），可重试');
+        return;
+      }
+      if(j.status){
+        var pct=Math.max(8,Math.min(99,Number(j.percent)||10));
+        var txt=j.step||'运行中…';
+        if(j.steps_total) txt+=' ('+j.steps_done+'/'+j.steps_total+')';
+        show(pct,txt,'#58a6ff');
+        pollTimer=setTimeout(function(){ pollWorker(runId,tries+1); },2500);
+      } else {
+        if(tries>10){ finish(false,'已触发但未查到运行记录，请稍后刷新'); return; }
+        show(8,'已触发，等待 GitHub 创建运行…');
+        pollTimer=setTimeout(function(){ pollWorker(null,tries+1); },2000);
+      }
+    }).catch(function(e){
+      if(tries>25){ finish(false,'查询进度失败：'+(e.message||e)); return; }
+      pollTimer=setTimeout(function(){ pollWorker(runId,tries+1); },3000);
+    });
+  }
+  function legacyStart(){
+    busy=true;
     tok=getToken(); if(!tok) tok=askToken();
-    if(!tok){ hint.textContent='未填写 Token，无法直接触发'; hint.style.color='#f85149'; return; }
-    busy=true; btn.disabled=true; btn.textContent='\u23f3 触发中…';
-    show(3,'正在触发云端巡检…','#58a6ff');
+    if(!tok){ finish(false,'云端代理不可用且未填写 Token'); return; }
+    btn.disabled=true; btn.textContent='\u23f3 触发中…';
+    show(3,'正在触发云端巡检（直连 GitHub）…','#58a6ff');
     var t0=Date.now();
     gh('/actions/workflows/'+WF+'.yml/dispatches',{method:'POST',body:{ref:'main'}}).then(function(r){
       if(r.status===204){ show(8,'已触发，等待 GitHub 创建运行…'); poll(t0,null,0); return; }
@@ -158,21 +185,48 @@ RUN_UI_JS = r"""
       else if(r.status===404) msg='Token 无本仓库权限或工作流不存在';
       finish(false,msg);
     }).catch(function(e){ finish(false,'网络请求失败：'+e.message); });
+  }
+  btn.addEventListener('click', function(){
+    if(busy) return;
+    busy=true; btn.disabled=true; btn.textContent='\u23f3 触发中…';
+    show(3,'正在通过云端代理触发巡检（无需 Token）…','#58a6ff');
+    if(!WORKER){ legacyStart(); return; }
+    fetch(WORKER+'/run?wf='+WF,{method:'POST',cache:'no-store'}).then(function(r){ return r.json().then(function(j){ return {s:r.status,j:j}; }); }).then(function(x){
+      if(!x.j || !x.j.ok) throw new Error((x.j&&x.j.error)||('HTTP '+x.s));
+      show(8,'已触发，等待 GitHub 创建运行…');
+      pollWorker(x.j.run_id||null,0);
+    }).catch(function(e){
+      // 代理不可用时回退到浏览器 PAT 直连
+      busy=false; btn.disabled=false;
+      legacyStart();
+    });
   });
 })();
 """
 
-def run_ui_html(wf, ts):
+DEFAULT_WORKER_BASE = "https://crypto-radar-run.han416881-d29.workers.dev"
+
+
+def worker_base(cfg=None):
+    try:
+        wb = ((cfg or {}).get("site") or {}).get("worker_base")
+    except Exception:
+        wb = None
+    return str(wb or os.environ.get("CRYPTO_RADAR_WORKER") or DEFAULT_WORKER_BASE).rstrip("/")
+
+
+def run_ui_html(wf, ts, cfg=None):
+    js = RUN_UI_JS.replace('__WF__', wf).replace('__TS__', ts).replace('__WORKER__', worker_base(cfg))
     return ('<div class="btns">\n'
             '  <a class="btn" href="?t=1" onclick="this.href=location.pathname+\'?t=\'+Date.now()">🔄 刷新页面</a>\n'
             '  <button class="btn primary" id="runBtn" type="button">▶ 立即运行一轮</button>\n'
             '</div>\n'
-            '<div class="hint" id="hint">点「立即运行一轮」直接触发云端巡检，下方实时显示进度；刷新=重载最新数据</div>\n'
+            '<div class="hint" id="hint">点「立即运行一轮」直接触发云端巡检（无需 Token），下方实时显示进度；刷新=重载最新数据</div>\n'
             '<div class="prog" id="prog" style="display:none">\n'
             '  <div class="ptop"><span id="pstep">准备触发…</span><span id="ppct">0%</span></div>\n'
             '  <div class="pbar"><div class="pfill" id="pfill"></div></div>\n'
             '</div>\n'
-            '<script>' + RUN_UI_JS.replace('__WF__', wf).replace('__TS__', ts) + '</script>\n')
+            '<script>' + js + '</script>\n')
 
 
 def now_cn():
@@ -435,6 +489,24 @@ def apply_crypto_phase1(analyses, cfg):
             elif cm["score"] >= 68:
                 conf = round(_clip100(conf + 3), 1)
         a["crowding"] = cm
+        # 微观结构修正（P1-⑥）：盘口失衡 + 主动买盘 + 大单流，最多 ±4 分置信度；跨所基差偏离仅提示风险
+        micro = a.get("microstructure") or {}
+        micro_bias = 0.0
+        micro_text = ""
+        if micro.get("available"):
+            try:
+                ob = float(micro.get("orderbook_imbalance", 0.0) or 0.0)
+                tk = (float(micro.get("taker_buy_ratio", 0.5) or 0.5) - 0.5) * 2.0
+                lg = float(micro.get("large_trade_imbalance", 0.0) or 0.0)
+                micro_bias = max(-1.0, min(1.0, 0.5 * ob + 0.3 * tk + 0.2 * lg))
+                micro_text = (f"微观结构：盘口失衡 {ob:+.2f}｜主动买盘 {float(micro.get('taker_buy_ratio', 0.5))*100:.0f}%"
+                              f"｜大单流 {lg:+.2f}｜跨所基差 {float(micro.get('cross_basis_pct', 0.0)):+.3f}%")
+                if direction > 0:
+                    conf = round(_clip100(conf + micro_bias * 4.0), 1)
+                elif direction < 0:
+                    conf = round(_clip100(conf - micro_bias * 4.0), 1)
+            except Exception:
+                micro_bias = 0.0
         # 第三阶段：LightGBM 概率修正置信度（只做小幅调整，方向冲突时降权）
         ml = a.get("ml") or {}
         if ml.get("active") and ml.get("applied"):
@@ -463,6 +535,15 @@ def apply_crypto_phase1(analyses, cfg):
         if ml.get("active") and ml.get("applied"):
             reasons.insert(0, f"LightGBM 校准胜率 {float(ml.get('prob', 0.5))*100:.0f}% / 预期净收益 {float(ml.get('expected_return_pct', 0) or 0):+.2f}%")
         risks = []
+        if micro_text:
+            reasons.insert(0, micro_text)
+            if direction > 0 and micro_bias < -0.35:
+                risks.append(f"盘口/主动卖盘偏空（微观结构 {micro_bias:+.2f}），追多需谨慎")
+            elif direction < 0 and micro_bias > 0.35:
+                risks.append(f"盘口/主动买盘偏多（微观结构 {micro_bias:+.2f}），追空需谨慎")
+            cb = float(micro.get("cross_basis_pct", 0.0) or 0.0)
+            if abs(cb) >= 0.35:
+                risks.append(f"跨所基差偏离 {cb:+.3f}%，留意套利/流动性与交易所价差")
         if risks_ml:
             risks.append(risks_ml)
         if direction > 0 and a["rsi"] >= 75:
@@ -491,6 +572,23 @@ def apply_crypto_phase1(analyses, cfg):
             lv = "P1"
         elif direction and (conf >= p1["p2_min_confidence"] or label in ("强烈看多", "强烈看空")):
             lv = "P2"
+
+        # P0-② ML 否决权：规则方向给出交易信号，但模型校准胜率明显低于阈值 → 降级观察并禁止推送
+        ml_veto = None
+        mcfg = cfg.get("ml") if isinstance(cfg.get("ml"), dict) else {}
+        if direction != 0 and ml.get("active") and ml.get("applied") and bool(mcfg.get("veto_enabled", True)):
+            try:
+                p_up = float(ml.get("expected_win_prob", ml.get("prob", 0.5)))
+                ml_win = p_up if direction > 0 else (1.0 - p_up)
+                veto_thr = float(mcfg.get("veto_win_prob", 0.45))
+                if ml_win < veto_thr:
+                    ml_veto = {"win_prob": round(ml_win, 4), "threshold": veto_thr, "rule_direction": direction}
+                    risks.insert(0, f"ML否决：模型胜率 {ml_win*100:.0f}% < 阈值 {veto_thr*100:.0f}%，规则{'做多' if direction > 0 else '做空'}降级为观察（不推送）")
+                    lv = "P3"
+                    direction = 0
+            except Exception:
+                ml_veto = None
+        a["ml_veto"] = ml_veto
 
         # 阶段4：统一策略指导卡（ATR 动态止损、波动率×置信度×状态仓位、期望R/收益、失效条件）
         import radar_alpha
@@ -542,6 +640,7 @@ def apply_crypto_phase1(analyses, cfg):
                 "confidence_label": confidence_label(conf),
                 "level": lv,
                 "level_label": level_label(lv),
+                "ml_veto": ml_veto,
                 "regime": regime,
                 "reasons": reasons,
                 "risks": risks,
@@ -1235,6 +1334,123 @@ def label_of(score, th):
 # ----------------------------------------------------------------------------
 # 单品分析 + 交易计划
 # ----------------------------------------------------------------------------
+_MICRO_CACHE = {}
+
+
+def fetch_crypto_microstructure(symbol, max_age_sec=25):
+    """实时微观结构：Gate 合约盘口失衡、主动买卖盘、大单流，OKX/Gate 跨所基差。
+    数据用于实时打分修正（P1-⑥），长历史训练暂不可得，失败时中性降级。"""
+    import time as _time
+    import requests
+    ck = str(symbol)
+    hit = _MICRO_CACHE.get(ck)
+    if hit and (_time.time() - hit[0]) < max_age_sec:
+        return hit[1]
+    out = {
+        "available": False, "orderbook_imbalance": 0.0, "taker_buy_ratio": 0.5,
+        "large_trade_imbalance": 0.0, "cross_basis_pct": 0.0,
+        "spread_pct": 0.0, "sources": [], "note": "",
+    }
+    base = str(symbol).split("/")[0]
+    contract = f"{base}_USDT"
+    hdr = {"User-Agent": "Mozilla/5.0", "Accept": "application/json"}
+    errs = []
+    try:
+        r = requests.get("https://api.gateio.ws/api/v4/futures/usdt/order_book",
+                         params={"contract": contract, "limit": 20}, headers=hdr, timeout=5)
+        j = r.json()
+        def _lvl(x):
+            if isinstance(x, dict):
+                return float(x.get("p") or x.get("price") or 0), float(x.get("s") or x.get("size") or x.get("amount") or 0)
+            return float(x[0]), float(x[1])
+        bid_raw = j.get("bids") or j.get("b") or []
+        ask_raw = j.get("asks") or j.get("a") or []
+        bids = [_lvl(x) for x in bid_raw if x]
+        asks = [_lvl(x) for x in ask_raw if x]
+        if bids and asks:
+            bsz = sum(s for _, s in bids[:20])
+            asz = sum(s for _, s in asks[:20])
+            out["orderbook_imbalance"] = round((bsz - asz) / max(bsz + asz, 1e-9), 4)
+            mid = (bids[0][0] + asks[0][0]) / 2.0
+            if mid > 0:
+                out["spread_pct"] = round((asks[0][0] - bids[0][0]) / mid * 100.0, 4)
+            out["available"] = True
+            out["sources"].append("gate-orderbook")
+    except Exception as e:
+        errs.append(f"book:{type(e).__name__}")
+    try:
+        r = requests.get("https://api.gateio.ws/api/v4/futures/usdt/trades",
+                         params={"contract": contract, "limit": 100}, headers=hdr, timeout=5)
+        arr = r.json()
+        if isinstance(arr, list) and arr:
+            buys, sells, rows = 0.0, 0.0, []
+            for t in arr:
+                try:
+                    sz = abs(float(t.get("size", 0) or 0))
+                except Exception:
+                    sz = 0.0
+                if sz <= 0:
+                    continue
+                side = str(t.get("side") or "").lower()
+                if side in ("buy", "sell"):
+                    is_buy = side == "buy"
+                else:
+                    try:
+                        is_buy = float(t.get("size", 0)) > 0
+                    except Exception:
+                        is_buy = True
+                rows.append((sz, is_buy))
+                if is_buy:
+                    buys += sz
+                else:
+                    sells += sz
+            if rows:
+                out["taker_buy_ratio"] = round(buys / max(buys + sells, 1e-9), 4)
+                sizes = sorted(x[0] for x in rows)
+                th = sizes[int(len(sizes) * 0.75)] if sizes else 0.0
+                lb = sum(sz for sz, b in rows if b and sz >= th)
+                ls = sum(sz for sz, b in rows if (not b) and sz >= th)
+                out["large_trade_imbalance"] = round((lb - ls) / max(lb + ls, 1e-9), 4)
+                out["available"] = True
+                out["sources"].append("gate-trades")
+    except Exception as e:
+        errs.append(f"trades:{type(e).__name__}")
+    try:
+        r2 = requests.get("https://api.gateio.ws/api/v4/futures/usdt/tickers",
+                          params={"contract": contract}, headers=hdr, timeout=5)
+        j2 = r2.json()
+        gate_last = float(((j2[0] if isinstance(j2, list) and j2 else {}) or {}).get("last") or 0)
+        ref_last, ref_src = 0.0, ""
+        try:
+            r1 = requests.get("https://www.okx.com/api/v5/market/ticker",
+                              params={"instId": f"{base}-USDT-SWAP"}, headers=hdr, timeout=4)
+            j1 = r1.json()
+            ref_last = float((((j1.get("data") or [{}])[0]).get("last") or 0))
+            ref_src = "okx-cross-basis"
+        except Exception:
+            ref_last = 0.0
+        if ref_last <= 0:
+            try:
+                # OKX 在国内网络可能不可达：退化为 Gate 现货 vs 合约基差
+                r3 = requests.get("https://api.gateio.ws/api/v4/spot/tickers",
+                                  params={"currency_pair": f"{base}_USDT"}, headers=hdr, timeout=5)
+                j3 = r3.json()
+                ref_last = float(((j3[0] if isinstance(j3, list) and j3 else {}) or {}).get("last") or 0)
+                ref_src = "gate-spot-futures-basis"
+            except Exception:
+                ref_last = 0.0
+        if ref_last > 0 and gate_last > 0:
+            out["cross_basis_pct"] = round((gate_last / ref_last - 1.0) * 100.0, 4)
+            out["available"] = True
+            out["sources"].append(ref_src)
+    except Exception as e:
+        errs.append(f"basis:{type(e).__name__}")
+    if not out["available"]:
+        out["note"] = "微观结构数据源暂不可用，按中性处理" + (("（" + ",".join(errs) + "）") if errs else "")
+    _MICRO_CACHE[ck] = (_time.time(), out)
+    return out
+
+
 def analyze_symbol(md, symbol, cfg):
     tfs = cfg["timeframes"]
     weights = cfg["weights"]
@@ -1253,6 +1469,12 @@ def analyze_symbol(md, symbol, cfg):
 
     res = {"symbol": symbol, "timeframes": {}, "exchanges": set(), "funding": funding_info,
            "derivatives": deriv, "factor_model": {"weights": factor_weights, "meta": factor_meta}}
+    try:
+        res["microstructure"] = fetch_crypto_microstructure(symbol)
+    except Exception:
+        res["microstructure"] = {"available": False, "orderbook_imbalance": 0.0, "taker_buy_ratio": 0.5,
+                                 "large_trade_imbalance": 0.0, "cross_basis_pct": 0.0, "spread_pct": 0.0,
+                                 "sources": [], "note": "微观结构拉取失败，按中性处理"}
     for key in ("trend", "main", "entry"):
         tf = tfs[key]
         df, exid = md.ohlcv(symbol, tf, n)
@@ -1730,6 +1952,9 @@ def cmd_notify(md, cfg, args, symbols):
         return 0 if ok else 1
 
     # 先拉齐所有标的，才能用 BTC 判断统一大盘状态
+    import time as _time
+    import radar_risk, radar_health
+    t_start = _time.time()
     analyses = []
     fail = 0
     for sym in symbols:
@@ -1740,8 +1965,26 @@ def cmd_notify(md, cfg, args, symbols):
             print(f"[notify] {sym} 拉取失败: {e}", file=sys.stderr)
     if not analyses:
         print("[notify] 所有标的数据获取失败", file=sys.stderr)
+        try:
+            radar_health.record_health("crypto", status="failed", failures=max(1, len(symbols)), count=0,
+                                       degraded=True, note="所有标的数据获取失败", latency_sec=_time.time() - t_start)
+        except Exception:
+            pass
         return 1
     regime = apply_crypto_phase1(analyses, cfg)
+    guard = radar_risk.apply_portfolio_limits("crypto", analyses, cfg)
+    try:
+        radar_health.record_health(
+            "crypto", status="ok" if fail == 0 else "degraded", failures=fail, count=len(analyses),
+            degraded=(fail > 0), note=(f"{fail} 个标的拉取失败" if fail else ""),
+            extra={"sources": sorted({e for a in analyses for e in a.get("exchanges", set())}) + ["Gate衍生品", "OKX基差"],
+                   "guard_total_pct": guard.get("total_position_pct"), "paused": guard.get("paused")},
+            latency_sec=_time.time() - t_start,
+        )
+    except Exception:
+        pass
+    if guard.get("paused"):
+        log("组合风控暂停：" + "；".join((guard.get("account") or {}).get("reasons") or []))
     p1 = phase1_cfg(cfg)
     cooldown = dict(prev.get("_cooldown") or {})
     hist_path = signal_history_file("crypto")
@@ -1749,9 +1992,11 @@ def cmd_notify(md, cfg, args, symbols):
     price_map = {a["symbol"]: a["price"] for a in analyses}
     hist_changed = update_signal_history(sig_hist, "crypto", price_map, now=now, max_records=p1["history_max"])
     # 阶段1/5：信号归因日志、前瞻结果更新、归因报告（冠军-挑战者/回退检查）
+    closed_fresh = []
     try:
         import radar_attrib
         radar_attrib.update_outcomes("crypto", price_map, now_ts=now.strftime("%Y-%m-%d %H:%M:%S"))
+        closed_fresh = radar_attrib.pop_closed_alerts("crypto", mark=False)
         log_recs = []
         for a in analyses:
             if a.get("level") not in ("P1", "P2") or int(a.get("direction_code", 0) or 0) == 0:
@@ -1802,6 +2047,9 @@ def cmd_notify(md, cfg, args, symbols):
             "ts": now.isoformat(),
         }
         new_state[sym] = cur
+        # ML 否决 / 组合风控暂停的标的：只更新状态，不产生任何推送事件
+        if a.get("ml_veto") or a.get("trade_blocked"):
+            continue
 
         groups = []
         # ① 强烈信号
@@ -1863,6 +2111,12 @@ def cmd_notify(md, cfg, args, symbols):
             grade = "P2"
         else:
             grade = "P3"
+        # 尊重阶段1/组合风控的最终定级：P3 不推送，P2 最多只能按 P2 推送
+        a_lv = str(a.get("level") or "P3")
+        if a_lv == "P3":
+            continue
+        if a_lv == "P2" and grade == "P1":
+            grade = "P2"
         if grade == "P3":
             continue
         tags = [tag for _, tag in active]
@@ -1879,7 +2133,26 @@ def cmd_notify(md, cfg, args, symbols):
                 cooldown[f"{sym}:{cat}"] = now.isoformat()
         print(f"[notify] 触发过多，本轮只推前 {max_push} 条，其余 {len(dropped)} 条已抑制", file=sys.stderr)
 
+    closed_lines = []
+    for r in (closed_fresh or [])[:6]:
+        rsn = {"stop": "止损离场", "tp1": "触及止盈1", "time": "到期平仓"}.get(str(r.get("exit_reason")), str(r.get("exit_reason") or "平仓"))
+        d_txt = "做多" if int(r.get("direction", 1) or 1) > 0 else "做空"
+        closed_lines.append(
+            f"**[持仓跟踪·{rsn}] {r.get('symbol') or r.get('name')}** {d_txt}｜入场 {fmt_price(float(r.get('entry') or r.get('price') or 0))}"
+            f" → 退出 {fmt_price(float(r.get('exit_price') or 0))}｜净收益 {float(r.get('outcome_net_pct') or 0):+.2f}%"
+            f"｜持有 {r.get('first_ts', '-')} ~ {r.get('closed_at', '-')}"
+        )
     if not events:
+        if closed_fresh and not args.dry_run:
+            ctext = f"### CryptoRadar 持仓跟踪提醒 · {ts}\n\n" + "\n\n".join(closed_lines) + "\n\n仅模型信号，不构成投资建议"
+            cok, cmsg = send_dingtalk(cfg, f"CryptoRadar 持仓跟踪 {ts}", ctext)
+            print(f"[notify] {ts} 持仓平仓提醒 {len(closed_fresh)} 条，推送{'成功' if cok else '失败'}: {cmsg}")
+            if cok:
+                try:
+                    import radar_attrib as _ra
+                    _ra.pop_closed_alerts("crypto", mark=True)
+                except Exception:
+                    pass
         if not args.dry_run:
             try:
                 new_state["_cooldown"] = cooldown
@@ -1920,6 +2193,10 @@ def cmd_notify(md, cfg, args, symbols):
         else:
             lines.append(f"计划：观望（关键位 {fmt_price(a['support'])} ~ {fmt_price(a['resistance'])}）")
         lines.append("")
+    if closed_lines:
+        lines.append("---")
+        lines.extend(closed_lines)
+        lines.append("")
     lines.append("仅模型信号，不构成投资建议")
     text = "\n\n".join(lines)
     title = f"CryptoRadar 盯盘信号 {ts}"
@@ -1942,6 +2219,12 @@ def cmd_notify(md, cfg, args, symbols):
             new_state["_cooldown"] = cooldown
             state_path.write_text(json.dumps(new_state, ensure_ascii=False, indent=2), encoding="utf-8")
             save_signal_history(hist_path, sig_hist)
+            if closed_lines:
+                try:
+                    import radar_attrib as _ra
+                    _ra.pop_closed_alerts("crypto", mark=True)
+                except Exception:
+                    pass
         except Exception as e:
             print(f"[notify] 保存状态失败: {e}", file=sys.stderr)
     log(f"触发 {len(events)} 条: " + "; ".join(f"{s}({g}:{'/'.join(t)})" for s, _, t, _, g in events) + f" | push {'ok' if ok else 'fail ' + msg}")
@@ -2850,6 +3133,19 @@ def build_site_html(analyses, cfg):
         if cm:
             cm_c = "#ea3943" if cm.get("label") == "多头拥挤" else ("#16c784" if cm.get("label") == "空头拥挤" else "#8b949e")
             crowd_tag = f'<span class="tag" style="color:{cm_c}">拥挤度 {cm.get("score", 50):.0f}（{escape(str(cm.get("label", "中性")))}）</span>'
+        micro = a.get("microstructure") or {}
+        micro_tag = ""
+        if micro.get("available"):
+            ob = float(micro.get("orderbook_imbalance", 0) or 0)
+            tk = float(micro.get("taker_buy_ratio", 0.5) or 0.5)
+            mc = "#16c784" if (ob > 0.15 and tk > 0.55) else ("#ea3943" if (ob < -0.15 and tk < 0.45) else "#9aa4b2")
+            micro_tag = (f'<span class="tag" style="color:{mc}">微观：盘口 {ob:+.2f}｜主买 {tk*100:.0f}%'
+                         f'｜基差 {float(micro.get("cross_basis_pct", 0) or 0):+.3f}%</span>')
+        veto = a.get("ml_veto")
+        veto_tag = ""
+        if veto:
+            veto_tag = (f'<span class="tag" style="color:#ea3943;border:1px solid #ea3943">ML否决：胜率 '
+                        f'{float(veto.get("win_prob", 0))*100:.0f}% &lt; {float(veto.get("threshold", 0))*100:.0f}% → 观察不推送</span>')
         tf = a["timeframes"]
         ml = a.get("ml") or {}
         ml_tag = ""
@@ -2858,25 +3154,42 @@ def build_site_html(analyses, cfg):
                       f'ML校准胜率 {float(ml.get("prob", 0.5))*100:.0f}% · 预期净收益 {float(ml.get("expected_return_pct", 0) or 0):+.2f}%</span>')
             if abs(float(a.get("score", 0)) - float(a.get("rule_score", a.get("score", 0)))) > 0.4:
                 ml_tag += f'<span class="tag">规则分 {a.get("rule_score")}</span>'
+        reasons_all = "；".join(a.get("reasons", [])[:4])
+        risks_all = "；".join(a.get("risks", [])[:4])
         reasons = "；".join(a.get("reasons", [])[:2])
         risks = "；".join(a.get("risks", [])[:2])
+        details_html = (
+            f'<details class="sm2" style="margin-top:6px"><summary>查看完整信号依据 / 风险 / 失效条件</summary>'
+            f'<div style="margin-top:4px">为什么推：{escape(reasons_all or "-")}</div>'
+            f'<div>风险因子：{escape(risks_all or "-")}</div>'
+            f'<div>失效条件：{escape(str(a.get("invalidation", "-")))}</div>'
+            f'<div>模型：规则分 {a.get("rule_score", "-")} → 综合分 {a.get("score", "-")}｜'
+            f'周期 {escape(str(a.get("horizon", "-")))}｜仓位缩放 ×{float((a.get("plan") or {}).get("risk_scale", 1.0) or 1.0):.2f}</div></details>'
+        )
         cards.append(
             f"""<section class="card" style="border-top:3px solid {c}">
   <div class="top"><div class="sym">{escape(a['symbol'])}</div>
     <div class="score" style="color:{c}">{a['score']}<small>分</small></div></div>
   <div class="label" style="background:{c}22;color:{c}">{escape(a['label'])}</div>
   <div class="tags"><span class="tag" style="color:{lv_c};border:1px solid {lv_c}">{escape(a.get('level_label', level_label(lv)))}</span>
-    <span class="tag">置信度 {conf}（{escape(conf_lbl)}）</span><span class="tag">周期 {escape(a.get('horizon', '-'))}</span>{crowd_tag}{ml_tag}</div>
+    <span class="tag">置信度 {conf}（{escape(conf_lbl)}）</span><span class="tag">周期 {escape(a.get('horizon', '-'))}</span>{crowd_tag}{ml_tag}{micro_tag}{veto_tag}</div>
   <div class="price-row"><span class="price">{escape(fmt_price(a['price']))}</span><span style="color:{chg_c}">{a['chg24h']:+.2f}%</span></div>
   <div class="tags"><span class="tag">RSI {a['rsi']:.0f}</span>{fund}<span class="tag">4h {tf['trend']['score']} / 1h {tf['main']['score']} / 15m {tf['entry']['score']}</span></div>
   <div class="note" style="margin-top:7px">理由：{escape(reasons or '-')}</div>
   <div class="note" style="color:#ff9f6b">风险：{escape(risks or '-')}</div>
   {plan_html}
   <div class="levels">支撑 {escape(f"{a['support']:.6g}")} · 压力 {escape(f"{a['resistance']:.6g}")}</div>
+  {details_html}
 </section>"""
         )
 
     body = "\n".join(cards)
+    try:
+        import radar_risk as _rr, radar_health as _rh, radar_registry as _rg, radar_attrib as _ra
+        extra_panels = (_rr.risk_panel_html("crypto") + _rh.health_panel_html("crypto")
+                        + _ra.tracking_panel_html("crypto") + _rg.registry_panel_html("crypto"))
+    except Exception:
+        extra_panels = ""
     regime_html = ""
     if regime:
         regime_html = (
@@ -2932,9 +3245,10 @@ h1{{font-size:19px;margin:0 0 4px}} h2{{font-size:15px;margin:0 0 8px}} .sub{{fo
 {RUN_UI_CSS}
 </style></head><body>
 <h1>📡 CryptoRadar 盯盘看板</h1>
-<div class="sub">更新于 {ts}（北京时间）· 数据源 {escape(', '.join(exs))} · 云端每 5 分钟跑一轮</div>
-{run_ui_html('monitor', ts)}
+<div class="sub">更新于 {ts}（北京时间）· 数据源 {escape(', '.join(exs))} · 云端每 2 分钟巡检</div>
+{run_ui_html('monitor', ts, cfg)}
 {regime_html}
+{extra_panels}
 {crypto_phase2_panel(analyses, cfg)}
 {review_html}
 {history_html}
@@ -2958,6 +3272,11 @@ def cmd_site(md, cfg, args, symbols):
         print("没有拿到任何数据，请检查网络或配置。")
         return 1
     apply_crypto_phase1(analyses, cfg)
+    try:
+        import radar_risk
+        radar_risk.apply_portfolio_limits("crypto", analyses, cfg)
+    except Exception as e:
+        print(f"[site] 组合风控计算失败(不影响看板): {e}", file=sys.stderr)
     p1 = phase1_cfg(cfg)
     reports = BASE / "reports"
     reports.mkdir(exist_ok=True)

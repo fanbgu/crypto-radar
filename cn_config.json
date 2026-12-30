@@ -105,7 +105,19 @@
     "drift_warn": 0.25,
     "drift_high": 0.35,
     "auto_rollback": true,
-    "max_train_rows": 180000
+    "max_train_rows": 180000,
+    "neutralize_size": true
+  },
+  "portfolio": {
+    "enabled": true,
+    "max_total_position_pct": 70.0,
+    "max_single_position_pct": 20.0,
+    "max_per_sector": 3,
+    "max_sector_position_pct": 30.0,
+    "max_drawdown_pct": 10.0,
+    "max_consecutive_losses": 5,
+    "cooldown_hours": 24.0,
+    "recent_window": 30
   },
   "ai": {
     "enabled": true,

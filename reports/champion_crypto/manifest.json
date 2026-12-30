@@ -1,0 +1,36 @@
+{
+  "backed_up_at": "2026-12-30 17:25:56",
+  "files": [
+    "crypto_ml.json",
+    "crypto-ml-latest.md",
+    "crypto_reg_mid_h24.txt",
+    "crypto_reg_mid_h36.txt",
+    "crypto_reg_mid_h48.txt",
+    "crypto_reg_off_h24.txt",
+    "crypto_reg_off_h36.txt",
+    "crypto_reg_off_h48.txt",
+    "crypto_reg_on_h24.txt",
+    "crypto_reg_on_h36.txt",
+    "crypto_reg_on_h48.txt",
+    "crypto_meta_mid_h24.txt",
+    "crypto_meta_mid_h36.txt",
+    "crypto_meta_mid_h48.txt",
+    "crypto_meta_off_h24.txt",
+    "crypto_meta_off_h36.txt",
+    "crypto_meta_off_h48.txt",
+    "crypto_meta_on_h24.txt",
+    "crypto_meta_on_h36.txt",
+    "crypto_meta_on_h48.txt"
+  ],
+  "metrics": {
+    "oos_rows": 10831,
+    "auc": 0.6047,
+    "rank_ic": 0.175,
+    "top10_precision": 0.5969,
+    "base_precision": 0.3688,
+    "brier_raw": 0.2384,
+    "brier_cal": 0.2232,
+    "top_lift": 0.2281
+  },
+  "ts": "2026-12-30 16:36:03"
+}

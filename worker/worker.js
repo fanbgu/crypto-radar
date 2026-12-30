@@ -186,6 +186,11 @@ export default {
     if (!env.GH_TOKEN) return json({ ok: false, error: 'Worker 未配置 GH_TOKEN Secret' }, 500);
 
     if (u.pathname === '/run' && req.method === 'POST') {
+      // 免 Token 代理只允许来自本看板页面（GitHub Pages）或本地调试；无 Origin 的脚本/curl 仍允许
+      const origin = req.headers.get('Origin') || '';
+      if (origin && origin !== 'https://fanbgu.github.io' && !origin.startsWith('http://localhost') && !origin.startsWith('http://127.0.0.1')) {
+        return json({ ok: false, error: '当前来源不允许触发巡检' }, 403);
+      }
       const before = await gh(env, '/repos/' + REPO + '/actions/workflows/' + wf + '/runs?per_page=1');
       const prevId = (before.json && before.json.workflow_runs && before.json.workflow_runs[0] && before.json.workflow_runs[0].id) || 0;
       // 手机看板手动“立即运行一轮”：A股强制运行，不受交易时段/冷却限制
