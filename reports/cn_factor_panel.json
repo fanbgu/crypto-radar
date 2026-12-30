@@ -175,165 +175,165 @@
         "name": "榕基软件",
         "price": 7.6,
         "factors": {
-          "capital": 100.0,
+          "capital": 86.1,
           "momentum": 99.9,
-          "volume": 50.0,
+          "volume": 100.0,
           "sector": 0.0,
           "technical": 100.0,
           "news": 50.0
         }
       },
-      "002212": {
-        "name": "天融信",
-        "price": 11.28,
+      "601668": {
+        "name": "中国建筑",
+        "price": 4.94,
         "factors": {
-          "capital": 100.0,
-          "momentum": 100.0,
-          "volume": 50.0,
-          "sector": 0.0,
-          "technical": 80.0,
+          "capital": 75.2,
+          "momentum": 33.5,
+          "volume": 75.0,
+          "sector": 72.0,
+          "technical": 100.0,
+          "news": 58.0
+        }
+      },
+      "601390": {
+        "name": "中国中铁",
+        "price": 4.51,
+        "factors": {
+          "capital": 70.8,
+          "momentum": 39.2,
+          "volume": 75.0,
+          "sector": 72.0,
+          "technical": 100.0,
           "news": 50.0
+        }
+      },
+      "601186": {
+        "name": "中国铁建",
+        "price": 6.3,
+        "factors": {
+          "capital": 66.1,
+          "momentum": 37.9,
+          "volume": 75.0,
+          "sector": 72.0,
+          "technical": 100.0,
+          "news": 50.0
+        }
+      },
+      "601800": {
+        "name": "中国交建",
+        "price": 6.8,
+        "factors": {
+          "capital": 66.2,
+          "momentum": 52.6,
+          "volume": 75.0,
+          "sector": 72.0,
+          "technical": 80.0,
+          "news": 58.0
+        }
+      },
+      "601669": {
+        "name": "中国电建",
+        "price": 4.68,
+        "factors": {
+          "capital": 71.4,
+          "momentum": 28.6,
+          "volume": 75.0,
+          "sector": 72.0,
+          "technical": 80.0,
+          "news": 67.6
         }
       },
       "300779": {
         "name": "惠城环保",
         "price": 32.39,
         "factors": {
-          "capital": 73.5,
+          "capital": 70.2,
           "momentum": 100.0,
-          "volume": 50.0,
+          "volume": 100.0,
           "sector": 0.0,
           "technical": 80.0,
           "news": 70.0
-        }
-      },
-      "003029": {
-        "name": "吉大正元",
-        "price": 28.56,
-        "factors": {
-          "capital": 68.5,
-          "momentum": 100.0,
-          "volume": 50.0,
-          "sector": 0.0,
-          "technical": 100.0,
-          "news": 40.0
-        }
-      },
-      "688489": {
-        "name": "三未信安",
-        "price": 69.0,
-        "factors": {
-          "capital": 75.3,
-          "momentum": 86.7,
-          "volume": 50.0,
-          "sector": 0.0,
-          "technical": 100.0,
-          "news": 40.0
-        }
-      },
-      "000590": {
-        "name": "古汉医药",
-        "price": 8.07,
-        "factors": {
-          "capital": 66.2,
-          "momentum": 99.5,
-          "volume": 50.0,
-          "sector": 0.0,
-          "technical": 100.0,
-          "news": 40.0
-        }
-      },
-      "600654": {
-        "name": "中安科",
-        "price": 3.23,
-        "factors": {
-          "capital": 74.1,
-          "momentum": 98.6,
-          "volume": 50.0,
-          "sector": 0.0,
-          "technical": 80.0,
-          "news": 50.0
         }
       },
       "600850": {
         "name": "电科数字",
         "price": 16.95,
         "factors": {
-          "capital": 73.6,
+          "capital": 76.2,
           "momentum": 99.9,
-          "volume": 25.0,
+          "volume": 75.0,
           "sector": 0.0,
           "technical": 100.0,
           "news": 50.0
         }
       },
-      "603169": {
-        "name": "兰石重装",
-        "price": 7.6,
+      "600654": {
+        "name": "中安科",
+        "price": 3.23,
         "factors": {
-          "capital": 76.7,
-          "momentum": 99.9,
-          "volume": 25.0,
+          "capital": 73.4,
+          "momentum": 98.6,
+          "volume": 100.0,
           "sector": 0.0,
-          "technical": 100.0,
-          "news": 6.0
+          "technical": 80.0,
+          "news": 50.0
+        }
+      },
+      "601318": {
+        "name": "中国平安",
+        "price": 56.08,
+        "factors": {
+          "capital": 79.0,
+          "momentum": 13.6,
+          "volume": 75.0,
+          "sector": 72.0,
+          "technical": 80.0,
+          "news": 50.0
         }
       },
       "600241": {
         "name": "时代万恒",
         "price": 7.63,
         "factors": {
-          "capital": 66.8,
+          "capital": 65.8,
           "momentum": 99.4,
-          "volume": 50.0,
+          "volume": 100.0,
           "sector": 0.0,
           "technical": 60.0,
           "news": 50.0
+        }
+      },
+      "601611": {
+        "name": "中国核建",
+        "price": 9.04,
+        "factors": {
+          "capital": 59.0,
+          "momentum": 42.7,
+          "volume": 75.0,
+          "sector": 72.0,
+          "technical": 60.0,
+          "news": 40.0
+        }
+      },
+      "601868": {
+        "name": "中国能建",
+        "price": 2.33,
+        "factors": {
+          "capital": 70.2,
+          "momentum": 21.9,
+          "volume": 75.0,
+          "sector": 72.0,
+          "technical": 60.0,
+          "news": 40.0
         }
       },
       "000151": {
         "name": "中成股份",
         "price": 9.13,
         "factors": {
-          "capital": 65.0,
+          "capital": 63.2,
           "momentum": 100.0,
-          "volume": 50.0,
-          "sector": 0.0,
-          "technical": 60.0,
-          "news": 50.0
-        }
-      },
-      "601106": {
-        "name": "中国一重",
-        "price": 2.87,
-        "factors": {
-          "capital": 65.0,
-          "momentum": 99.6,
-          "volume": 25.0,
-          "sector": 0.0,
-          "technical": 80.0,
-          "news": 50.0
-        }
-      },
-      "000721": {
-        "name": "西安饮食",
-        "price": 9.54,
-        "factors": {
-          "capital": 54.9,
-          "momentum": 100.0,
-          "volume": 50.0,
-          "sector": 0.0,
-          "technical": 60.0,
-          "news": 50.0
-        }
-      },
-      "002594": {
-        "name": "比亚迪",
-        "price": 77.15,
-        "factors": {
-          "capital": 100.0,
-          "momentum": 42.4,
-          "volume": 25.0,
+          "volume": 100.0,
           "sector": 0.0,
           "technical": 60.0,
           "news": 50.0

@@ -524,6 +524,358 @@
       "reasons": [
         "主力净占比 +27.4%"
       ]
+    },
+    {
+      "id": "cn-20261230095633-601668",
+      "market": "cn",
+      "ts": "2026-12-30T09:56:33.804816+08:00",
+      "symbol": "601668",
+      "name": "中国建筑",
+      "secid": "1.601668",
+      "direction": 1,
+      "direction_label": "做多/看多",
+      "price": 4.94,
+      "score": 71.0,
+      "level": "P2",
+      "confidence": 66.8,
+      "tags": [
+        "站上MA20",
+        "均线多头",
+        "20日新高",
+        "RSI66健康",
+        "主力大幅流入",
+        "资金雷达观察池"
+      ],
+      "checks": {
+        "1d": {
+          "hours": 24,
+          "ret": null,
+          "done": false
+        },
+        "3d": {
+          "hours": 72,
+          "ret": null,
+          "done": false
+        },
+        "5d": {
+          "hours": 120,
+          "ret": null,
+          "done": false
+        }
+      },
+      "category": "digest",
+      "reasons": [
+        "主力净占比 +15.6%",
+        "均线多头/站上MA20",
+        "20日新高"
+      ]
+    },
+    {
+      "id": "cn-20261230095633-601390",
+      "market": "cn",
+      "ts": "2026-12-30T09:56:33.804816+08:00",
+      "symbol": "601390",
+      "name": "中国中铁",
+      "secid": "1.601390",
+      "direction": 1,
+      "direction_label": "做多/看多",
+      "price": 4.51,
+      "score": 70.1,
+      "level": "P2",
+      "confidence": 66.3,
+      "tags": [
+        "站上MA20",
+        "均线多头",
+        "20日新高",
+        "RSI63健康",
+        "主力大幅流入",
+        "资金雷达观察池"
+      ],
+      "checks": {
+        "1d": {
+          "hours": 24,
+          "ret": null,
+          "done": false
+        },
+        "3d": {
+          "hours": 72,
+          "ret": null,
+          "done": false
+        },
+        "5d": {
+          "hours": 120,
+          "ret": null,
+          "done": false
+        }
+      },
+      "category": "digest",
+      "reasons": [
+        "主力净占比 +24.0%",
+        "均线多头/站上MA20",
+        "20日新高"
+      ]
+    },
+    {
+      "id": "cn-20261230095633-601186",
+      "market": "cn",
+      "ts": "2026-12-30T09:56:33.804816+08:00",
+      "symbol": "601186",
+      "name": "中国铁建",
+      "secid": "1.601186",
+      "direction": 1,
+      "direction_label": "做多/看多",
+      "price": 6.3,
+      "score": 68.7,
+      "level": "P2",
+      "confidence": 65.6,
+      "tags": [
+        "站上MA20",
+        "均线多头",
+        "20日新高",
+        "RSI78健康",
+        "主力大幅流入",
+        "资金雷达观察池"
+      ],
+      "checks": {
+        "1d": {
+          "hours": 24,
+          "ret": null,
+          "done": false
+        },
+        "3d": {
+          "hours": 72,
+          "ret": null,
+          "done": false
+        },
+        "5d": {
+          "hours": 120,
+          "ret": null,
+          "done": false
+        }
+      },
+      "category": "digest",
+      "reasons": [
+        "主力净占比 +15.2%",
+        "均线多头/站上MA20",
+        "20日新高"
+      ]
+    },
+    {
+      "id": "cn-20261230095633-601800",
+      "market": "cn",
+      "ts": "2026-12-30T09:56:33.804816+08:00",
+      "symbol": "601800",
+      "name": "中国交建",
+      "secid": "1.601800",
+      "direction": 1,
+      "direction_label": "做多/看多",
+      "price": 6.8,
+      "score": 68.3,
+      "level": "P2",
+      "confidence": 65.4,
+      "tags": [
+        "站上MA20",
+        "均线多头",
+        "20日新高",
+        "主力大幅流入",
+        "资金雷达观察池"
+      ],
+      "checks": {
+        "1d": {
+          "hours": 24,
+          "ret": null,
+          "done": false
+        },
+        "3d": {
+          "hours": 72,
+          "ret": null,
+          "done": false
+        },
+        "5d": {
+          "hours": 120,
+          "ret": null,
+          "done": false
+        }
+      },
+      "category": "digest",
+      "reasons": [
+        "主力净占比 +15.5%",
+        "均线多头/站上MA20",
+        "20日新高"
+      ]
+    },
+    {
+      "id": "cn-20261230095633-601669",
+      "market": "cn",
+      "ts": "2026-12-30T09:56:33.804816+08:00",
+      "symbol": "601669",
+      "name": "中国电建",
+      "secid": "1.601669",
+      "direction": 1,
+      "direction_label": "做多/看多",
+      "price": 4.68,
+      "score": 66.8,
+      "level": "P2",
+      "confidence": 64.7,
+      "tags": [
+        "站上MA20",
+        "均线多头",
+        "RSI66健康",
+        "主力大幅流入",
+        "公告利好",
+        "资金雷达观察池"
+      ],
+      "checks": {
+        "1d": {
+          "hours": 24,
+          "ret": null,
+          "done": false
+        },
+        "3d": {
+          "hours": 72,
+          "ret": null,
+          "done": false
+        },
+        "5d": {
+          "hours": 120,
+          "ret": null,
+          "done": false
+        }
+      },
+      "category": "digest",
+      "reasons": [
+        "主力净占比 +25.1%",
+        "均线多头/站上MA20",
+        "公告催化：中国电建:中国电力建设股份有限公司重大工程中标公告"
+      ]
+    },
+    {
+      "id": "cn-20261230095633-601318",
+      "market": "cn",
+      "ts": "2026-12-30T09:56:33.804816+08:00",
+      "symbol": "601318",
+      "name": "中国平安",
+      "secid": "1.601318",
+      "direction": 1,
+      "direction_label": "做多/看多",
+      "price": 56.08,
+      "score": 65.6,
+      "level": "P2",
+      "confidence": 64.8,
+      "tags": [
+        "站上MA20",
+        "20日新高",
+        "RSI60健康",
+        "主力大幅流入",
+        "ML上涨概率67%",
+        "资金雷达观察池"
+      ],
+      "checks": {
+        "1d": {
+          "hours": 24,
+          "ret": null,
+          "done": false
+        },
+        "3d": {
+          "hours": 72,
+          "ret": null,
+          "done": false
+        },
+        "5d": {
+          "hours": 120,
+          "ret": null,
+          "done": false
+        }
+      },
+      "category": "digest",
+      "reasons": [
+        "主力净占比 +20.2%",
+        "20日新高"
+      ]
+    },
+    {
+      "id": "cn-20261230095633-601611",
+      "market": "cn",
+      "ts": "2026-12-30T09:56:33.804816+08:00",
+      "symbol": "601611",
+      "name": "中国核建",
+      "secid": "1.601611",
+      "direction": 1,
+      "direction_label": "做多/看多",
+      "price": 9.04,
+      "score": 60.4,
+      "level": "P2",
+      "confidence": 60.2,
+      "tags": [
+        "站上MA20",
+        "RSI55健康",
+        "主力大幅流入",
+        "资金雷达观察池",
+        "备选观察个股"
+      ],
+      "checks": {
+        "1d": {
+          "hours": 24,
+          "ret": null,
+          "done": false
+        },
+        "3d": {
+          "hours": 72,
+          "ret": null,
+          "done": false
+        },
+        "5d": {
+          "hours": 120,
+          "ret": null,
+          "done": false
+        }
+      },
+      "category": "digest",
+      "reasons": [
+        "主力净占比 +13.9%"
+      ]
+    },
+    {
+      "id": "cn-20261230095633-601868",
+      "market": "cn",
+      "ts": "2026-12-30T09:56:33.804816+08:00",
+      "symbol": "601868",
+      "name": "中国能建",
+      "secid": "1.601868",
+      "direction": 1,
+      "direction_label": "做多/看多",
+      "price": 2.33,
+      "score": 60.3,
+      "level": "P2",
+      "confidence": 60.1,
+      "tags": [
+        "站上MA20",
+        "RSI54健康",
+        "主力大幅流入",
+        "资金雷达观察池",
+        "备选观察个股"
+      ],
+      "checks": {
+        "1d": {
+          "hours": 24,
+          "ret": null,
+          "done": false
+        },
+        "3d": {
+          "hours": 72,
+          "ret": null,
+          "done": false
+        },
+        "5d": {
+          "hours": 120,
+          "ret": null,
+          "done": false
+        }
+      },
+      "category": "digest",
+      "reasons": [
+        "主力净占比 +19.8%"
+      ]
     }
   ]
 }
