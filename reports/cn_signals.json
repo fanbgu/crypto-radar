@@ -876,6 +876,52 @@
       "reasons": [
         "主力净占比 +19.8%"
       ]
+    },
+    {
+      "id": "cn-20261230105506-002734",
+      "market": "cn",
+      "ts": "2026-12-30T10:55:06.581731+08:00",
+      "symbol": "002734",
+      "name": "利民股份",
+      "secid": "0.002734",
+      "direction": 1,
+      "direction_label": "做多/看多",
+      "price": 11.02,
+      "score": 60.9,
+      "level": "P3",
+      "confidence": 56.7,
+      "tags": [
+        "大涨",
+        "站上MA20",
+        "均线多头",
+        "20日新高",
+        "RSI70健康",
+        "主力大幅流入",
+        "资金雷达观察池"
+      ],
+      "checks": {
+        "1d": {
+          "hours": 24,
+          "ret": null,
+          "done": false
+        },
+        "3d": {
+          "hours": 72,
+          "ret": null,
+          "done": false
+        },
+        "5d": {
+          "hours": 120,
+          "ret": null,
+          "done": false
+        }
+      },
+      "category": "digest",
+      "reasons": [
+        "主力净占比 +36.3%",
+        "均线多头/站上MA20",
+        "20日新高"
+      ]
     }
   ]
 }

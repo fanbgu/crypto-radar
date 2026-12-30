@@ -171,28 +171,16 @@
       }
     },
     "2026-12-30": {
-      "002474": {
-        "name": "榕基软件",
-        "price": 7.6,
+      "002734": {
+        "name": "利民股份",
+        "price": 11.02,
         "factors": {
-          "capital": 100.0,
-          "momentum": 99.9,
+          "capital": 72.8,
+          "momentum": 83.6,
           "volume": 50.0,
           "sector": 0.0,
           "technical": 100.0,
-          "news": 50.0
-        }
-      },
-      "002439": {
-        "name": "启明星辰",
-        "price": 21.3,
-        "factors": {
-          "capital": 100.0,
-          "momentum": 100.0,
-          "volume": 50.0,
-          "sector": 0.0,
-          "technical": 100.0,
-          "news": 50.0
+          "news": 74.0
         }
       },
       "600654": {
@@ -203,19 +191,67 @@
           "momentum": 98.6,
           "volume": 50.0,
           "sector": 0.0,
-          "technical": 80.0,
+          "technical": 20.0,
           "news": 50.0
         }
       },
       "301292": {
         "name": "海科新源",
-        "price": 44.77,
+        "price": 44.91,
         "factors": {
-          "capital": 85.3,
-          "momentum": 92.7,
+          "capital": 86.5,
+          "momentum": 94.5,
           "volume": 25.0,
           "sector": 0.0,
-          "technical": 100.0,
+          "technical": 20.0,
+          "news": 50.0
+        }
+      },
+      "688489": {
+        "name": "三未信安",
+        "price": 67.06,
+        "factors": {
+          "capital": 80.9,
+          "momentum": 70.2,
+          "volume": 50.0,
+          "sector": 0.0,
+          "technical": 20.0,
+          "news": 40.0
+        }
+      },
+      "002439": {
+        "name": "启明星辰",
+        "price": 21.3,
+        "factors": {
+          "capital": 100.0,
+          "momentum": 100.0,
+          "volume": 50.0,
+          "sector": 0.0,
+          "technical": 20.0,
+          "news": 50.0
+        }
+      },
+      "002474": {
+        "name": "榕基软件",
+        "price": 7.6,
+        "factors": {
+          "capital": 100.0,
+          "momentum": 99.9,
+          "volume": 50.0,
+          "sector": 0.0,
+          "technical": 20.0,
+          "news": 50.0
+        }
+      },
+      "000721": {
+        "name": "西安饮食",
+        "price": 9.54,
+        "factors": {
+          "capital": 87.3,
+          "momentum": 100.0,
+          "volume": 50.0,
+          "sector": 0.0,
+          "technical": 20.0,
           "news": 50.0
         }
       },
@@ -227,68 +263,32 @@
           "momentum": 100.0,
           "volume": 50.0,
           "sector": 0.0,
-          "technical": 80.0,
+          "technical": 20.0,
           "news": 70.0
-        }
-      },
-      "000721": {
-        "name": "西安饮食",
-        "price": 9.54,
-        "factors": {
-          "capital": 87.3,
-          "momentum": 100.0,
-          "volume": 50.0,
-          "sector": 0.0,
-          "technical": 60.0,
-          "news": 50.0
-        }
-      },
-      "000590": {
-        "name": "古汉医药",
-        "price": 8.07,
-        "factors": {
-          "capital": 66.2,
-          "momentum": 99.5,
-          "volume": 50.0,
-          "sector": 0.0,
-          "technical": 100.0,
-          "news": 40.0
-        }
-      },
-      "688489": {
-        "name": "三未信安",
-        "price": 67.24,
-        "factors": {
-          "capital": 80.9,
-          "momentum": 71.8,
-          "volume": 50.0,
-          "sector": 0.0,
-          "technical": 100.0,
-          "news": 40.0
-        }
-      },
-      "000839": {
-        "name": "国安股份",
-        "price": 2.6,
-        "factors": {
-          "capital": 76.8,
-          "momentum": 100.0,
-          "volume": 50.0,
-          "sector": 0.0,
-          "technical": 60.0,
-          "news": 40.0
         }
       },
       "603876": {
         "name": "鼎胜新材",
         "price": 12.27,
         "factors": {
-          "capital": 73.1,
+          "capital": 77.0,
           "momentum": 100.0,
           "volume": 50.0,
           "sector": 0.0,
-          "technical": 60.0,
+          "technical": 20.0,
           "news": 50.0
+        }
+      },
+      "000839": {
+        "name": "国安股份",
+        "price": 2.6,
+        "factors": {
+          "capital": 77.6,
+          "momentum": 100.0,
+          "volume": 50.0,
+          "sector": 0.0,
+          "technical": 20.0,
+          "news": 40.0
         }
       },
       "000151": {
@@ -299,7 +299,7 @@
           "momentum": 100.0,
           "volume": 50.0,
           "sector": 0.0,
-          "technical": 60.0,
+          "technical": 20.0,
           "news": 50.0
         }
       },
@@ -311,7 +311,7 @@
           "momentum": 99.4,
           "volume": 50.0,
           "sector": 0.0,
-          "technical": 60.0,
+          "technical": 20.0,
           "news": 50.0
         }
       },
