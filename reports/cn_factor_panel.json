@@ -175,9 +175,9 @@
         "name": "石大胜华",
         "price": 48.35,
         "factors": {
-          "capital": 75.3,
+          "capital": 75.4,
           "momentum": 100.0,
-          "volume": 95.5,
+          "volume": 94.5,
           "sector": 72.0,
           "technical": 100.0,
           "news": 50.0
@@ -201,7 +201,7 @@
         "factors": {
           "capital": 83.0,
           "momentum": 99.9,
-          "volume": 66.4,
+          "volume": 65.7,
           "sector": 72.0,
           "technical": 100.0,
           "news": 50.0
@@ -211,9 +211,9 @@
         "name": "天赐材料",
         "price": 25.45,
         "factors": {
-          "capital": 86.6,
+          "capital": 86.2,
           "momentum": 64.4,
-          "volume": 93.0,
+          "volume": 92.7,
           "sector": 72.0,
           "technical": 80.0,
           "news": 91.6
@@ -223,9 +223,9 @@
         "name": "龙蟠科技",
         "price": 17.05,
         "factors": {
-          "capital": 41.6,
+          "capital": 41.7,
           "momentum": 100.0,
-          "volume": 68.4,
+          "volume": 67.7,
           "sector": 72.0,
           "technical": 100.0,
           "news": 74.0
@@ -235,9 +235,9 @@
         "name": "恩捷股份",
         "price": 43.29,
         "factors": {
-          "capital": 89.9,
+          "capital": 90.2,
           "momentum": 100.0,
-          "volume": 98.9,
+          "volume": 98.2,
           "sector": 72.0,
           "technical": 60.0,
           "news": 28.0
@@ -249,7 +249,7 @@
         "factors": {
           "capital": 66.6,
           "momentum": 99.8,
-          "volume": 64.1,
+          "volume": 63.9,
           "sector": 72.0,
           "technical": 80.0,
           "news": 50.0
@@ -257,10 +257,10 @@
       },
       "002842": {
         "name": "翔鹭钨业",
-        "price": 21.84,
+        "price": 21.81,
         "factors": {
-          "capital": 83.8,
-          "momentum": 82.8,
+          "capital": 84.3,
+          "momentum": 81.3,
           "volume": 73.2,
           "sector": 72.0,
           "technical": 60.0,
@@ -271,9 +271,9 @@
         "name": "章源钨业",
         "price": 16.7,
         "factors": {
-          "capital": 82.5,
+          "capital": 82.7,
           "momentum": 100.0,
-          "volume": 57.3,
+          "volume": 57.0,
           "sector": 72.0,
           "technical": 60.0,
           "news": 40.0
@@ -285,7 +285,7 @@
         "factors": {
           "capital": 67.1,
           "momentum": 99.4,
-          "volume": 73.6,
+          "volume": 73.2,
           "sector": 72.0,
           "technical": 60.0,
           "news": 50.0
@@ -295,9 +295,9 @@
         "name": "国城矿业",
         "price": 19.7,
         "factors": {
-          "capital": 58.9,
+          "capital": 59.3,
           "momentum": 99.9,
-          "volume": 72.3,
+          "volume": 71.8,
           "sector": 72.0,
           "technical": 80.0,
           "news": 36.0
@@ -309,22 +309,22 @@
         "factors": {
           "capital": 100.0,
           "momentum": 99.9,
-          "volume": 64.1,
+          "volume": 63.6,
           "sector": 0.0,
           "technical": 100.0,
           "news": 50.0
         }
       },
-      "688353": {
-        "name": "华盛锂电",
-        "price": 64.51,
+      "000695": {
+        "name": "滨海能源",
+        "price": 11.4,
         "factors": {
-          "capital": 46.4,
-          "momentum": 59.1,
-          "volume": 100.0,
+          "capital": 62.5,
+          "momentum": 100.0,
+          "volume": 99.5,
           "sector": 72.0,
-          "technical": 80.0,
-          "news": 82.0
+          "technical": 20.0,
+          "news": 50.0
         }
       },
       "000839": {
@@ -335,7 +335,7 @@
           "momentum": 100.0,
           "volume": 100.0,
           "sector": 0.0,
-          "technical": 60.0,
+          "technical": 20.0,
           "news": 40.0
         }
       }
