@@ -6,7 +6,7 @@ on:
   workflow_dispatch: {}
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: radar-healthcheck
@@ -17,10 +17,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: 拉取代码（只读最新状态）
+      - name: 拉取代码
         uses: actions/checkout@v4
         with:
-          fetch-depth: 1
+          fetch-depth: 0
 
       - name: 安装 Python
         uses: actions/setup-python@v5
@@ -30,8 +30,29 @@ jobs:
       - name: 安装依赖
         run: pip install requests
 
-      - name: 检查盯盘更新时间与数据源降级
+      - name: 检查盯盘更新时间与数据源降级（内置去重/恢复通知）
         env:
           DINGTALK_WEBHOOK: ${{ secrets.DINGTALK_WEBHOOK }}
           DINGTALK_SECRET: ${{ secrets.DINGTALK_SECRET }}
         run: python radar_alert.py --stale-check
+
+      - name: 提交告警去重状态
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reports/alert_state.json 2>/dev/null || true
+          if git diff --staged --quiet; then
+            echo "无告警状态变化"
+          else
+            git commit -m "chore: 更新告警去重状态 [skip ci]"
+            for i in 1 2 3; do
+              git fetch origin main
+              if ! git rebase -X theirs origin/main; then
+                git rebase --abort 2>/dev/null || true
+                sleep 2
+                continue
+              fi
+              if git push origin HEAD:main; then break; fi
+              sleep 2
+            done
+          fi

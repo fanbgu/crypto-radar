@@ -12,13 +12,15 @@ import math
 
 BASE = Path(__file__).resolve().parent
 REPORTS = BASE / "reports"
-STATE_FILE = REPORTS / "portfolio_state.json"
+LEGACY_STATE_FILE = REPORTS / "portfolio_state.json"
 
 DEFAULTS = {
     "crypto": {
         "enabled": True,
         "max_total_position_pct": 60.0,
         "max_single_position_pct": 30.0,
+        "max_daily_loss_pct": 3.0,
+        "high_correlation_warn": 0.85,
         "groups": [
             {"name": "major", "symbols": ["BTC/USDT", "ETH/USDT"], "max_pct": 35.0},
             {"name": "alt", "symbols": ["SOL/USDT", "BNB/USDT", "XRP/USDT", "DOGE/USDT"], "max_pct": 40.0},
@@ -32,6 +34,7 @@ DEFAULTS = {
         "enabled": True,
         "max_total_position_pct": 70.0,
         "max_single_position_pct": 20.0,
+        "max_daily_loss_pct": 2.5,
         "max_per_sector": 3,
         "max_sector_position_pct": 30.0,
         "max_drawdown_pct": 10.0,
@@ -75,7 +78,22 @@ def _load(path, default):
 def _save(path, data):
     p = Path(path)
     p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    tmp = p.with_suffix(p.suffix + ".tmp")
+    tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    tmp.replace(p)
+
+
+def state_file(market):
+    return REPORTS / f"portfolio_state_{market}.json"
+
+
+def _load_guard(market):
+    data = _load(state_file(market), None)
+    if isinstance(data, dict):
+        return data
+    legacy = _load(LEGACY_STATE_FILE, {})
+    guard = legacy.get(market) if isinstance(legacy, dict) else None
+    return guard if isinstance(guard, dict) else {}
 
 
 def _parse_dt(s):
@@ -120,22 +138,38 @@ def account_risk(market, cfg=None):
     if recent:
         last_close = _parse_dt(recent[-1].get("closed_at"))
     now = _now().replace(tzinfo=None)
+    today = now.strftime("%Y-%m-%d")
+    daily_pnl = 0.0
+    daily_closed = 0
+    for r in closed:
+        closed_at = str(r.get("closed_at") or "")
+        if closed_at[:10] != today:
+            continue
+        net = _f(r.get("outcome_net_pct"), None)
+        if net is None:
+            net = _f(r.get("outcome_ret_pct"), 0.0) - _f(r.get("cost_pct"), 0.2)
+        daily_pnl += net
+        daily_closed += 1
     cooldown_h = _f(pcfg.get("cooldown_hours"), 12.0)
     dd_breach = max_dd <= -abs(_f(pcfg.get("max_drawdown_pct"), 8.0))
     streak_breach = streak_losses >= int(pcfg.get("max_consecutive_losses", 4) or 4)
+    daily_limit = abs(_f(pcfg.get("max_daily_loss_pct"), 3.0))
+    daily_breach = daily_closed > 0 and daily_pnl <= -daily_limit
     in_cooldown = bool(last_close and (now - last_close) <= timedelta(hours=cooldown_h))
-    paused = bool(dd_breach or streak_breach) and in_cooldown
+    paused = bool(daily_breach or ((dd_breach or streak_breach) and in_cooldown))
     risk_scale = 1.0
     if paused:
         risk_scale = 0.0
     elif dd_breach or streak_breach:
         risk_scale = 0.5
     reasons = []
+    if daily_breach:
+        reasons.append(f"当日已平仓累计 {daily_pnl:.2f}%，触及日内亏损上限 -{daily_limit:.1f}%，今日停止开新仓")
     if dd_breach:
         reasons.append(f"滚动回撤 {max_dd:.2f}% 触及阈值 -{abs(_f(pcfg.get('max_drawdown_pct'), 8.0)):.1f}%")
     if streak_breach:
         reasons.append(f"连亏 {streak_losses} 笔达到上限")
-    if paused and last_close:
+    if not daily_breach and paused and last_close:
         remain = cooldown_h - (now - last_close).total_seconds() / 3600.0
         reasons.append(f"风控冷却中，剩余约 {max(0.0, remain):.1f} 小时")
     elif (dd_breach or streak_breach) and not paused:
@@ -144,12 +178,101 @@ def account_risk(market, cfg=None):
         "market": market, "enabled": bool(pcfg.get("enabled", True)),
         "closed_samples": len(closed), "window": len(recent),
         "equity": round(equity, 2), "max_drawdown_pct": round(max_dd, 2),
+        "daily_pnl_pct": round(daily_pnl, 2), "daily_closed": daily_closed,
+        "daily_loss_breach": bool(daily_breach), "max_daily_loss_pct": daily_limit,
         "consecutive_losses": int(streak_losses),
         "paused": bool(paused), "risk_scale": round(risk_scale, 2),
         "dd_breach": bool(dd_breach), "streak_breach": bool(streak_breach),
         "cooldown_hours": cooldown_h, "reasons": reasons,
         "updated_at": _now().strftime("%Y-%m-%d %H:%M:%S"),
     }
+
+
+def _pearson(xs, ys):
+    n = min(len(xs), len(ys))
+    if n < 12:
+        return None
+    xs, ys = xs[-n:], ys[-n:]
+    mx, my = sum(xs) / n, sum(ys) / n
+    vx = sum((x - mx) ** 2 for x in xs)
+    vy = sum((y - my) ** 2 for y in ys)
+    if vx <= 1e-12 or vy <= 1e-12:
+        return None
+    cov = sum((x - mx) * (y - my) for x, y in zip(xs, ys))
+    return max(-1.0, min(1.0, cov / math.sqrt(vx * vy)))
+
+
+def correlation_from_returns(returns_map, threshold=0.85):
+    """根据 {symbol: [收益率...]} 计算高相关交易对。"""
+    syms = [s for s, v in (returns_map or {}).items() if isinstance(v, list) and len(v) >= 12]
+    pairs, vals = [], []
+    for i, a in enumerate(syms):
+        for b in syms[i + 1:]:
+            c = _pearson(returns_map[a], returns_map[b])
+            if c is None:
+                continue
+            vals.append(c)
+            if c >= threshold:
+                pairs.append({"a": a, "b": b, "corr": round(c, 2)})
+    pairs.sort(key=lambda x: -x["corr"])
+    avg = sum(vals) / len(vals) if vals else None
+    return {
+        "window": min((len(v) for v in returns_map.values() if isinstance(v, list)), default=0),
+        "avg_corr": round(avg, 2) if avg is not None else None,
+        "threshold": threshold,
+        "high_pairs": pairs[:12],
+        "updated_at": _now().strftime("%Y-%m-%d %H:%M:%S"),
+    }
+
+
+def crypto_correlation_snapshot(cfg=None, force=False):
+    """加密主要标的滚动相关性；结果缓存 6 小时，避免每轮额外请求。"""
+    cache_file = REPORTS / "correlation_crypto.json"
+    threshold = 0.85
+    symbols = DEFAULTS["crypto"]["groups"][0]["symbols"] + DEFAULTS["crypto"]["groups"][1]["symbols"]
+    if isinstance(cfg, dict):
+        pcfg = cfg.get("portfolio") or {}
+        threshold = _f(pcfg.get("high_correlation_warn"), threshold)
+        if pcfg.get("symbols"):
+            symbols = pcfg["symbols"]
+    cached = _load(cache_file, {})
+    if not force and cached.get("updated_at"):
+        ts = _parse_dt(cached.get("updated_at"))
+        if ts and (_now().replace(tzinfo=None) - ts) <= timedelta(hours=6):
+            return cached
+    try:
+        import requests
+        closes = {}
+        for sym in symbols:
+            pair = str(sym).replace("/", "_")
+            r = requests.get(
+                "https://api.gateio.ws/api/v4/spot/candlesticks",
+                params={"currency_pair": pair, "interval": "1h", "limit": 72},
+                timeout=5,
+            )
+            r.raise_for_status()
+            rows = r.json() or []
+            series = {}
+            prev = None
+            for row in rows:
+                try:
+                    t = int(float(row[0]))
+                    close = float(row[2])
+                    if prev and prev > 0:
+                        series[t] = close / prev - 1.0
+                    prev = close
+                except Exception:
+                    continue
+            closes[sym] = series
+        common = set.intersection(*[set(v.keys()) for v in closes.values()]) if closes else set()
+        common = sorted(common)[-48:]
+        rets = {s: [closes[s][t] for t in common] for s in closes if common}
+        out = correlation_from_returns(rets, threshold)
+        out["source"] = "gate-spot-1h"
+        _save(cache_file, out)
+        return out
+    except Exception:
+        return cached if isinstance(cached, dict) else {}
 
 
 def _scale_plan(item, factor, note, market):
@@ -182,7 +305,7 @@ def _scale_plan(item, factor, note, market):
             risks.insert(0, note)
 
 
-def apply_portfolio_limits(market, items, cfg=None):
+def apply_portfolio_limits(market, items, cfg=None, returns_map=None):
     """对候选/分析列表实施组合级风控，原地修改并返回汇总。
 
     market: 'crypto' 或 'cn'。
@@ -207,6 +330,10 @@ def apply_portfolio_limits(market, items, cfg=None):
         "capped": [],
         "updated_at": _now().strftime("%Y-%m-%d %H:%M:%S"),
     }
+    if market == "crypto":
+        corr = correlation_from_returns(returns_map, _f(pcfg.get("high_correlation_warn"), 0.85)) if returns_map else crypto_correlation_snapshot(cfg)
+        if corr:
+            guard["correlation"] = corr
     if not guard["enabled"]:
         _save_state(market, guard)
         return guard
@@ -308,17 +435,37 @@ def apply_portfolio_limits(market, items, cfg=None):
 
 
 def _save_state(market, guard):
-    data = _load(STATE_FILE, {})
-    data[market] = guard
-    data["updated_at"] = _now().strftime("%Y-%m-%d %H:%M:%S")
-    _save(STATE_FILE, data)
+    _save(state_file(market), guard)
+    # 兼容旧版聚合文件；并发时以按市场文件为准。
+    try:
+        data = _load(LEGACY_STATE_FILE, {})
+        if not isinstance(data, dict):
+            data = {}
+        data[market] = guard
+        data["updated_at"] = _now().strftime("%Y-%m-%d %H:%M:%S")
+        _save(LEGACY_STATE_FILE, data)
+    except Exception:
+        pass
 
 
 def load_state(market=None):
-    data = _load(STATE_FILE, {})
     if market:
-        return data.get(market) or {}
-    return data
+        data = _load(state_file(market), None)
+        if isinstance(data, dict):
+            return data
+        legacy = _load(LEGACY_STATE_FILE, {})
+        return (legacy.get(market) if isinstance(legacy, dict) else {}) or {}
+    out = {}
+    for m in ("crypto", "cn"):
+        d = _load(state_file(m), None)
+        if isinstance(d, dict):
+            out[m] = d
+    legacy = _load(LEGACY_STATE_FILE, {})
+    if isinstance(legacy, dict):
+        for m, v in legacy.items():
+            if m not in out and isinstance(v, dict):
+                out[m] = v
+    return out
 
 
 def risk_panel_html(market):
@@ -335,6 +482,7 @@ def risk_panel_html(market):
         f'<div class="panel"><h2>🧱 组合风控与账户熔断</h2>',
         f'<div class="tags"><span class="tag" style="color:{status_c}">风控状态：{escape(status)}</span>'
         f'<span class="tag">滚动回撤 {acct.get("max_drawdown_pct", 0):.2f}%</span>'
+        f'<span class="tag">当日已平仓 {acct.get("daily_pnl_pct", 0):.2f}%</span>'
         f'<span class="tag">连亏 {acct.get("consecutive_losses", 0)} 笔</span>'
         f'<span class="tag">仓位缩放 ×{acct.get("risk_scale", 1.0):.2f}</span>'
         f'<span class="tag">已平仓样本 {acct.get("closed_samples", 0)}</span></div>',
@@ -344,6 +492,11 @@ def risk_panel_html(market):
            f'｜板块仓位 {escape(json.dumps(guard.get("sector_positions") or {}, ensure_ascii=False))}')
         + '</div>',
     ]
+    corr = guard.get("correlation") or {}
+    if market == "crypto" and corr:
+        high = corr.get("high_pairs") or []
+        corr_txt = "；".join(f'{x.get("a")}-{x.get("b")} {x.get("corr")}' for x in high[:4]) or "无超过阈值的高相关组"
+        lines.append(f'<div class="sm2" style="margin-top:4px">滚动相关性（{corr.get("window", 0)}根1h收益，均值 {corr.get("avg_corr") if corr.get("avg_corr") is not None else "-"}）：{escape(corr_txt)}</div>')
     if acct.get("reasons"):
         lines.append(f'<div class="sm2" style="color:#ff9f6b;margin-top:4px">风控提示：{escape("；".join(acct["reasons"]))}</div>')
     if guard.get("capped") or guard.get("dropped"):
@@ -353,7 +506,7 @@ def risk_panel_html(market):
         for c in (guard.get("dropped") or [])[:4]:
             parts.append(f"{c.get('symbol')} 暂不进场（{c.get('reason')}）")
         lines.append(f'<div class="sm2" style="margin-top:4px">本轮风控调整：{escape("；".join(parts))}</div>')
-    lines.append(f'<div class="sm2" style="margin-top:4px">规则：回撤或连亏触及阈值后进入冷却期，冷却期不开新仓；冷却结束后自动半仓，直到滚动指标恢复。</div></div>')
+    lines.append(f'<div class="sm2" style="margin-top:4px">规则：日内累计亏损、滚动回撤或连亏触及阈值后暂停开新仓；回撤/连亏冷却结束后自动半仓，直到滚动指标恢复。加密同时参考滚动相关性，避免高相关标的被误当成分散持仓。</div></div>')
     return "".join(lines)
 
 

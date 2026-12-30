@@ -174,6 +174,88 @@ async function scheduledTick(env) {
   return results;
 }
 
+function dingText(content) {
+  return new Response(JSON.stringify({ msgtype: 'text', text: { content } }), {
+    status: 200,
+    headers: { 'Content-Type': 'application/json; charset=utf-8', ...CORS },
+  });
+}
+
+async function readCommandText(req) {
+  const ct = (req.headers.get('content-type') || '').toLowerCase();
+  if (ct.includes('application/json')) {
+    const j = await req.json().catch(() => ({}));
+    return String((j.text && j.text.content) || j.content || j.text || '').trim();
+  }
+  if (ct.includes('form')) {
+    const fd = await req.formData().catch(() => null);
+    if (fd) return String(fd.get('content') || fd.get('text') || '').trim();
+  }
+  return '';
+}
+
+async function dingStatus(env) {
+  const lines = [];
+  for (const [label, wf] of [['加密', WFS.monitor], ['A股', WFS.ashare]]) {
+    const runs = await listRuns(env, wf, 1);
+    const run = runs[0];
+    if (!run) {
+      lines.push(label + '：暂无运行记录');
+      continue;
+    }
+    const st = await buildStatus(env, run);
+    const when = run.created_at ? new Date(Date.parse(run.created_at) + 8 * 3600 * 1000).toISOString().slice(5, 16).replace('T', ' ') : '';
+    lines.push(`${label}：${st.step || st.status || '-'}（${when}）`);
+  }
+  return 'CryptoRadar 状态\n' + lines.join('\n');
+}
+
+async function handleDingTalk(req, env, url) {
+  if (req.method === 'GET') {
+    return json({ ok: true, usage: 'POST /dingtalk?token=COMMAND_TOKEN，发送“运行加密 / 运行A股 / 状态 / 帮助”' });
+  }
+  if (req.method !== 'POST') return json({ ok: false, error: 'method not allowed' }, 405);
+  const token = url.searchParams.get('token') || req.headers.get('x-command-token') || '';
+  if (!env.COMMAND_TOKEN || token !== env.COMMAND_TOKEN) {
+    return json({ ok: false, error: 'invalid command token' }, 403);
+  }
+  if (!env.GH_TOKEN) return dingText('Worker 未配置 GH_TOKEN，无法触发工作流。');
+
+  const text = await readCommandText(req);
+  const cmd = text.replace(/^@\S+\s*/, '').trim();
+  if (!cmd || /帮助|help|命令/i.test(cmd)) {
+    return dingText('CryptoRadar 命令：\n1. 运行加密 / 加密巡检\n2. 运行A股 / A股巡检\n3. 状态\n说明：A股手动触发为强制立即运行；若已有任务在执行，会提示跳过。');
+  }
+  if (/状态|进度|status/i.test(cmd)) {
+    try {
+      return dingText(await dingStatus(env));
+    } catch (e) {
+      return dingText('状态查询失败：' + String(e).slice(0, 120));
+    }
+  }
+
+  let market = '';
+  if (/加密|币|crypto|btc/i.test(cmd)) market = 'crypto';
+  if (/a股|A股|股票|cn|ashare/i.test(cmd)) market = market ? 'both' : 'cn';
+  if (/运行|刷新|巡检|立即|run/i.test(cmd) && market) {
+    const targets = market === 'both' ? [['加密', WFS.monitor, undefined], ['A股', WFS.ashare, { mode: 'intraday', force: 'true' }]]
+      : market === 'cn' ? [['A股', WFS.ashare, { mode: 'intraday', force: 'true' }]]
+      : [['加密', WFS.monitor, undefined]];
+    const outs = [];
+    for (const [label, wf, inputs] of targets) {
+      const runs = await listRuns(env, wf, 3);
+      if (runs.some(isActive)) {
+        outs.push(label + '已有任务运行中，未重复触发');
+        continue;
+      }
+      const d = await dispatchRun(env, wf, inputs);
+      outs.push(d.ok ? label + '巡检已触发，约 10~30 秒后开始执行' : label + '触发失败 HTTP ' + d.status);
+    }
+    return dingText('CryptoRadar\n' + outs.join('\n'));
+  }
+  return dingText('未识别命令。可发送：运行加密、运行A股、状态、帮助。');
+}
+
 export default {
   async scheduled(event, env, ctx) {
     ctx.waitUntil(scheduledTick(env));
@@ -181,6 +263,8 @@ export default {
   async fetch(req, env) {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
     const u = new URL(req.url);
+    if (u.pathname === '/health') return json({ ok: true, ts: Date.now() });
+    if (u.pathname === '/dingtalk') return handleDingTalk(req, env, u);
     const wf = WFS[u.searchParams.get('wf') || ''];
     if (!wf) return json({ ok: false, error: 'wf 参数只能是 monitor 或 ashare' }, 400);
     if (!env.GH_TOKEN) return json({ ok: false, error: 'Worker 未配置 GH_TOKEN Secret' }, 500);

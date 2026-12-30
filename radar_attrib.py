@@ -322,6 +322,106 @@ def tracking_panel_html(market):
     return "".join(lines)
 
 
+def manual_positions(market):
+    """读取用户手动录入的真实持仓 reports/manual_positions.json。
+
+    支持 {"positions":[{"market":"cn",...}]} 或直接数组。该文件只做展示与风控核对，
+    不会被程序自动覆盖；用户可按 manual_positions.example.json 格式维护。
+    """
+    p = REPORTS / "manual_positions.json"
+    if not p.exists():
+        return []
+    try:
+        data = json.loads(p.read_text(encoding="utf-8"))
+    except Exception:
+        return []
+    rows = data.get("positions") if isinstance(data, dict) else data
+    if not isinstance(rows, list):
+        return []
+    out = []
+    for r in rows:
+        if not isinstance(r, dict) or str(r.get("market") or market) != market:
+            continue
+        if r.get("active", True) is False:
+            continue
+        out.append(r)
+    return out
+
+
+def manual_positions_panel_html(market):
+    from html import escape
+    rows = manual_positions(market)
+    if not rows:
+        return ""
+    trs = []
+    for r in rows[:20]:
+        d = int(r.get("direction", 1) or 1)
+        dtxt = "多" if d >= 0 else "空"
+        entry = _f(r.get("entry") or r.get("cost"))
+        stop = _f(r.get("stop"))
+        tp = _f(r.get("tp1") or r.get("take_profit"))
+        qty = r.get("qty") or r.get("shares") or "-"
+        trs.append(
+            f"<tr><td>{escape(str(r.get('name') or r.get('symbol') or '-'))}</td>"
+            f"<td>{dtxt}</td><td>{entry:g}</td><td>{escape(str(qty))}</td>"
+            f"<td>{stop:g}</td><td>{tp:g}</td><td>{escape(str(r.get('note') or ''))}</td></tr>"
+        )
+    return (
+        '<div class="panel"><h2>👤 我的真实持仓（手动录入）</h2>'
+        '<div class="table-wrap"><table><thead><tr><th>标的</th><th>方向</th><th>成本</th><th>数量</th><th>止损</th><th>止盈</th><th>备注</th></tr></thead>'
+        f'<tbody>{"".join(trs)}</tbody></table></div>'
+        '<div class="sm2" style="margin-top:5px">读取 reports/manual_positions.json；仅用于持仓核对，不会被自动交易或覆盖。</div></div>'
+    )
+
+
+def history_panel_html(market):
+    """最近前瞻信号成绩单（已平仓样本），用于看板直接查看命中率与盈亏比。"""
+    from html import escape
+    data = _load(journal_path(market), {"records": []})
+    recs = data.get("records") if isinstance(data, dict) else []
+    closed = [r for r in recs if r.get("status") == "closed" and r.get("outcome_net_pct") is not None]
+    st = _stats(closed)
+    if st.get("n", 0) <= 0:
+        return (
+            '<div class="panel"><h2>📈 信号命中率与推送历史</h2>'
+            '<div class="sm2">暂无已到期平仓样本；系统会按止损/止盈/到期自动累计前瞻成绩。</div></div>'
+        )
+    recent = sorted(closed, key=lambda r: str(r.get("closed_at") or r.get("date") or ""), reverse=True)[:8]
+    rows = []
+    for r in recent:
+        net = _f(r.get("outcome_net_pct"))
+        color = "#16c784" if net > 0 else "#ea3943"
+        reason = {"stop": "止损", "tp1": "止盈", "tp2": "止盈2", "time": "到期"}.get(r.get("exit_reason"), r.get("exit_reason") or "-")
+        rows.append(
+            f"<tr><td>{escape(str(r.get('symbol') or '-'))}</td>"
+            f"<td>{escape(str(r.get('level') or '-'))}</td>"
+            f"<td>{escape(reason)}</td>"
+            f'<td style="color:{color}">{net:+.2f}%</td>'
+            f"<td>{escape(str(r.get('closed_at') or '')[:16])}</td></tr>"
+        )
+    by_level = {}
+    for lv in ("P1", "P2", "P3"):
+        ls = _stats([r for r in closed if str(r.get("level") or "") == lv])
+        if ls.get("n"):
+            by_level[lv] = ls
+    lv_txt = "｜".join(
+        f"{lv}: {x['n']}笔/胜率{x['win_rate']}%/均{x['avg_net_pct']:+.2f}%" for lv, x in by_level.items()
+    ) or "暂无分级统计"
+    return (
+        '<div class="panel"><h2>📈 信号命中率与推送历史</h2>'
+        '<div class="tags">'
+        f'<span class="tag">已平仓 {st["n"]} 笔</span>'
+        f'<span class="tag">胜率 {st["win_rate"]}%</span>'
+        f'<span class="tag">平均净收益 {st["avg_net_pct"]:+.2f}%</span>'
+        f'<span class="tag">累计 {st["total_net_pct"]:+.1f}%</span>'
+        f'<span class="tag">盈亏比 {st.get("profit_factor") or "-"}</span></div>'
+        f'<div class="sm2" style="margin:6px 0">{escape(lv_txt)}</div>'
+        '<div class="table-wrap"><table><thead><tr><th>标的</th><th>级别</th><th>退出</th><th>净收益</th><th>时间</th></tr></thead>'
+        f'<tbody>{"".join(rows)}</tbody></table></div>'
+        '<div class="sm2" style="margin-top:5px">统计口径为扣成本后的前瞻模拟结果；未推送的 P3/风控拦截/ML 否决不会计入推送命中率。</div></div>'
+    )
+
+
 def _stats(items):
     rets = [_f(r.get("outcome_net_pct")) for r in items if r.get("status") == "closed" and _f(r.get("outcome_net_pct")) is not None]
     rets = [x for x in rets if x is not None]

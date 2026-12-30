@@ -28,6 +28,7 @@ from radar import (
     update_signal_history, summarize_signal_history, render_signal_summary_md,
     signal_summary_html, save_factor_ic, _spearman_ic,
 )
+import radar_cn_funds
 
 CN_CFG_DEFAULT = {
     "indices": [
@@ -951,8 +952,8 @@ def fetch_stocks_sina():
     """东财 clist 接口不可用时的备用个股数据源（新浪：涨幅榜/成交额榜 + 个股资金流）。"""
     base = "https://vip.stock.finance.sina.com.cn/quotes_service/api/json_v2.php/"
     quotes = {}
-    def _load_quotes(sort, num):
-        j = _sina_get_json(base + f"Market_Center.getHQNodeData?page=1&num={num}&sort={sort}&asc=0&node=hs_a&symbol=&_s_s_a=page")
+    def _load_quotes(sort, num, page=1):
+        j = _sina_get_json(base + f"Market_Center.getHQNodeData?page={page}&num={num}&sort={sort}&asc=0&node=hs_a&symbol=&_s_s_a=page")
         out = []
         for q in (j or []):
             sym = str(q.get("symbol") or "")
@@ -976,17 +977,21 @@ def fetch_stocks_sina():
             quotes.setdefault(code, row)
             out.append(row)
         return out
-    try:
-        _load_quotes("amount", 100)
-    except Exception:
-        pass
-    try:
-        gainers_raw = _load_quotes("changepercent", 50)
-    except Exception:
-        gainers_raw = []
+    amount_raw = []
+    for pg in range(1, 4):
+        try:
+            amount_raw.extend(_load_quotes("amount", 100, pg) or [])
+        except Exception:
+            break
+    gainers_raw = []
+    for pg in range(1, 4):
+        try:
+            gainers_raw.extend(_load_quotes("changepercent", 100, pg) or [])
+        except Exception:
+            break
     flows = {}
     try:
-        jf = _sina_get_json(base + "MoneyFlow.ssl_bkzj_ssggzj?page=1&num=120&sort=netamount&asc=0")
+        jf = _sina_get_json(base + "MoneyFlow.ssl_bkzj_ssggzj?page=1&num=300&sort=netamount&asc=0")
         for f in (jf or []):
             sym = str(f.get("symbol") or "")
             if not sym.startswith(("sh", "sz")):
@@ -1017,13 +1022,16 @@ def fetch_stocks_sina():
             flows[code] = row
     except Exception as e:
         print(f"[warn] 新浪个股资金流获取失败: {e}", file=sys.stderr)
-    inflow = sorted(flows.values(), key=lambda x: -x["main_net"])[:100]
+    inflow = sorted(flows.values(), key=lambda x: -x["main_net"])[:150]
     gainers = []
+    seen_g = set()
     for row in gainers_raw:
-        if row["code"] in flows:
+        code = row.get("code")
+        if not code or code in flows or code in seen_g:
             continue
+        seen_g.add(code)
         gainers.append(dict(row))
-    return inflow, gainers
+    return inflow, gainers[:150]
 
 
 def fetch_zt_pool(date_str=None):
@@ -1463,6 +1471,14 @@ def score_stocks(cands, strong_board_names, top_boards, topn=12, sentiment=None,
                         tags.append(f"预期超额{exv:+.1f}%")
         elif ml_active:
             ml = {"active": True, "applied": False, "reason": f"市场状态 {regime_code}，暂不启用ML加权"}
+        try:
+            lhb_adj = radar_cn_funds.lhb_adjustment(s.get("code"))
+        except Exception:
+            lhb_adj = None
+        if lhb_adj:
+            score = round(_clip(score + float(lhb_adj.get("delta") or 0), 0, 100), 1)
+            if lhb_adj.get("tag"):
+                tags.append(lhb_adj["tag"])
         # 第一阶段：置信度 = 50% 分数强度 + 25% 板块/技术共振 + 25% 市场情绪契合度
         sent_score = float((sentiment or {}).get("score", 50))
         if sent_score >= 70:
@@ -1574,6 +1590,10 @@ def score_stocks(cands, strong_board_names, top_boards, topn=12, sentiment=None,
             reasons.append("公告催化：" + str(news["items"][0].get("title") or "")[:26])
         if not reasons:
             reasons.append("资金+涨幅综合评分居前")
+        if lhb_adj and lhb_adj.get("reason"):
+            reasons.append(lhb_adj["reason"])
+        if lhb_adj and lhb_adj.get("risk"):
+            risks.insert(0, lhb_adj["risk"])
         if regime_code == "risk_on":
             tags.append("状态:风险偏好上行")
         elif regime_code == "risk_off":
@@ -1713,6 +1733,20 @@ def collect_snapshot(cfg, with_stocks=True, stock_kline=True, board_pages=6):
     strong_boards = board_scored[: cfg["site_top_boards"]]
     strong_names = {b["name"] for b in board_scored[:12]}
     top3 = [b["name"] for b in board_scored[:3]]
+    ladder = {"ok": False}
+    try:
+        ladder = radar_cn_funds.limit_promotion()
+    except Exception as e:
+        print(f"[warn] 涨停晋级率获取失败: {e}", file=sys.stderr)
+    sentiment = assess_sentiment(indices, boards, zt.get("zt"), zt.get("dt"), flow, etf=etf, margin=margin,
+                                 weights=p2.get("sentiment_weights"))
+    if ladder.get("ok"):
+        # 晋级率反映赚钱效应连续性；仅做 ±4 分微调，避免单一指标主导。
+        pr = float(ladder.get("promotion_rate") or 0)
+        adj = _clip((pr - 25.0) / 25.0, -1, 1) * 4.0
+        sentiment["score"] = round(_clip(float(sentiment.get("score") or 50) + adj, 0, 100), 1)
+        sentiment["limit_promotion"] = ladder
+        sentiment.setdefault("factors", {})["limit_promotion"] = pr
 
     snapshot = {
         "ts": today_dt.strftime("%Y-%m-%d %H:%M:%S"),
@@ -1727,23 +1761,27 @@ def collect_snapshot(cfg, with_stocks=True, stock_kline=True, board_pages=6):
         "flow": flow,
         "etf": etf,
         "margin": margin,
+        "limit_ladder": ladder,
         "phase2": p2,
         "factor_model": factor_meta,
-        "sentiment": assess_sentiment(indices, boards, zt.get("zt"), zt.get("dt"), flow, etf=etf, margin=margin,
-                                      weights=p2.get("sentiment_weights")),
+        "sentiment": sentiment,
         "strong_stocks": [],
     }
     if with_stocks:
         inflow, gainers = [], []
         stocks_source = "eastmoney"
         try:
-            inflow = fetch_stock_rank("f62", 100, 1)
+            for pn in (1, 2):
+                inflow.extend(fetch_stock_rank("f62", 100, pn))
         except Exception as e:
-            print(f"[warn] 主力净流入榜获取失败: {e}", file=sys.stderr)
+            if pn == 1:
+                print(f"[warn] 主力净流入榜获取失败: {e}", file=sys.stderr)
         try:
-            gainers = fetch_stock_rank("f3", 50, 1)
+            for pn in (1, 2):
+                gainers.extend(fetch_stock_rank("f3", 100, pn))
         except Exception as e:
-            print(f"[warn] 涨幅榜获取失败: {e}", file=sys.stderr)
+            if pn == 1:
+                print(f"[warn] 涨幅榜获取失败: {e}", file=sys.stderr)
         if not inflow and not gainers:
             try:
                 inflow, gainers = fetch_stocks_sina()
@@ -3322,7 +3360,8 @@ def build_site_html(snap, fc=None, review=None, cfg=None):
     try:
         import radar_risk as _rr, radar_health as _rh, radar_registry as _rg, radar_attrib as _ra, radar_governance as _gov
         extra_cn_panels = (_rr.risk_panel_html("cn") + _rh.health_panel_html("cn")
-                           + _ra.tracking_panel_html("cn") + _gov.governance_panel_html()
+                           + _ra.tracking_panel_html("cn") + _ra.manual_positions_panel_html("cn")
+                           + _ra.history_panel_html("cn") + _gov.governance_panel_html()
                            + _rg.registry_panel_html("cn"))
     except Exception as _e:
         print(f"[warn] A股看板风控/健康面板生成失败: {_e}", file=sys.stderr)

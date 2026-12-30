@@ -1480,6 +1480,11 @@ def analyze_symbol(md, symbol, cfg):
         df, exid = md.ohlcv(symbol, tf, n)
         df = add_indicators(df)
         res["exchanges"].add(exid)
+        try:
+            import radar_micro_archive
+            radar_micro_archive.append_sample(symbol, res.get("microstructure"), float(df["close"].iloc[-1]))
+        except Exception:
+            pass
         last = df.iloc[-1]
         use_fr = fr if key == "main" else None
         if factor_weights:
@@ -3187,7 +3192,8 @@ def build_site_html(analyses, cfg):
     try:
         import radar_risk as _rr, radar_health as _rh, radar_registry as _rg, radar_attrib as _ra
         extra_panels = (_rr.risk_panel_html("crypto") + _rh.health_panel_html("crypto")
-                        + _ra.tracking_panel_html("crypto") + _rg.registry_panel_html("crypto"))
+                        + _ra.tracking_panel_html("crypto") + _ra.manual_positions_panel_html("crypto")
+                        + _ra.history_panel_html("crypto") + _rg.registry_panel_html("crypto"))
     except Exception:
         extra_panels = ""
     regime_html = ""

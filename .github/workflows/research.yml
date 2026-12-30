@@ -70,9 +70,25 @@ jobs:
             done
           fi
 
-      - name: 任务失败告警（钉钉）
+      - name: 任务失败告警（钉钉，30分钟去重）
         if: failure()
         env:
           DINGTALK_WEBHOOK: ${{ secrets.DINGTALK_WEBHOOK }}
           DINGTALK_SECRET: ${{ secrets.DINGTALK_SECRET }}
-        run: python radar_alert.py --workflow "研究训练(research)" --status failure --run-url "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+        run: python radar_alert.py --workflow "研究训练(research)" --status failure --run-url "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" --dedupe-key research
+
+      - name: 提交告警去重状态
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reports/alert_state.json 2>/dev/null || true
+          if ! git diff --staged --quiet; then
+            git commit -m "chore: 更新告警去重状态 [skip ci]" || true
+            for i in 1 2 3; do
+              git fetch origin main
+              git rebase -X theirs origin/main || { git rebase --abort 2>/dev/null || true; sleep 2; continue; }
+              if git push origin HEAD:main; then break; fi
+              sleep 2
+            done
+          fi

@@ -1,0 +1,29 @@
+{
+  "_说明": "手动真实持仓示例。复制本文件为 reports/manual_positions.json 后填写；程序只读取展示，不会自动修改。market 可选 crypto 或 cn；direction 为 1 多 / -1 空。",
+  "positions": [
+    {
+      "market": "crypto",
+      "symbol": "BTC/USDT",
+      "name": "BTC",
+      "direction": 1,
+      "entry": 0,
+      "qty": 0,
+      "stop": 0,
+      "tp1": 0,
+      "note": "示例：请把 0 改成真实成本/数量/止损止盈",
+      "active": false
+    },
+    {
+      "market": "cn",
+      "symbol": "600000",
+      "name": "浦发银行",
+      "direction": 1,
+      "entry": 0,
+      "qty": 0,
+      "stop": 0,
+      "tp1": 0,
+      "note": "示例：A股数量单位为股",
+      "active": false
+    }
+  ]
+}
