@@ -20,3 +20,4 @@
 {"ts": "2026-12-31 06:11:39", "symbol": "SOL/USDT", "name": "SOL/USDT", "decision": "ML否决", "reason": "ML胜率低于否决阈值；组合风控/仓位限制", "score": 61.0, "level": "P3", "pushed": false}
 {"ts": "2026-12-31 06:11:39", "symbol": "BNB/USDT", "name": "BNB/USDT", "decision": "ML否决", "reason": "ML胜率低于否决阈值；组合风控/仓位限制", "score": 64.7, "level": "P3", "pushed": false}
 {"ts": "2026-12-31 07:20:27", "symbol": "DOGE/USDT", "name": "DOGE/USDT", "decision": "风控拦截", "reason": "组合风控/仓位限制", "score": 56.8, "level": "P3", "pushed": false}
+{"ts": "2026-12-31 07:38:25", "symbol": "DOGE/USDT", "name": "DOGE/USDT", "decision": "ML否决", "reason": "ML胜率低于否决阈值；组合风控/仓位限制", "score": 61.7, "level": "P3", "pushed": false}
