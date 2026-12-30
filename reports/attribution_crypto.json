@@ -43,8 +43,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 48854.3,
-      "last_update_ts": "2026-12-31 00:12:55"
+      "last_price": 48759.8,
+      "last_update_ts": "2026-12-31 00:14:50"
     },
     {
       "id": "crypto:2026-12-30:ETH/USDT:1",
@@ -88,8 +88,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 1574.81,
-      "last_update_ts": "2026-12-31 00:12:55"
+      "last_price": 1571.29,
+      "last_update_ts": "2026-12-31 00:14:50"
     },
     {
       "id": "crypto:2026-12-30:SOL/USDT:1",
@@ -180,8 +180,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 460.0,
-      "last_update_ts": "2026-12-31 00:12:55"
+      "last_price": 459.3,
+      "last_update_ts": "2026-12-31 00:14:50"
     },
     {
       "id": "crypto:2026-12-30:XRP/USDT:-1",
@@ -218,15 +218,15 @@
       "last_ts": "2026-12-30 23:59:25",
       "first_price": 0.7524,
       "best_score": 38.9,
-      "max_favorable_pct": 0.31,
+      "max_favorable_pct": 0.35,
       "max_adverse_pct": -0.03,
       "outcome_ret_pct": null,
       "outcome_net_pct": null,
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 0.7486,
-      "last_update_ts": "2026-12-31 00:12:55"
+      "last_price": 0.7472,
+      "last_update_ts": "2026-12-31 00:14:50"
     },
     {
       "id": "crypto:2026-12-30:DOGE/USDT:-1",
@@ -263,15 +263,15 @@
       "last_ts": "2026-12-30 23:45:34",
       "first_price": 0.04633,
       "best_score": 39.4,
-      "max_favorable_pct": 0.0,
+      "max_favorable_pct": 0.17,
       "max_adverse_pct": -0.47,
       "outcome_ret_pct": null,
       "outcome_net_pct": null,
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 0.04639,
-      "last_update_ts": "2026-12-31 00:12:55"
+      "last_price": 0.04625,
+      "last_update_ts": "2026-12-31 00:14:50"
     },
     {
       "id": "crypto:2026-12-31:XRP/USDT:-1",
@@ -280,22 +280,22 @@
       "symbol": "XRP/USDT",
       "name": "XRP/USDT",
       "direction": -1,
-      "price": 0.7486,
-      "entry": 0.7486,
-      "stop": 0.759183,
-      "tp1": 0.732726,
-      "tp2": 0.722143,
-      "score": 34.8,
-      "rule_score": 34.3,
-      "confidence": 71.3,
-      "ml_prob": 0.3644,
-      "meta_prob": 0.3644,
+      "price": 0.7472,
+      "entry": 0.7472,
+      "stop": 0.75355,
+      "tp1": 0.737675,
+      "tp2": 0.731326,
+      "score": 33.5,
+      "rule_score": 32.2,
+      "confidence": 73.9,
+      "ml_prob": 0.3757,
+      "meta_prob": 0.3757,
       "level": "P2",
       "regime": "风险偏好上行",
       "sector": "crypto",
       "tags": [
-        "微观结构：盘口失衡 +0.61｜主动买盘 54%｜大单流 +0.08｜跨所基差 -0.013%",
-        "LightGBM 校准胜率 36% / 预期净收益 -0.03%",
+        "微观结构：盘口失衡 +0.08｜主动买盘 31%｜大单流 -0.32｜跨所基差 +0.013%",
+        "LightGBM 校准胜率 38% / 预期净收益 +0.07%",
         "资金费率：资金费率中性"
       ],
       "cost_pct": 0.2,
@@ -305,7 +305,7 @@
       "is_candidate": true,
       "status": "open",
       "first_ts": "2026-12-31 00:01:33",
-      "last_ts": "2026-12-31 00:13:30",
+      "last_ts": "2026-12-31 00:15:20",
       "first_price": 0.7495,
       "best_score": 36.5,
       "max_favorable_pct": 0.0,
@@ -317,7 +317,7 @@
       "closed_at": null
     }
   ],
-  "updated_at": "2026-12-31 00:13:30",
+  "updated_at": "2026-12-31 00:15:20",
   "meta": {
     "source": "radar.cmd_notify"
   }
