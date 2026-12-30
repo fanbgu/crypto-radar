@@ -1,0 +1,30 @@
+{
+  "backed_up_at": "2026-12-30 17:37:01",
+  "files": [
+    "cn_ml.json",
+    "cn-ml-latest.md",
+    "cn_lgbm.txt",
+    "cn_meta.txt",
+    "cn_lgbm_reg_mid.txt",
+    "cn_lgbm_reg_off.txt",
+    "cn_lgbm_reg_on.txt",
+    "cn_meta_reg_mid.txt",
+    "cn_meta_reg_off.txt",
+    "cn_meta_reg_on.txt"
+  ],
+  "metrics": {
+    "top10_net": -0.0582,
+    "top10_excess": 0.117,
+    "top10_win": 0.4533,
+    "profit_factor": 0.97,
+    "avg_win": 3.618,
+    "avg_loss": -3.107,
+    "auc": null,
+    "rank_ic": 0.0205,
+    "oos_days": 105,
+    "base_win": 0.4389,
+    "base_net": -0.2196,
+    "cal_accuracy": 0.562
+  },
+  "ts": "2026-12-30 16:59:33"
+}
