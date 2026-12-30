@@ -1,0 +1,33 @@
+{
+  "crypto": {
+    "enabled": true,
+    "market": "crypto",
+    "account": {
+      "market": "crypto",
+      "enabled": true,
+      "closed_samples": 0,
+      "window": 0,
+      "equity": 100.0,
+      "max_drawdown_pct": 0.0,
+      "consecutive_losses": 0,
+      "paused": false,
+      "risk_scale": 1.0,
+      "dd_breach": false,
+      "streak_breach": false,
+      "cooldown_hours": 12.0,
+      "reasons": [],
+      "updated_at": "2026-12-30 17:35:39"
+    },
+    "paused": false,
+    "risk_scale": 1.0,
+    "max_total_position_pct": 60.0,
+    "total_position_pct": 0.0,
+    "group_positions": {},
+    "dropped": [],
+    "capped": [],
+    "updated_at": "2026-12-30 17:35:39",
+    "sector_positions": {},
+    "sector_counts": {}
+  },
+  "updated_at": "2026-12-30 17:35:39"
+}
