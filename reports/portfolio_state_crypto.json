@@ -19,7 +19,7 @@
     "streak_breach": false,
     "cooldown_hours": 12.0,
     "reasons": [],
-    "updated_at": "2026-12-31 00:35:58"
+    "updated_at": "2026-12-31 00:38:13"
   },
   "paused": false,
   "risk_scale": 1.0,
@@ -30,7 +30,7 @@
   },
   "dropped": [],
   "capped": [],
-  "updated_at": "2026-12-31 00:35:58",
+  "updated_at": "2026-12-31 00:38:13",
   "correlation": {
     "window": 48,
     "avg_corr": 0.87,
