@@ -43,8 +43,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 48711.4,
-      "last_update_ts": "2026-12-31 00:54:54"
+      "last_price": 48717.1,
+      "last_update_ts": "2026-12-31 00:56:53"
     },
     {
       "id": "crypto:2026-12-30:ETH/USDT:1",
@@ -88,8 +88,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 1570.69,
-      "last_update_ts": "2026-12-31 00:54:54"
+      "last_price": 1571.73,
+      "last_update_ts": "2026-12-31 00:56:53"
     },
     {
       "id": "crypto:2026-12-30:SOL/USDT:1",
@@ -180,8 +180,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 458.8,
-      "last_update_ts": "2026-12-31 00:54:54"
+      "last_price": 458.9,
+      "last_update_ts": "2026-12-31 00:56:53"
     },
     {
       "id": "crypto:2026-12-30:XRP/USDT:-1",
@@ -225,8 +225,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 0.7478,
-      "last_update_ts": "2026-12-31 00:54:54"
+      "last_price": 0.7476,
+      "last_update_ts": "2026-12-31 00:56:53"
     },
     {
       "id": "crypto:2026-12-30:DOGE/USDT:-1",
@@ -270,8 +270,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 0.04627,
-      "last_update_ts": "2026-12-31 00:54:54"
+      "last_price": 0.04628,
+      "last_update_ts": "2026-12-31 00:56:53"
     },
     {
       "id": "crypto:2026-12-31:XRP/USDT:-1",
@@ -280,22 +280,22 @@
       "symbol": "XRP/USDT",
       "name": "XRP/USDT",
       "direction": -1,
-      "price": 0.7478,
-      "entry": 0.7478,
-      "stop": 0.758483,
-      "tp1": 0.731776,
-      "tp2": 0.721093,
-      "score": 32.6,
-      "rule_score": 30.9,
-      "confidence": 71.4,
-      "ml_prob": 0.3768,
-      "meta_prob": 0.3768,
+      "price": 0.7476,
+      "entry": 0.7476,
+      "stop": 0.758283,
+      "tp1": 0.731576,
+      "tp2": 0.720893,
+      "score": 33.2,
+      "rule_score": 31.8,
+      "confidence": 73.9,
+      "ml_prob": 0.3723,
+      "meta_prob": 0.3723,
       "level": "P2",
       "regime": "风险偏好上行",
       "sector": "crypto",
       "tags": [
-        "微观结构：盘口失衡 +0.75｜主动买盘 77%｜大单流 +0.56｜跨所基差 +0.013%",
-        "LightGBM 校准胜率 38% / 预期净收益 +0.06%",
+        "微观结构：盘口失衡 +0.75｜主动买盘 8%｜大单流 -0.85｜跨所基差 +0.013%",
+        "LightGBM 校准胜率 37% / 预期净收益 +0.06%",
         "资金费率：资金费率中性"
       ],
       "cost_pct": 0.2,
@@ -305,7 +305,7 @@
       "is_candidate": true,
       "status": "open",
       "first_ts": "2026-12-31 00:01:33",
-      "last_ts": "2026-12-31 00:55:27",
+      "last_ts": "2026-12-31 00:57:29",
       "first_price": 0.7495,
       "best_score": 37.1,
       "max_favorable_pct": 0.0,
@@ -323,21 +323,21 @@
       "symbol": "DOGE/USDT",
       "name": "DOGE/USDT",
       "direction": -1,
-      "price": 0.04627,
-      "entry": 0.04627,
-      "stop": 0.047103,
-      "tp1": 0.04502,
-      "tp2": 0.044187,
+      "price": 0.04628,
+      "entry": 0.04628,
+      "stop": 0.047113,
+      "tp1": 0.04503,
+      "tp2": 0.044197,
       "score": 37.7,
       "rule_score": 37.3,
-      "confidence": 65.8,
-      "ml_prob": 0.3888,
-      "meta_prob": 0.3888,
+      "confidence": 65.0,
+      "ml_prob": 0.3884,
+      "meta_prob": 0.3884,
       "level": "P2",
       "regime": "风险偏好上行",
       "sector": "crypto",
       "tags": [
-        "微观结构：盘口失衡 +0.00｜主动买盘 77%｜大单流 +0.55｜跨所基差 +0.000%",
+        "微观结构：盘口失衡 +0.16｜主动买盘 90%｜大单流 +0.80｜跨所基差 -0.022%",
         "LightGBM 校准胜率 39% / 预期净收益 -0.53%",
         "资金费率：资金费率中性"
       ],
@@ -348,7 +348,7 @@
       "is_candidate": true,
       "status": "open",
       "first_ts": "2026-12-31 00:45:21",
-      "last_ts": "2026-12-31 00:55:27",
+      "last_ts": "2026-12-31 00:57:29",
       "first_price": 0.04628,
       "best_score": 39.3,
       "max_favorable_pct": 0.0,
@@ -360,7 +360,7 @@
       "closed_at": null
     }
   ],
-  "updated_at": "2026-12-31 00:55:27",
+  "updated_at": "2026-12-31 00:57:29",
   "meta": {
     "source": "radar.cmd_notify"
   }
