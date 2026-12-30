@@ -1,0 +1,101 @@
+{
+  "market": "cn",
+  "updated_at": "2026-12-30 16:59:50",
+  "total": 0,
+  "closed": 0,
+  "open": 0,
+  "overall": {
+    "n": 0,
+    "win": null,
+    "avg": null
+  },
+  "by_level": {
+    "P1": {
+      "n": 0,
+      "win": null,
+      "avg": null
+    },
+    "P2": {
+      "n": 0,
+      "win": null,
+      "avg": null
+    },
+    "P3": {
+      "n": 0,
+      "win": null,
+      "avg": null
+    }
+  },
+  "by_confidence": {
+    "高≥70": {
+      "n": 0,
+      "win": null,
+      "avg": null
+    },
+    "中55~70": {
+      "n": 0,
+      "win": null,
+      "avg": null
+    },
+    "低<55": {
+      "n": 0,
+      "win": null,
+      "avg": null
+    }
+  },
+  "by_ml_prob": {
+    "高≥0.65": {
+      "n": 0,
+      "win": null,
+      "avg": null
+    },
+    "中0.50~0.65": {
+      "n": 0,
+      "win": null,
+      "avg": null
+    },
+    "低<0.50": {
+      "n": 0,
+      "win": null,
+      "avg": null
+    },
+    "无ML": {
+      "n": 0,
+      "win": null,
+      "avg": null
+    }
+  },
+  "by_regime": {},
+  "by_sector": {},
+  "by_exit": {},
+  "champion_challenger": {
+    "status": "观察期",
+    "days": 0,
+    "closed": 0,
+    "modes": {
+      "rule": {
+        "n": 0,
+        "win": null,
+        "avg": null
+      },
+      "ml": {
+        "n": 0,
+        "win": null,
+        "avg": null
+      },
+      "blend": {
+        "n": 0,
+        "win": null,
+        "avg": null
+      }
+    }
+  },
+  "rollback": {
+    "triggered": false,
+    "n": 0,
+    "reason": "样本不足(0/30)"
+  },
+  "drift": null,
+  "meta": {},
+  "records": []
+}

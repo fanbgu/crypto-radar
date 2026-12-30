@@ -1356,6 +1356,50 @@
       "reasons": [
         "主力净占比 +22.7%"
       ]
+    },
+    {
+      "id": "cn-20261230165439-002709",
+      "market": "cn",
+      "ts": "2026-12-30T16:54:39.273560+08:00",
+      "symbol": "002709",
+      "name": "天赐材料",
+      "secid": "0.002709",
+      "direction": 1,
+      "direction_label": "做多/看多",
+      "price": 25.62,
+      "score": 53.9,
+      "level": "P3",
+      "confidence": 49.0,
+      "tags": [
+        "大涨",
+        "主力大幅流入",
+        "公告利好",
+        "状态:风险规避(防守)",
+        "资金雷达观察池",
+        "备选观察个股"
+      ],
+      "checks": {
+        "1d": {
+          "hours": 24,
+          "ret": null,
+          "done": false
+        },
+        "3d": {
+          "hours": 72,
+          "ret": null,
+          "done": false
+        },
+        "5d": {
+          "hours": 120,
+          "ret": null,
+          "done": false
+        }
+      },
+      "category": "digest",
+      "reasons": [
+        "主力净占比 +14.1%",
+        "公告催化：天赐材料:关于与宁德时代签订采购合作协议的公告"
+      ]
     }
   ]
 }
