@@ -219,18 +219,6 @@
           "news": 50.0
         }
       },
-      "300674": {
-        "name": "宇信科技",
-        "price": 23.27,
-        "factors": {
-          "capital": 99.4,
-          "momentum": 63.4,
-          "volume": 50.0,
-          "sector": 0.0,
-          "technical": 80.0,
-          "news": 40.0
-        }
-      },
       "600850": {
         "name": "电科数字",
         "price": 16.95,
@@ -265,18 +253,6 @@
           "sector": 0.0,
           "technical": 100.0,
           "news": 40.0
-        }
-      },
-      "300779": {
-        "name": "惠城环保",
-        "price": 32.39,
-        "factors": {
-          "capital": 73.5,
-          "momentum": 100.0,
-          "volume": 50.0,
-          "sector": 0.0,
-          "technical": 80.0,
-          "news": 70.0
         }
       },
       "000688": {
@@ -315,6 +291,18 @@
           "news": 40.0
         }
       },
+      "603876": {
+        "name": "鼎胜新材",
+        "price": 12.27,
+        "factors": {
+          "capital": 81.4,
+          "momentum": 100.0,
+          "volume": 50.0,
+          "sector": 0.0,
+          "technical": 60.0,
+          "news": 50.0
+        }
+      },
       "002378": {
         "name": "章源钨业",
         "price": 16.7,
@@ -327,16 +315,28 @@
           "news": 40.0
         }
       },
-      "603876": {
-        "name": "鼎胜新材",
-        "price": 12.27,
+      "300674": {
+        "name": "宇信科技",
+        "price": 23.14,
         "factors": {
-          "capital": 81.4,
+          "capital": 99.5,
+          "momentum": 60.3,
+          "volume": 50.0,
+          "sector": 0.0,
+          "technical": 20.0,
+          "news": 40.0
+        }
+      },
+      "300779": {
+        "name": "惠城环保",
+        "price": 32.39,
+        "factors": {
+          "capital": 73.5,
           "momentum": 100.0,
           "volume": 50.0,
           "sector": 0.0,
           "technical": 20.0,
-          "news": 50.0
+          "news": 70.0
         }
       }
     }
