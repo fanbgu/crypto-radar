@@ -1647,6 +1647,50 @@
       "risks": [
         "LightGBM 上涨概率仅 41%（与规则方向冲突）"
       ]
+    },
+    {
+      "id": "crypto-20261230170310-BTC/USDT",
+      "market": "crypto",
+      "ts": "2026-12-30T17:03:10.742259+08:00",
+      "symbol": "BTC/USDT",
+      "name": "BTC/USDT",
+      "secid": null,
+      "direction": 1,
+      "direction_label": "做多/看多",
+      "price": 48870.5,
+      "score": 65.5,
+      "level": "P2",
+      "confidence": 80.2,
+      "tags": [
+        "突破近20根1h高点 48868"
+      ],
+      "checks": {
+        "1h": {
+          "hours": 1,
+          "ret": null,
+          "done": false
+        },
+        "4h": {
+          "hours": 4,
+          "ret": null,
+          "done": false
+        },
+        "1d": {
+          "hours": 24,
+          "ret": null,
+          "done": false
+        }
+      },
+      "horizon": "4小时~2个交易日",
+      "reasons": [
+        "LightGBM 校准胜率 40% / 预期净收益 +0.49%",
+        "MACD：MACD 红柱，动能增强",
+        "RSI：RSI 62 强势区",
+        "资金费率：资金费率中性"
+      ],
+      "risks": [
+        "LightGBM 上涨概率仅 40%（与规则方向冲突）"
+      ]
     }
   ]
 }
