@@ -38,7 +38,7 @@
       }
     }
   ],
-  "updated_at": "2026-12-30 18:17:35",
+  "updated_at": "2026-12-30 18:19:29",
   "crypto": [
     {
       "ts": "2026-12-30 17:43:27",
@@ -353,6 +353,24 @@
       "failures": 0,
       "degraded": false,
       "latency_sec": 36.6,
+      "note": "",
+      "extra": {
+        "sources": [
+          "gate-rest",
+          "Gate衍生品",
+          "OKX基差"
+        ],
+        "guard_total_pct": 0.0,
+        "paused": false
+      }
+    },
+    {
+      "ts": "2026-12-30 18:19:29",
+      "status": "ok",
+      "count": 6,
+      "failures": 0,
+      "degraded": false,
+      "latency_sec": 34.4,
       "note": "",
       "extra": {
         "sources": [
