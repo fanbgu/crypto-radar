@@ -231,8 +231,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 0.7469,
-      "last_update_ts": "2026-12-31 05:30:55"
+      "last_price": 0.7477,
+      "last_update_ts": "2026-12-31 05:33:09"
     },
     {
       "id": "crypto:2026-12-30:DOGE/USDT:-1",
@@ -276,8 +276,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 0.04592,
-      "last_update_ts": "2026-12-31 05:30:55"
+      "last_price": 0.04606,
+      "last_update_ts": "2026-12-31 05:33:09"
     },
     {
       "id": "crypto:2026-12-31:XRP/USDT:-1",
@@ -309,20 +309,22 @@
       "horizon": "4小时~2个交易日",
       "model_version": "crypto_model_v3",
       "is_candidate": true,
-      "status": "open",
+      "status": "closed",
       "first_ts": "2026-12-31 00:01:33",
       "last_ts": "2026-12-31 02:12:29",
       "first_price": 0.7495,
       "best_score": 37.1,
       "max_favorable_pct": 0.13,
-      "max_adverse_pct": -0.78,
-      "outcome_ret_pct": null,
-      "outcome_net_pct": null,
-      "win": null,
-      "exit_reason": null,
-      "closed_at": null,
-      "last_price": 0.7469,
-      "last_update_ts": "2026-12-31 05:30:55"
+      "max_adverse_pct": -0.89,
+      "outcome_ret_pct": -0.848,
+      "outcome_net_pct": -1.048,
+      "win": false,
+      "exit_reason": "stop",
+      "closed_at": "2026-12-31 05:33:09",
+      "last_price": 0.7477,
+      "last_update_ts": "2026-12-31 05:33:09",
+      "exit_price": 0.747381,
+      "push_notified": true
     },
     {
       "id": "crypto:2026-12-31:DOGE/USDT:-1",
@@ -366,8 +368,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 0.04592,
-      "last_update_ts": "2026-12-31 05:30:55"
+      "last_price": 0.04606,
+      "last_update_ts": "2026-12-31 05:33:09"
     },
     {
       "id": "crypto:2026-12-31:BNB/USDT:-1",
@@ -399,20 +401,22 @@
       "horizon": "4小时~2个交易日",
       "model_version": "crypto_model_v3",
       "is_candidate": true,
-      "status": "open",
+      "status": "closed",
       "first_ts": "2026-12-31 01:18:24",
       "last_ts": "2026-12-31 01:56:36",
       "first_price": 457.5,
       "best_score": 37.5,
       "max_favorable_pct": 0.35,
-      "max_adverse_pct": -0.59,
-      "outcome_ret_pct": null,
-      "outcome_net_pct": null,
-      "win": null,
-      "exit_reason": null,
-      "closed_at": null,
-      "last_price": 458.5,
-      "last_update_ts": "2026-12-31 05:30:55"
+      "max_adverse_pct": -0.77,
+      "outcome_ret_pct": -0.72,
+      "outcome_net_pct": -0.92,
+      "win": false,
+      "exit_reason": "stop",
+      "closed_at": "2026-12-31 05:33:09",
+      "last_price": 459.3,
+      "last_update_ts": "2026-12-31 05:33:09",
+      "exit_price": 459.08,
+      "push_notified": true
     },
     {
       "id": "crypto:2026-12-31:SOL/USDT:-1",
@@ -462,7 +466,7 @@
       "push_notified": true
     }
   ],
-  "updated_at": "2026-12-31 05:30:55",
+  "updated_at": "2026-12-31 05:33:09",
   "meta": {
     "source": "radar.cmd_notify"
   }

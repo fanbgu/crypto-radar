@@ -1,17 +1,17 @@
 {
   "market": "crypto",
-  "updated_at": "2026-12-31 05:31:32",
+  "updated_at": "2026-12-31 05:33:33",
   "total": 10,
-  "closed": 5,
-  "open": 5,
+  "closed": 7,
+  "open": 3,
   "overall": {
-    "n": 5,
+    "n": 7,
     "wins": 0,
     "win_rate": 0.0,
-    "avg_net_pct": -1.131,
-    "total_net_pct": -5.66,
+    "avg_net_pct": -1.089,
+    "total_net_pct": -7.62,
     "avg_win_pct": 0.0,
-    "avg_loss_pct": 1.131,
+    "avg_loss_pct": 1.089,
     "profit_factor": 0.0
   },
   "by_level": {
@@ -21,13 +21,13 @@
       "avg": null
     },
     "P2": {
-      "n": 5,
+      "n": 7,
       "wins": 0,
       "win_rate": 0.0,
-      "avg_net_pct": -1.131,
-      "total_net_pct": -5.66,
+      "avg_net_pct": -1.089,
+      "total_net_pct": -7.62,
       "avg_win_pct": 0.0,
-      "avg_loss_pct": 1.131,
+      "avg_loss_pct": 1.089,
       "profit_factor": 0.0
     },
     "P3": {
@@ -38,13 +38,13 @@
   },
   "by_confidence": {
     "高≥70": {
-      "n": 5,
+      "n": 7,
       "wins": 0,
       "win_rate": 0.0,
-      "avg_net_pct": -1.131,
-      "total_net_pct": -5.66,
+      "avg_net_pct": -1.089,
+      "total_net_pct": -7.62,
       "avg_win_pct": 0.0,
-      "avg_loss_pct": 1.131,
+      "avg_loss_pct": 1.089,
       "profit_factor": 0.0
     },
     "中55~70": {
@@ -70,13 +70,13 @@
       "avg": null
     },
     "低<0.50": {
-      "n": 5,
+      "n": 7,
       "wins": 0,
       "win_rate": 0.0,
-      "avg_net_pct": -1.131,
-      "total_net_pct": -5.66,
+      "avg_net_pct": -1.089,
+      "total_net_pct": -7.62,
       "avg_win_pct": 0.0,
-      "avg_loss_pct": 1.131,
+      "avg_loss_pct": 1.089,
       "profit_factor": 0.0
     },
     "无ML": {
@@ -87,91 +87,91 @@
   },
   "by_regime": {
     "风险偏好上行": {
-      "n": 4,
+      "n": 5,
       "wins": 0,
       "win_rate": 0.0,
-      "avg_net_pct": -1.095,
-      "total_net_pct": -4.38,
+      "avg_net_pct": -1.06,
+      "total_net_pct": -5.3,
       "avg_win_pct": 0.0,
-      "avg_loss_pct": 1.095,
+      "avg_loss_pct": 1.06,
       "profit_factor": 0.0
     },
     "震荡/分化": {
-      "n": 1,
+      "n": 2,
       "wins": 0,
       "win_rate": 0.0,
-      "avg_net_pct": -1.275,
-      "total_net_pct": -1.27,
+      "avg_net_pct": -1.161,
+      "total_net_pct": -2.32,
       "avg_win_pct": 0.0,
-      "avg_loss_pct": 1.275,
+      "avg_loss_pct": 1.161,
       "profit_factor": 0.0
     }
   },
   "by_sector": {
     "crypto": {
-      "n": 5,
+      "n": 7,
       "wins": 0,
       "win_rate": 0.0,
-      "avg_net_pct": -1.131,
-      "total_net_pct": -5.66,
+      "avg_net_pct": -1.089,
+      "total_net_pct": -7.62,
       "avg_win_pct": 0.0,
-      "avg_loss_pct": 1.131,
+      "avg_loss_pct": 1.089,
       "profit_factor": 0.0
     }
   },
   "by_exit": {
     "stop": {
-      "n": 5,
+      "n": 7,
       "wins": 0,
       "win_rate": 0.0,
-      "avg_net_pct": -1.131,
-      "total_net_pct": -5.66,
+      "avg_net_pct": -1.089,
+      "total_net_pct": -7.62,
       "avg_win_pct": 0.0,
-      "avg_loss_pct": 1.131,
+      "avg_loss_pct": 1.089,
       "profit_factor": 0.0
     }
   },
   "champion_challenger": {
     "status": "观察期",
     "days": 2,
-    "closed": 5,
+    "closed": 7,
     "modes": {
       "rule": {
-        "n": 5,
+        "n": 7,
         "wins": 0,
         "win_rate": 0.0,
-        "avg_net_pct": -1.131,
-        "total_net_pct": -5.66,
+        "avg_net_pct": -1.089,
+        "total_net_pct": -7.62,
         "avg_win_pct": 0.0,
-        "avg_loss_pct": 1.131,
+        "avg_loss_pct": 1.089,
         "profit_factor": 0.0
       },
       "ml": {
-        "n": 5,
+        "n": 7,
         "wins": 0,
         "win_rate": 0.0,
-        "avg_net_pct": -1.131,
-        "total_net_pct": -5.66,
+        "avg_net_pct": -1.089,
+        "total_net_pct": -7.62,
         "avg_win_pct": 0.0,
-        "avg_loss_pct": 1.131,
+        "avg_loss_pct": 1.089,
         "profit_factor": 0.0
       },
       "blend": {
-        "n": 5,
+        "n": 7,
         "wins": 0,
         "win_rate": 0.0,
-        "avg_net_pct": -1.131,
-        "total_net_pct": -5.66,
+        "avg_net_pct": -1.089,
+        "total_net_pct": -7.62,
         "avg_win_pct": 0.0,
-        "avg_loss_pct": 1.131,
+        "avg_loss_pct": 1.089,
         "profit_factor": 0.0
       }
     }
   },
   "rollback": {
     "triggered": false,
-    "n": 5,
-    "reason": "样本不足(5/30)"
+    "n": 7,
+    "reason": "样本不足(7/30)"
   },
   "drift": null,
   "meta": {
@@ -408,8 +408,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 0.7469,
-      "last_update_ts": "2026-12-31 05:30:55"
+      "last_price": 0.7477,
+      "last_update_ts": "2026-12-31 05:33:09"
     },
     {
       "id": "crypto:2026-12-30:DOGE/USDT:-1",
@@ -453,8 +453,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 0.04592,
-      "last_update_ts": "2026-12-31 05:30:55"
+      "last_price": 0.04606,
+      "last_update_ts": "2026-12-31 05:33:09"
     },
     {
       "id": "crypto:2026-12-31:XRP/USDT:-1",
@@ -486,20 +486,21 @@
       "horizon": "4小时~2个交易日",
       "model_version": "crypto_model_v3",
       "is_candidate": true,
-      "status": "open",
+      "status": "closed",
       "first_ts": "2026-12-31 00:01:33",
       "last_ts": "2026-12-31 02:12:29",
       "first_price": 0.7495,
       "best_score": 37.1,
       "max_favorable_pct": 0.13,
-      "max_adverse_pct": -0.78,
-      "outcome_ret_pct": null,
-      "outcome_net_pct": null,
-      "win": null,
-      "exit_reason": null,
-      "closed_at": null,
-      "last_price": 0.7469,
-      "last_update_ts": "2026-12-31 05:30:55"
+      "max_adverse_pct": -0.89,
+      "outcome_ret_pct": -0.848,
+      "outcome_net_pct": -1.048,
+      "win": false,
+      "exit_reason": "stop",
+      "closed_at": "2026-12-31 05:33:09",
+      "last_price": 0.7477,
+      "last_update_ts": "2026-12-31 05:33:09",
+      "exit_price": 0.747381
     },
     {
       "id": "crypto:2026-12-31:DOGE/USDT:-1",
@@ -543,8 +544,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 0.04592,
-      "last_update_ts": "2026-12-31 05:30:55"
+      "last_price": 0.04606,
+      "last_update_ts": "2026-12-31 05:33:09"
     },
     {
       "id": "crypto:2026-12-31:BNB/USDT:-1",
@@ -576,20 +577,21 @@
       "horizon": "4小时~2个交易日",
       "model_version": "crypto_model_v3",
       "is_candidate": true,
-      "status": "open",
+      "status": "closed",
       "first_ts": "2026-12-31 01:18:24",
       "last_ts": "2026-12-31 01:56:36",
       "first_price": 457.5,
       "best_score": 37.5,
       "max_favorable_pct": 0.35,
-      "max_adverse_pct": -0.59,
-      "outcome_ret_pct": null,
-      "outcome_net_pct": null,
-      "win": null,
-      "exit_reason": null,
-      "closed_at": null,
-      "last_price": 458.5,
-      "last_update_ts": "2026-12-31 05:30:55"
+      "max_adverse_pct": -0.77,
+      "outcome_ret_pct": -0.72,
+      "outcome_net_pct": -0.92,
+      "win": false,
+      "exit_reason": "stop",
+      "closed_at": "2026-12-31 05:33:09",
+      "last_price": 459.3,
+      "last_update_ts": "2026-12-31 05:33:09",
+      "exit_price": 459.08
     },
     {
       "id": "crypto:2026-12-31:SOL/USDT:-1",
@@ -635,7 +637,8 @@
       "closed_at": "2026-12-31 05:30:55",
       "last_price": 59.28,
       "last_update_ts": "2026-12-31 05:30:55",
-      "exit_price": 59.22
+      "exit_price": 59.22,
+      "push_notified": true
     }
   ]
 }
