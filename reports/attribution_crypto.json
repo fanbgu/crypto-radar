@@ -513,8 +513,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 0.7441,
-      "last_update_ts": "2027-01-01 06:25:56"
+      "last_price": 0.7436,
+      "last_update_ts": "2027-01-01 06:27:45"
     },
     {
       "id": "crypto:2027-01-01:DOGE/USDT:-1",
@@ -558,8 +558,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 0.04644,
-      "last_update_ts": "2027-01-01 06:25:56"
+      "last_price": 0.0464,
+      "last_update_ts": "2027-01-01 06:27:45"
     },
     {
       "id": "crypto:2027-01-01:ETH/USDT:1",
@@ -568,21 +568,21 @@
       "symbol": "ETH/USDT",
       "name": "ETH/USDT",
       "direction": 1,
-      "price": 1607.21,
-      "entry": 1607.21,
+      "price": 1605.15,
+      "entry": 1605.15,
       "stop": 1577.35,
-      "tp1": 1652.0,
-      "tp2": 1681.86,
+      "tp1": 1646.85,
+      "tp2": 1674.65,
       "score": 68.9,
       "rule_score": 68.9,
-      "confidence": 76.2,
+      "confidence": 78.5,
       "ml_prob": null,
       "meta_prob": null,
       "level": "P2",
       "regime": "震荡/分化",
       "sector": "crypto",
       "tags": [
-        "微观结构：盘口失衡 -0.49｜主动买盘 0%｜大单流 -1.00｜跨所基差 -0.005%",
+        "微观结构：盘口失衡 +0.35｜主动买盘 15%｜大单流 -0.68｜跨所基差 -0.013%",
         "资金费率：资金费率中性",
         "RSI：RSI 50 中性"
       ],
@@ -593,7 +593,7 @@
       "is_candidate": true,
       "status": "open",
       "first_ts": "2027-01-01 05:24:22",
-      "last_ts": "2027-01-01 06:26:21",
+      "last_ts": "2027-01-01 06:28:22",
       "first_price": 1595.87,
       "best_score": 70.9,
       "max_favorable_pct": 0.0,
@@ -611,21 +611,21 @@
       "symbol": "SOL/USDT",
       "name": "SOL/USDT",
       "direction": 1,
-      "price": 60.39,
-      "entry": 60.39,
+      "price": 60.31,
+      "entry": 60.31,
       "stop": 59.04,
-      "tp1": 62.42,
-      "tp2": 63.77,
+      "tp1": 62.22,
+      "tp2": 63.49,
       "score": 66.9,
       "rule_score": 66.9,
-      "confidence": 73.4,
+      "confidence": 73.5,
       "ml_prob": null,
       "meta_prob": null,
       "level": "P2",
       "regime": "震荡/分化",
       "sector": "crypto",
       "tags": [
-        "微观结构：盘口失衡 +0.26｜主动买盘 54%｜大单流 +0.10｜跨所基差 +0.017%",
+        "微观结构：盘口失衡 -0.00｜主动买盘 69%｜大单流 +0.41｜跨所基差 +0.000%",
         "趋势：趋势偏多",
         "资金费率：资金费率中性"
       ],
@@ -636,7 +636,7 @@
       "is_candidate": true,
       "status": "open",
       "first_ts": "2027-01-01 05:28:27",
-      "last_ts": "2027-01-01 06:26:21",
+      "last_ts": "2027-01-01 06:28:22",
       "first_price": 60.05,
       "best_score": 69.2,
       "max_favorable_pct": 0.0,
@@ -648,7 +648,7 @@
       "closed_at": null
     }
   ],
-  "updated_at": "2027-01-01 06:26:21",
+  "updated_at": "2027-01-01 06:28:22",
   "meta": {
     "source": "radar.cmd_notify"
   }
