@@ -1,6 +1,6 @@
 {
   "date": "2026-12-31",
-  "ts": "2026-12-31 11:02:59",
+  "ts": "2026-12-31 11:08:16",
   "indices": {
     "000001": 0.3,
     "399001": 1.28,
@@ -13,9 +13,9 @@
     "399006": 2214.94,
     "000688": 1229.01
   },
-  "sentiment_score": 70.1,
-  "sentiment_label": "强势（偏多）",
-  "etf_net_yi": 3.4,
+  "sentiment_score": 67.0,
+  "sentiment_label": "震荡偏强",
+  "etf_net_yi": null,
   "margin_net_yi": -81.2,
   "strong_boards": [
     "计算机",
