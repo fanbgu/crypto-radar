@@ -48,3 +48,4 @@
 {"ts": "2027-01-01 00:30:35", "symbol": "XRP/USDT", "name": "XRP/USDT", "decision": "进入推送队列", "reason": "P2｜跌破近20根1h低点 0.7397", "score": 35.0, "level": "P2", "pushed": true}
 {"ts": "2027-01-01 03:34:24", "symbol": "DOGE/USDT", "name": "DOGE/USDT", "decision": "进入推送队列", "reason": "P2｜跌破近20根1h低点 0.04589", "score": 35.9, "level": "P2", "pushed": true}
 {"ts": "2027-01-01 04:42:30", "symbol": "DOGE/USDT", "name": "DOGE/USDT", "decision": "进入推送队列", "reason": "P2｜跌破近20根1h低点 0.04588", "score": 37.8, "level": "P2", "pushed": true}
+{"ts": "2027-01-01 04:50:26", "symbol": "DOGE/USDT", "name": "DOGE/USDT", "decision": "冷却抑制", "reason": "同类信号仍在推送冷却窗口", "score": 39.3, "level": "P2", "pushed": false}
