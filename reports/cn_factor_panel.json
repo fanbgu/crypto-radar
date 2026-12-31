@@ -353,16 +353,16 @@
           "news": 50.0
         }
       },
-      "300017": {
-        "name": "网宿科技",
-        "price": 23.41,
+      "688561": {
+        "name": "奇安信",
+        "price": 47.45,
         "factors": {
           "capital": 100.0,
-          "momentum": 99.9,
+          "momentum": 100.0,
           "volume": 50.0,
           "sector": 0.0,
           "technical": 80.0,
-          "news": 82.0
+          "news": 50.0
         }
       },
       "002292": {
@@ -389,6 +389,18 @@
           "news": 58.0
         }
       },
+      "000938": {
+        "name": "紫光股份",
+        "price": 27.9,
+        "factors": {
+          "capital": 100.0,
+          "momentum": 100.0,
+          "volume": 50.0,
+          "sector": 0.0,
+          "technical": 80.0,
+          "news": 40.0
+        }
+      },
       "000700": {
         "name": "模塑科技",
         "price": 20.35,
@@ -413,9 +425,9 @@
           "news": 30.0
         }
       },
-      "600588": {
-        "name": "用友网络",
-        "price": 10.76,
+      "688158": {
+        "name": "优刻得",
+        "price": 29.59,
         "factors": {
           "capital": 100.0,
           "momentum": 100.0,
@@ -423,6 +435,18 @@
           "sector": 0.0,
           "technical": 80.0,
           "news": 30.0
+        }
+      },
+      "688031": {
+        "name": "星环科技",
+        "price": 66.72,
+        "factors": {
+          "capital": 100.0,
+          "momentum": 100.0,
+          "volume": 50.0,
+          "sector": 0.0,
+          "technical": 60.0,
+          "news": 50.0
         }
       },
       "300768": {
@@ -461,45 +485,21 @@
           "news": 50.0
         }
       },
-      "688561": {
-        "name": "奇安信",
-        "price": 47.45,
+      "300017": {
+        "name": "网宿科技",
+        "price": 23.41,
         "factors": {
           "capital": 100.0,
-          "momentum": 100.0,
+          "momentum": 99.9,
           "volume": 50.0,
           "sector": 0.0,
           "technical": 20.0,
-          "news": 50.0
+          "news": 82.0
         }
       },
-      "688031": {
-        "name": "星环科技",
-        "price": 66.72,
-        "factors": {
-          "capital": 100.0,
-          "momentum": 100.0,
-          "volume": 50.0,
-          "sector": 0.0,
-          "technical": 20.0,
-          "news": 50.0
-        }
-      },
-      "000938": {
-        "name": "紫光股份",
-        "price": 27.9,
-        "factors": {
-          "capital": 100.0,
-          "momentum": 100.0,
-          "volume": 50.0,
-          "sector": 0.0,
-          "technical": 20.0,
-          "news": 40.0
-        }
-      },
-      "688158": {
-        "name": "优刻得",
-        "price": 29.59,
+      "600588": {
+        "name": "用友网络",
+        "price": 10.76,
         "factors": {
           "capital": 100.0,
           "momentum": 100.0,
