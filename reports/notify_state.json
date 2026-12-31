@@ -1,57 +1,57 @@
 {
   "BTC/USDT": {
-    "score": 73.1,
+    "score": 73.4,
     "label": "强烈看多",
-    "price": 51048.5,
-    "rsi": 65.61710805533386,
+    "price": 51039.9,
+    "rsi": 65.43084527369783,
     "breakout_up": false,
     "breakout_down": false,
-    "ts": "2026-12-31T20:43:49.887640+08:00"
+    "ts": "2026-12-31T20:45:56.641604+08:00"
   },
   "ETH/USDT": {
-    "score": 74.1,
+    "score": 76.9,
     "label": "强烈看多",
     "price": 1641.17,
     "rsi": 65.80808702023415,
     "breakout_up": false,
     "breakout_down": false,
-    "ts": "2026-12-31T20:43:49.887640+08:00"
+    "ts": "2026-12-31T20:45:56.641604+08:00"
   },
   "SOL/USDT": {
-    "score": 84.1,
+    "score": 83.5,
     "label": "强烈看多",
-    "price": 62.1,
-    "rsi": 67.23656509558211,
-    "breakout_up": false,
+    "price": 62.3,
+    "rsi": 68.59543487921844,
+    "breakout_up": true,
     "breakout_down": false,
-    "ts": "2026-12-31T20:43:49.887640+08:00"
+    "ts": "2026-12-31T20:45:56.641604+08:00"
   },
   "BNB/USDT": {
-    "score": 78.4,
+    "score": 79.6,
     "label": "强烈看多",
     "price": 475.5,
     "rsi": 66.43836820028326,
     "breakout_up": false,
     "breakout_down": false,
-    "ts": "2026-12-31T20:43:49.887640+08:00"
+    "ts": "2026-12-31T20:45:56.641604+08:00"
   },
   "XRP/USDT": {
-    "score": 62.9,
+    "score": 64.4,
     "label": "看多",
-    "price": 0.7617,
-    "rsi": 53.170929730627016,
+    "price": 0.7622,
+    "rsi": 53.73762747543739,
     "breakout_up": false,
     "breakout_down": false,
-    "ts": "2026-12-31T20:43:49.887640+08:00"
+    "ts": "2026-12-31T20:45:56.641604+08:00"
   },
   "DOGE/USDT": {
-    "score": 72.7,
+    "score": 76.0,
     "label": "强烈看多",
-    "price": 0.04806,
-    "rsi": 63.44683791898765,
+    "price": 0.04809,
+    "rsi": 63.86994827336775,
     "breakout_up": false,
     "breakout_down": false,
-    "ts": "2026-12-31T20:43:49.887640+08:00"
+    "ts": "2026-12-31T20:45:56.641604+08:00"
   },
   "_cooldown": {
     "BTC/USDT:alert": "2026-12-30T17:03:10.742259+08:00",
