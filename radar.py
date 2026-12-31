@@ -1511,7 +1511,7 @@ def analyze_symbol(md, symbol, cfg):
     combined = round(combined, 1)
     res["rule_score"] = combined
     # 第三阶段：LightGBM 因子组合（滚动训练，样本外通过才启用，按概率融合进综合分）
-    ml_info = predict_crypto_ml(res["timeframes"]["main"]["df"], deriv=deriv)
+    ml_info = predict_crypto_ml(res["timeframes"]["main"]["df"], deriv=deriv, symbol=symbol)
     if ml_info.get("active"):
         b = max(0.0, min(0.6, float(ml_info.get("blend", 0.25))))
         combined = round(combined * (1.0 - b) + float(ml_info["prob"]) * 100.0 * b, 1)
@@ -2412,6 +2412,7 @@ CRYPTO_ML_FEATURES = [
     "macd_hist_bp", "macd_delta_bp", "rsi", "bb_pct", "vol_ratio",
     "f_trend", "f_macd", "f_rsi", "f_boll", "f_volume",
     "funding_pct", "oi_change_24h", "lsr_account", "top_lsr_account", "liq_imbalance", "basis_pct",
+    "atr_pct", "vol20", "ret24_vol_adj", "mom_accel", "trend_strength",
 ]
 
 
@@ -2476,9 +2477,10 @@ def _crypto_ml_model_file():
     return BASE / "reports" / "crypto_lgbm.txt"
 
 
-def _crypto_ml_feature_frame(df, deriv=None):
+def _crypto_ml_feature_frame(df, deriv=None, symbol=None):
     """从带指标的 K 线构造与 LightGBM 对齐的特征矩阵（向量化，可用于历史与实时）。
-    deriv: 实时衍生品快照 dict（可选）；若给出则用最新值覆盖最后一行衍生品特征。"""
+    deriv: 实时衍生品快照 dict（可选）；若给出则用最新值覆盖最后一行衍生品特征。
+    symbol: 标的（可选）；给出时附加从微观结构样本档对齐的历史微观特征列。"""
     if "rsi" not in df.columns:
         df = add_indicators(df)
     c = df["close"]
@@ -2496,6 +2498,9 @@ def _crypto_ml_feature_frame(df, deriv=None):
     f["vol_ratio"] = df["vol_ratio"]
     f["atr_pct"] = df["atr"] / c * 100
     f["vol20"] = c.pct_change().rolling(20).std() * 100
+    f["ret24_vol_adj"] = f["ret24"] / (f["vol20"] + 1e-6)
+    f["mom_accel"] = f["ret4"] - f["ret24"] / 6.0
+    f["trend_strength"] = f["ema20_dist"] - f["ema50_dist"]
     fac = _crypto_df_factor_columns(df)
     for k, v in fac.items():
         f["f_" + k] = v
@@ -2510,6 +2515,13 @@ def _crypto_ml_feature_frame(df, deriv=None):
         dd = _crypto_deriv_features_from_dict(deriv)
         for k, v in dd.items():
             f.iloc[-1, f.columns.get_loc(k)] = v
+    # 微观结构历史特征（P0）：来自 microstructure_samples.jsonl 的小时聚合，无样本时中性默认值
+    try:
+        import radar_micro_features as _mf
+        ts_ms = pd.to_numeric(df["ts"], errors="coerce").to_numpy(dtype="int64") if "ts" in df.columns else None
+        f = _mf.attach(f, ts_ms, symbol)
+    except Exception:
+        pass
     return f.replace([np.inf, -np.inf], np.nan)
 
 
@@ -2555,7 +2567,7 @@ def load_crypto_ml(max_age_hours=168):
         return None
 
 
-def predict_crypto_ml(df, deriv=None):
+def predict_crypto_ml(df, deriv=None, symbol=None):
     """加密 v3 实时推理：多周期回归预期净收益 + 校准成功概率 + 状态专家选择。"""
     loaded = load_crypto_ml()
     if not loaded:
@@ -2564,7 +2576,7 @@ def predict_crypto_ml(df, deriv=None):
     try:
         import radar_ml
         cols = meta.get("feature_cols") or CRYPTO_ML_FEATURES
-        feats = _crypto_ml_feature_frame(df, deriv=deriv)
+        feats = _crypto_ml_feature_frame(df, deriv=deriv, symbol=symbol)
         if len(feats) == 0:
             return {"active": False, "reason": "实时特征为空"}
         if any(c not in feats.columns for c in cols):

@@ -53,10 +53,19 @@ def _metrics_for_pred(oos, pred_col, topn=10):
     w = top_arr[top_arr > 0]
     l = top_arr[top_arr <= 0]
     pf = float(w.sum() / abs(l.sum())) if len(l) and abs(l.sum()) > 1e-9 else None
+    max_dd = 0.0
+    try:
+        if len(arr):
+            eq = np.cumprod(1.0 + np.asarray(by_day_net, dtype=float) / 100.0)
+            peak = np.maximum.accumulate(eq)
+            max_dd = float(np.max(np.maximum(0.0, 1.0 - eq / np.maximum(peak, 1e-12))) * 100.0)
+    except Exception:
+        max_dd = 0.0
     return {
         "top10_net": round(float(arr.mean()), 4) if len(arr) else 0.0,
         "top10_excess": round(float(ex.mean()), 4) if len(ex) else 0.0,
         "top10_win": round(float((top_arr > 0).mean()), 4) if len(top_arr) else 0.0,
+        "max_dd": round(max_dd, 3),
         "profit_factor": round(pf, 2) if pf is not None else None,
         "avg_win": round(float(w.mean()), 3) if len(w) else 0.0,
         "avg_loss": round(float(l.mean()), 3) if len(l) else 0.0,
@@ -68,12 +77,23 @@ def _metrics_for_pred(oos, pred_col, topn=10):
     }
 
 
-def _fit_pair(tr, feats, params, meta_params, rounds, meta_rounds):
+def _fit_pair(tr, feats, params, meta_params, rounds, meta_rounds, n_bag=1):
     import lightgbm as lgb
-    reg = lgb.train(params, lgb.Dataset(tr[feats], label=tr["r_ex_clip"].astype(float)),
-                    num_boost_round=rounds)
-    meta = lgb.train(meta_params, lgb.Dataset(tr[feats], label=tr["y_ex"].astype(int)),
-                     num_boost_round=meta_rounds)
+    from radar_ml import BagModel
+    n_bag = max(1, int(n_bag or 1))
+    regs, metas = [], []
+    for i in range(n_bag):
+        s = 42 + i * 101
+        p = dict(params)
+        p.update({"seed": s, "bagging_seed": s + 1, "feature_fraction_seed": s + 2})
+        mp = dict(meta_params)
+        mp.update({"seed": s + 7, "bagging_seed": s + 8, "feature_fraction_seed": s + 9})
+        regs.append(lgb.train(p, lgb.Dataset(tr[feats], label=tr["r_ex_clip"].astype(float)),
+                              num_boost_round=rounds))
+        metas.append(lgb.train(mp, lgb.Dataset(tr[feats], label=tr["y_ex"].astype(int)),
+                               num_boost_round=meta_rounds))
+    reg = regs[0] if len(regs) == 1 else BagModel(regs)
+    meta = metas[0] if len(metas) == 1 else BagModel(metas)
     return {"reg": reg, "meta": meta}
 
 
@@ -146,10 +166,15 @@ def run_cn_ml(cfg, snapshot=None):
     cost_pct = float(mlcfg.get("cost_pct", 0.22))
     min_top_excess = float(mlcfg.get("min_top_excess", 0.10))
     min_top_win = float(mlcfg.get("min_top_win", 0.45))
+    min_top_net = float(mlcfg.get("min_top_net", 0.0))
+    max_top_dd = float(mlcfg.get("max_top_dd", 12.0))
     min_good_folds = int(mlcfg.get("min_good_folds", 2))
     drift_warn = float(mlcfg.get("drift_warn", 0.25))
     drift_high = float(mlcfg.get("drift_high", 0.35))
     auto_rollback_cfg = bool(mlcfg.get("auto_rollback", True))
+    bag_seeds = max(1, int(os.environ.get("CN_ML_BAG") or mlcfg.get("bag_seeds", 3)))
+    # P0 防泄漏：训练集与验证集之间至少隔离 标签horizon+1 个交易日（三重障碍 T+1 入场、第 horizon 日退出）
+    purge_days = max(int(mlcfg.get("purge_days", 3)), horizon + 1)
     max_train_rows = int(mlcfg.get("max_train_rows", 180000) or 0)
     feats = [f for f in c.CN_ML_FEATURES if f != "is_candidate"]
 
@@ -172,6 +197,9 @@ def run_cn_ml(cfg, snapshot=None):
                      "candidate_pool": "当日成交额70%分位以上（流动性前30%）"},
         "predictions": {},
         "factor_model": {"active": False, "reason": "v3 已由回归预期超额+元标签+分状态专家模型替代旧因子面板模型"},
+        "bag_seeds": bag_seeds, "purge_days": purge_days,
+        "thresholds": {"min_top_excess": min_top_excess, "min_top_win": min_top_win,
+                       "min_top_net": min_top_net, "max_dd": max_top_dd, "min_good_folds": min_good_folds},
     }
     # ---- 获取股票池 ----
     codes, names = [], {}
@@ -366,13 +394,14 @@ def run_cn_ml(cfg, snapshot=None):
                                      "train_rows": int(len(tr)), "val_rows": int(len(va)), "skipped": "样本不足"})
                 continue
             tr_fit = tr.sample(n=max_train_rows, random_state=42 + k) if (max_train_rows and len(tr) > max_train_rows) else tr
-            pack = {"pool": _fit_pair(tr_fit, feats, params, meta_params, rounds, meta_rounds)}
+            pack = {"pool": _fit_pair(tr_fit, feats, params, meta_params, rounds, meta_rounds, bag_seeds)}
             for rc in (0, 1, 2):
                 sub = tr[tr["mkt_regime_code"] == rc]
                 if len(sub) >= min_expert_rows and sub["y_ex"].nunique() > 1:
                     try:
                         sub_fit = sub.sample(n=min(max_train_rows, len(sub)), random_state=42 + k) if max_train_rows else sub
-                        pack[f"expert_{rc}"] = _fit_pair(sub_fit, feats, expert_params, meta_params, expert_rounds, max(40, meta_rounds - 20))
+                        pack[f"expert_{rc}"] = _fit_pair(sub_fit, feats, expert_params, meta_params, expert_rounds,
+                                                          max(40, meta_rounds - 20), bag_seeds)
                     except Exception:
                         pass
             # pooled predictions
@@ -466,10 +495,21 @@ def run_cn_ml(cfg, snapshot=None):
                 f["selected_scope"] = "risk_on" if use is on else "all"
         if efold["top10_excess"] > 0:
             good_folds += 1
-    # 概率校准（元标签输出）
+    # 概率校准（元标签输出）+ P1 校准评估：Brier / ECE（校准前后）
     knots = radar_ml.fit_isotonic(oos["pred_meta_sel"].to_numpy(), oos["y_ex"].to_numpy())
     oos["prob_cal"] = radar_ml.apply_isotonic(oos["pred_meta_sel"].to_numpy(), knots)
     cal_win = float(((oos["prob_cal"] >= 0.5).astype(int) == oos["y_ex"].astype(int)).mean()) if len(oos) else 0.0
+    y_cal = oos["y_ex"].astype(float).to_numpy()
+    p_raw = np.clip(pd.to_numeric(oos["pred_meta_sel"], errors="coerce").fillna(0.5).to_numpy(dtype=float), 0.0, 1.0)
+    p_cal = np.clip(pd.to_numeric(oos["prob_cal"], errors="coerce").fillna(0.5).to_numpy(dtype=float), 0.0, 1.0)
+    cal_metrics = {
+        "base_rate": round(float(y_cal.mean()), 4) if len(y_cal) else 0.0,
+        "brier_raw": round(float(np.mean((p_raw - y_cal) ** 2)), 4) if len(y_cal) else 0.0,
+        "brier_cal": round(float(np.mean((p_cal - y_cal) ** 2)), 4) if len(y_cal) else 0.0,
+        "ece_raw": radar_ml.prob_ece(y_cal, p_raw) if len(y_cal) else 0.0,
+        "ece_cal": radar_ml.prob_ece(y_cal, p_cal) if len(y_cal) else 0.0,
+        "cal_accuracy": round(cal_win, 4),
+    }
 
     # ---- 漂移监控 ----
     ref_dates = dates[:max(10, int(len(dates) * 0.75))]
@@ -501,13 +541,14 @@ def run_cn_ml(cfg, snapshot=None):
     final_drop = horizon + 1
     full = cand[cand["date"].isin(dates[:-final_drop])] if len(dates) > final_drop else cand
     full_fit = full.sample(n=max_train_rows, random_state=7) if (max_train_rows and len(full) > max_train_rows) else full
-    final_pack = {"pool": _fit_pair(full_fit, feats, params, meta_params, rounds, meta_rounds)}
+    final_pack = {"pool": _fit_pair(full_fit, feats, params, meta_params, rounds, meta_rounds, bag_seeds)}
     for rc, rc_name in ((0, "off"), (1, "mid"), (2, "on")):
         sub = full[full["mkt_regime_code"] == rc]
         if len(sub) >= min_expert_rows and sub["y_ex"].nunique() > 1:
             try:
                 sub_fit = sub.sample(n=min(max_train_rows, len(sub)), random_state=7) if max_train_rows else sub
-                final_pack[f"expert_{rc}"] = _fit_pair(sub_fit, feats, expert_params, meta_params, expert_rounds, max(40, meta_rounds - 20))
+                final_pack[f"expert_{rc}"] = _fit_pair(sub_fit, feats, expert_params, meta_params, expert_rounds,
+                                                       max(40, meta_rounds - 20), bag_seeds)
             except Exception:
                 pass
     model_files = []
@@ -585,6 +626,7 @@ def run_cn_ml(cfg, snapshot=None):
     report["metrics_all"] = ev["selected"]
     report["metrics"] = state_metrics
     report["metrics"]["cal_accuracy"] = round(cal_win, 4)
+    report["calibration_metrics"] = cal_metrics
     report["state_filter"] = {"scope": "risk_on(风险偏好上行)", "metrics": state_metrics,
                               "pooled_metrics": state_pooled_metrics, "rule_metrics": state_rule_metrics}
     report["by_regime"] = by_regime
@@ -606,6 +648,8 @@ def run_cn_ml(cfg, snapshot=None):
     ok = bool(preds) and bool(state_metrics) and good_folds >= min_good_folds \
         and float(state_metrics.get("top10_excess", 0)) >= min_top_excess \
         and float(state_metrics.get("top10_win", 0)) >= min_top_win \
+        and float(state_metrics.get("top10_net", 0)) > min_top_net \
+        and float(state_metrics.get("max_dd", 0)) <= max_top_dd \
         and not report["auto_rollback"]
     report["active"] = bool(ok)
     if report["auto_rollback"]:
@@ -613,13 +657,15 @@ def run_cn_ml(cfg, snapshot=None):
     elif ok:
         report["reason"] = (
             f"样本外验证通过（{ok_codes}只·流动性前30%候选·三重障碍/回归+元标签·状态过滤risk_on："
-            f"Top{topn}净超额{state_metrics.get('top10_excess', 0):+.2f}%/次、胜率{state_metrics.get('top10_win', 0)*100:.0f}%、"
+            f"Top{topn}净超额{state_metrics.get('top10_excess', 0):+.2f}%/次、净收益{state_metrics.get('top10_net', 0):+.2f}%、"
+            f"胜率{state_metrics.get('top10_win', 0)*100:.0f}%、最大回撤{state_metrics.get('max_dd', 0):.1f}%、"
             f"{good_folds}/{len(folds_report)}折为正；全天样本超额{ev['selected'].get('top10_excess', 0):+.2f}%）"
         )
     else:
         report["reason"] = (
             f"未通过样本外门槛（risk_on状态 Top{topn}超额{state_metrics.get('top10_excess', 0):+.2f}%/次、"
-            f"胜率{state_metrics.get('top10_win', 0)*100:.0f}%、正折{good_folds}/{len(folds_report)}；"
+            f"净收益{state_metrics.get('top10_net', 0):+.2f}%、胜率{state_metrics.get('top10_win', 0)*100:.0f}%、"
+            f"最大回撤{state_metrics.get('max_dd', 0):.1f}%/上限{max_top_dd}%、正折{good_folds}/{len(folds_report)}；"
             f"全天超额{ev['selected'].get('top10_excess', 0):+.2f}%）"
         )
 
@@ -656,6 +702,9 @@ def run_cn_ml(cfg, snapshot=None):
         f"- 成本模型：{report['cost_model']['note']}，双边成本 {cost_pct:.2f}%/次",
         f"- 融合方式：与规则评分按 {blend*100:.0f}% 权重融合；prob=综合分截面分位（0~1）；win_prob=校准成功概率；expected_excess_pct=回归预期相对超额",
         f"- 市场状态：当前 {(latest_regime_live or {}).get('label', '-')}（仓位系数 {(latest_regime_live or {}).get('position_mult', '-')}）；分状态选模 {json.dumps(regime_selected, ensure_ascii=False)}",
+        f"- 多模型混合：池化/专家模型均为 {bag_seeds} 个不同随机种子的 LightGBM 平均（BagModel）；训练/验证隔离 purge_days={purge_days}",
+        f"- 门槛：risk_on Top{topn}净超额≥{min_top_excess}%、胜率≥{min_top_win:.0%}、净收益>{min_top_net}%、最大回撤≤{max_top_dd}%、正折≥{min_good_folds}",
+        f"- 概率校准：Brier {cal_metrics.get('brier_raw')}→{cal_metrics.get('brier_cal')}｜ECE {cal_metrics.get('ece_raw')}→{cal_metrics.get('ece_cal')}｜校准准确率 {cal_metrics.get('cal_accuracy')}",
         "",
         "## 样本外对比（walk-forward · 净收益已扣成本）", "",
         "| 策略 | Top10 净超额/次 | Top10 净收益/次 | 胜率 | 盈亏比 | Rank IC | 评估天数 |",
@@ -706,6 +755,7 @@ def run_cn_ml(cfg, snapshot=None):
         "- 三重障碍按日线高低点判断先后，同一 K 线同时触及上下障按保守“先止损”处理；T+1 从买入次日开始判定卖出障碍。",
         "- 回测已扣双边 0.22% 成本（佣金+印花税+滑点估算），未模拟大额冲击成本与极端跌停无法成交。",
         "- 样本外 alpha 主要来自 risk_on 状态；实盘策略指南在 neutral/risk_off 自动降低仓位并提高信号门槛，未通过门槛/漂移严重/归因恶化时退回规则模型。",
+        "- 市场情绪特征：涨停晋级率来自本地逐日涨停池快照（cn_limit_pool_history.json，历史越累积越准），单日实时截面用最新一次晋级率兜底；龙虎榜净买入历史快照不足，目前仅作为规则打分修正因子，未进入模型训练。",
     ]
     (BASE / "reports" / "cn-ml-latest.md").write_text("\n".join(md) + "\n", encoding="utf-8")
     print(f"[cn-ml] active={ok} stocks={ok_codes} dates={len(dates)} selected={regime_selected} "

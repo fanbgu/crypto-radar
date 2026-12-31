@@ -439,7 +439,8 @@ CN_ML_BASE_FEATURES = [
 ]
 CN_ML_CROSS_FEATURES = [
     "mkt_ret1", "mkt_ret5", "mkt_ret20", "mkt_vol20", "mkt_breadth", "mkt_above_ma20",
-    "mkt_limit_up_ratio", "mkt_regime_score", "rel_ret5", "rel_ret10", "rel_ret20",
+    "mkt_limit_up_ratio", "mkt_regime_score", "mkt_zt_promotion", "mkt_sentiment",
+    "rel_ret5", "rel_ret10", "rel_ret20",
     "cs_rank_ret5", "cs_rank_ret10", "cs_rank_ret20", "cs_rank_vol20",
     "cs_rank_vol_ratio", "cs_rank_amt", "cs_rank_amp", "cs_rank_price", "cs_rank_amount",
     "mom_comp", "is_candidate",
@@ -603,6 +604,56 @@ def _cn_ml_add_cross_section(panel):
     d["mkt_regime_label"] = ds.map(label_map).fillna("震荡分化")
     d["mkt_regime_score"] = ds.map(score_map).fillna(50.0).astype(float)
     d["mkt_regime_mult"] = ds.map(mult_map).fillna(0.8).astype(float)
+    # ---- P0 市场情绪特征：涨停晋级率 + 综合情绪分 ----
+    # 涨停晋级率：当日涨停股中前一交易日也涨停的比例（%）。
+    # 1) 优先用本地逐日涨停池快照（reports/cn_limit_pool_history.json，radar_cn_funds.promotion_series 生成）；
+    # 2) 历史训练面板内可多日推算（需 code/is_limit_up）；3) 单日实时截面回退到最新一次 limit_promotion() 或中性值 20。
+    promo_by_date = {}
+    try:
+        import radar_cn_funds
+        promo_by_date = radar_cn_funds.promotion_series() or {}
+    except Exception:
+        promo_by_date = {}
+    if promo_by_date:
+        d["mkt_zt_promotion"] = ds.str.replace("-", "", regex=False).map(promo_by_date)
+    else:
+        d["mkt_zt_promotion"] = np.nan
+    if ("is_limit_up" in d.columns) and ("code" in d.columns) and (d["date"].nunique() > 1):
+        try:
+            tmp = d[["date", "code", "is_limit_up"]].dropna().copy()
+            tmp["_zt"] = pd.to_numeric(tmp["is_limit_up"], errors="coerce").fillna(0.0) > 0.5
+            zt_sets = tmp[tmp["_zt"]].groupby("date")["code"].apply(
+                lambda s: set(pd.to_numeric(s, errors="coerce").dropna().astype(int)))
+            zt_dates = sorted(zt_sets.index.tolist())
+            inferred = {}
+            for i in range(1, len(zt_dates)):
+                prev_set, cur_set = zt_sets[zt_dates[i - 1]], zt_sets[zt_dates[i]]
+                if len(prev_set) >= 3:
+                    inferred[str(zt_dates[i])] = round(len(prev_set & cur_set) / len(prev_set) * 100.0, 1)
+            if inferred:
+                d["mkt_zt_promotion"] = d["mkt_zt_promotion"].fillna(
+                    d["date"].astype(str).map(inferred))
+        except Exception:
+            pass
+    last_promo = None
+    try:
+        import radar_cn_funds
+        lp = radar_cn_funds.limit_promotion()
+        if isinstance(lp, dict) and lp.get("ok") and lp.get("promotion_rate") is not None:
+            last_promo = float(lp.get("promotion_rate"))
+    except Exception:
+        last_promo = None
+    if last_promo is None and promo_by_date:
+        last_promo = float(list(promo_by_date.values())[-1])
+    d["mkt_zt_promotion"] = pd.to_numeric(d["mkt_zt_promotion"], errors="coerce").fillna(
+        last_promo if last_promo is not None else 20.0).astype(float).clip(0.0, 100.0)
+    # 综合情绪分 0~100：市场状态分(45%) + 涨跌宽度(25%) + 涨停占比 + 晋级率溢价
+    d["mkt_sentiment"] = (
+        0.45 * d["mkt_regime_score"]
+        + 25.0 * (2.0 * d["mkt_breadth"] - 1.0)
+        + 250.0 * d["mkt_limit_up_ratio"]
+        + 0.15 * (d["mkt_zt_promotion"] - 20.0)
+    ).clip(0.0, 100.0)
     # 兼容旧字段名称（供展示/调试）
     d["y_comp"] = d["is_candidate"]
     return d

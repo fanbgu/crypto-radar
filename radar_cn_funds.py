@@ -229,6 +229,24 @@ def _prev_from_history(latest_qdate):
             "max_boards": row.get("max_boards")}, d
 
 
+def promotion_series():
+    """按日涨停晋级率（%）：当日涨停股中前一交易日也涨停的占比。
+
+    数据来自本地逐日涨停池快照 reports/cn_limit_pool_history.json（每个交易日累积），
+    供 A股 ML 作为市场情绪特征使用；只有两日都有快照的日期才会产出数值。
+    """
+    hist = _load_pool_history()
+    keys = sorted(k for k, v in hist.items() if isinstance(v, dict) and v.get("count"))
+    out = {}
+    for i in range(1, len(keys)):
+        prev_row, cur_row = hist[keys[i - 1]], hist[keys[i]]
+        prev_codes = {str(c).zfill(6) for c in (prev_row.get("codes") or [])}
+        cur_codes = {str(c).zfill(6) for c in (cur_row.get("codes") or [])}
+        if len(prev_codes) >= 3:
+            out[str(keys[i])] = round(len(prev_codes & cur_codes) / len(prev_codes) * 100.0, 1)
+    return out
+
+
 def limit_promotion(force=False):
     """涨停晋级率：最近交易日涨停股中，仍在下一交易日涨停的比例。
 

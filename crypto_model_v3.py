@@ -121,12 +121,13 @@ def _add_regime(df):
     return df
 
 
-def _metrics(oos, score_col, top_frac=0.1):
-    from radar_ml import _auc
+def _metrics(oos, score_col, top_frac=0.1, prob_col=None):
+    from radar_ml import _auc, prob_ece
     if len(oos) == 0:
         return {"oos_rows": 0, "auc": None, "rank_ic": 0.0, "top_decile_precision": 0.0,
                 "base_precision": 0.0, "top_lift": 0.0, "top_mean_net": 0.0, "base_mean_net": 0.0,
-                "accuracy": 0.0, "brier": 0.0, "oos_dates": 0}
+                "accuracy": 0.0, "brier": 0.0, "ece": 0.0, "max_dd": 0.0, "top_win_rate": 0.0,
+                "oos_dates": 0}
     y = oos["y_meta"].astype(float).to_numpy()
     pred = oos[score_col].astype(float).to_numpy()
     y_reg = oos["y_reg"].astype(float).to_numpy()
@@ -143,10 +144,29 @@ def _metrics(oos, score_col, top_frac=0.1):
     base_prec = float(y.mean())
     top_net = float(oos["r_net"].iloc[idx].mean())
     base_net = float(oos["r_net"].mean())
-    # 概率型分数需要校准后的概率来算 Brier/acc；回归排序分只用于排序
-    p = np.clip(pred, 0, 1)
+    top_win = float((oos["r_net"].to_numpy()[idx] > 0).mean())
+    # 概率型分数需要校准后的概率来算 Brier/acc/ECE；回归排序分只用于排序
+    p_src = oos[prob_col].astype(float).to_numpy() if prob_col and prob_col in oos.columns else pred
+    p = np.clip(p_src, 0, 1)
     brier = float(np.mean((p - y) ** 2))
     acc = float(((p >= 0.5).astype(int) == y.astype(int)).mean())
+    ece = float(prob_ece(y, p))
+    # 头部十分位策略的等权逐日净值最大回撤（%）：每个入场日取当日打分前10%的标的平均净收益
+    max_dd = 0.0
+    try:
+        if "date" in oos.columns and len(oos) > 10:
+            tmp = oos[["date", score_col, "r_net"]].dropna().copy()
+            daily = []
+            for _, g in tmp.groupby("date", sort=True):
+                nt = max(1, int(round(len(g) * top_frac)))
+                sel = g.sort_values(score_col, ascending=False).head(nt)
+                daily.append(float(sel["r_net"].mean()))
+            if daily:
+                eq = np.cumprod(1.0 + np.asarray(daily, dtype=float) / 100.0)
+                peak = np.maximum.accumulate(eq)
+                max_dd = float(np.max(np.maximum(0.0, 1.0 - eq / np.maximum(peak, 1e-12))) * 100.0)
+    except Exception:
+        max_dd = 0.0
     return {
         "oos_rows": int(len(oos)), "oos_dates": int(oos["date"].nunique()),
         "auc": round(float(auc), 4) if auc is not None else None,
@@ -154,18 +174,30 @@ def _metrics(oos, score_col, top_frac=0.1):
         "top_decile_precision": round(top_prec, 4), "base_precision": round(base_prec, 4),
         "top_lift": round(top_prec - base_prec, 4),
         "top_mean_net": round(top_net, 4), "base_mean_net": round(base_net, 4),
+        "top_win_rate": round(top_win, 4), "max_dd": round(max_dd, 3),
         "top10_precision": round(top_prec, 4),
         "top10_mean_ret": round(top_net, 4), "all_mean_ret": round(base_net, 4),
-        "accuracy": round(acc, 4), "brier": round(brier, 4),
+        "accuracy": round(acc, 4), "brier": round(brier, 4), "ece": round(ece, 4),
     }
 
 
-def _fit_pair(tr, feats, reg_params, meta_params, rounds, meta_rounds):
+def _fit_pair(tr, feats, reg_params, meta_params, rounds, meta_rounds, n_bag=1):
     import lightgbm as lgb
-    reg = lgb.train(reg_params, lgb.Dataset(tr[feats], label=tr["y_reg"].astype(float)),
-                    num_boost_round=rounds)
-    meta = lgb.train(meta_params, lgb.Dataset(tr[feats], label=tr["y_meta"].astype(int)),
-                     num_boost_round=meta_rounds)
+    from radar_ml import BagModel
+    n_bag = max(1, int(n_bag or 1))
+    regs, metas = [], []
+    for i in range(n_bag):
+        s = 42 + i * 101
+        rp = dict(reg_params)
+        rp.update({"seed": s, "bagging_seed": s + 1, "feature_fraction_seed": s + 2})
+        mp = dict(meta_params)
+        mp.update({"seed": s + 7, "bagging_seed": s + 8, "feature_fraction_seed": s + 9})
+        regs.append(lgb.train(rp, lgb.Dataset(tr[feats], label=tr["y_reg"].astype(float)),
+                              num_boost_round=rounds))
+        metas.append(lgb.train(mp, lgb.Dataset(tr[feats], label=tr["y_meta"].astype(int)),
+                               num_boost_round=meta_rounds))
+    reg = regs[0] if len(regs) == 1 else BagModel(regs)
+    meta = metas[0] if len(metas) == 1 else BagModel(metas)
     return {"reg": reg, "meta": meta}
 
 
@@ -232,7 +264,19 @@ def run_crypto_ml(md, cfg, symbols):
     drift_warn = float(mlcfg.get("drift_warn", 0.25))
     drift_high = float(mlcfg.get("drift_high", 0.35))
     auto_rollback_cfg = bool(mlcfg.get("auto_rollback", True))
+    # P1 上线门槛：头部净收益必须为正、头部策略最大回撤不超过上限；P2 多模型混合成员数
+    min_top_net = float(mlcfg.get("min_top_net", 0.0))
+    max_top_dd = float(mlcfg.get("max_top_dd", 15.0))
+    bag_seeds = max(1, int(os.environ.get("CRYPTO_ML_BAG") or mlcfg.get("bag_seeds", 3)))
     feats = list(radar.CRYPTO_ML_FEATURES)
+    micro_cov = {"rows": 0, "days": 0, "symbols": 0, "enabled": False}
+    try:
+        import radar_micro_features as _micro
+        micro_cov = _micro.coverage()
+        if micro_cov.get("enabled"):
+            feats = feats + list(_micro.FEATURE_COLS)
+    except Exception:
+        pass
     ts = radar.now_cn().strftime("%Y-%m-%d %H:%M:%S")
 
     raw, latest_features = {}, {}
@@ -261,7 +305,7 @@ def run_crypto_ml(md, cfg, symbols):
                 deriv_hist = fetch_deriv_history(sym, limit=1000)
             df = _align_deriv(df, deriv_hist)
             raw[sym] = df
-            feats_df = radar._crypto_ml_feature_frame(df)
+            feats_df = radar._crypto_ml_feature_frame(df, symbol=sym)
             feats_df = _add_regime(feats_df)
             feats_cache[sym] = feats_df.copy()
             # 保存最新特征（带时间）
@@ -275,8 +319,13 @@ def run_crypto_ml(md, cfg, symbols):
         "ts": ts, "active": False, "reason": "无数据", "blend": float(mlcfg.get("blend", 0.25)),
         "model_type": "crypto_tb_meta_regime_expert_v3",
         "horizon_bars": primary_h, "horizons": horizons, "feature_cols": feats,
+        "micro_features": micro_cov, "bag_seeds": bag_seeds,
+        "thresholds": {"min_auc": min_auc, "min_ic": min_ic, "min_top_lift": min_top_lift,
+                       "min_top_net": min_top_net, "max_dd": max_top_dd, "min_good_folds": min_good_folds},
         "model_file": f"crypto_reg_h{primary_h}.txt",
-        "label": f"未来h小时方向收益（1h K线，下一根开盘入场、第h根收盘退出）；扣双边成本{cost_pct:.2f}%后的净收益用于回归，净收益>0为元标签；h=24/36/48小时多周期；三重障碍/波动止损在A股模型与策略卡ATR止损中体现",
+        "label": (f"三重障碍标签：1h K线，下一根开盘入场，上障碍 +{up_atr}×ATR / 下障碍 -{dn_atr}×ATR / "
+                  f"时间退出第h根收盘（h=24/36/48小时），净收益已扣双边成本{cost_pct:.2f}%；净收益>0为元标签；"
+                  f"回归目标为净收益%"),
         "cost_model": {"roundtrip_pct": cost_pct, "note": "现货/合约手续费+滑点估算，双边约0.20%/次"},
         "universe": {"symbols": list(raw.keys()), "bars": bars, "features": len(feats),
                      "deriv_features": ["funding_pct", "oi_change_24h", "lsr_account", "top_lsr_account", "liq_imbalance", "basis_pct"],
@@ -289,24 +338,43 @@ def run_crypto_ml(md, cfg, symbols):
         return report
 
     # 为每个 horizon 构造未来 h 小时净收益/方向标签面板
+    # P1：改用三重障碍标签（上障碍 +up_atr×ATR、下障碍 -dn_atr×ATR、时间退出第 h 根收盘，均扣双边成本）
     panels_by_h = {h: [] for h in horizons}
     for sym, df in raw.items():
         feats_df = feats_cache[sym].copy()
         ts_ms = _to_ms(df["ts"])
         close = pd.to_numeric(df["close"], errors="coerce").astype(float)
-        nxt_open = close.shift(-1)  # 若行情无 open 字段，则以下一根收盘开盘近似（1h 级别差异很小）
-        if "open" in df.columns:
-            nxt_open = pd.to_numeric(df["open"], errors="coerce").astype(float).shift(-1)
+        tb_by_h = {}
+        try:
+            for h in horizons:
+                tb_by_h[h] = radar_alpha.triple_barrier_outcomes(
+                    df, h, up_mult=up_atr, dn_mult=dn_atr, cost_pct=cost_pct)
+        except Exception as e:
+            print(f"[crypto-v3] {sym} 三重障碍标签失败，回退到期收益标签: {e}", file=sys.stderr)
+            tb_by_h = {}
         for h in horizons:
-            exit_close = close.shift(-int(h))
-            r_net = (exit_close / nxt_open - 1.0) * 100.0 - cost_pct
+            tb = tb_by_h.get(h)
+            if tb is not None and len(tb) == len(df):
+                tb = tb.reset_index(drop=True)
+                r_net = pd.to_numeric(tb["tb_ret"], errors="coerce").astype(float)
+                hit = pd.to_numeric(tb["tb_hit"], errors="coerce").fillna(0.0)
+                bars = pd.to_numeric(tb["tb_bars"], errors="coerce")
+            else:
+                nxt_open = close.shift(-1)  # 若行情无 open 字段，则以下一根收盘开盘近似（1h 级别差异很小）
+                if "open" in df.columns:
+                    nxt_open = pd.to_numeric(df["open"], errors="coerce").astype(float).shift(-1)
+                exit_close = close.shift(-int(h))
+                r_net = (exit_close / nxt_open - 1.0) * 100.0 - cost_pct
+                hit = np.sign(r_net).fillna(0.0)
+                bars = pd.Series(float(h), index=df.index)
             part = feats_df.copy()
             part["date"] = ts_ms
             part["symbol"] = sym
             part["r_net"] = r_net.astype(float)
             part["y_meta"] = (part["r_net"] > 0).astype(float)
-            part.loc[r_net.isna(), "y_meta"] = np.nan
-            part["tb_hit"] = np.sign(part["r_net"]).fillna(0.0)
+            part.loc[part["r_net"].isna(), "y_meta"] = np.nan
+            part["tb_hit"] = hit.to_numpy()
+            part["tb_bars"] = bars.to_numpy()
             part["y_reg"] = part["r_net"].clip(-30, 30)
             part = part.dropna(subset=feats + ["r_net", "y_meta", "y_reg"])
             panels_by_h[h].append(part)
@@ -355,12 +423,13 @@ def run_crypto_ml(md, cfg, symbols):
                     folds_rep.append({"fold": k + 1, "val_range": [int(vd[0]), int(vd[-1])],
                                       "train_rows": int(len(tr)), "val_rows": int(len(va)), "skipped": "样本不足"})
                     continue
-                pack = {"pool": _fit_pair(tr, feats, param_reg, param_meta, rounds, meta_rounds)}
+                pack = {"pool": _fit_pair(tr, feats, param_reg, param_meta, rounds, meta_rounds, bag_seeds)}
                 for rc in (0, 1, 2):
                     sub = tr[tr["regime_code"] == rc]
                     if len(sub) >= min_expert_rows and sub["y_meta"].nunique() > 1:
                         try:
-                            pack[f"expert_{rc}"] = _fit_pair(sub, feats, param_exp, param_meta, expert_rounds, max(40, meta_rounds - 20))
+                            pack[f"expert_{rc}"] = _fit_pair(sub, feats, param_exp, param_meta, expert_rounds,
+                                                              max(40, meta_rounds - 20), bag_seeds)
                         except Exception:
                             pass
                 pr_pool = pack["pool"]["reg"].predict(va[feats])
@@ -378,8 +447,8 @@ def run_crypto_ml(md, cfg, symbols):
                 va["pred_meta_exp"] = pe_m
                 va = _score_blend(va, "pred_reg_pool", "pred_meta_pool", "score_pool")
                 va = _score_blend(va, "pred_reg_exp", "pred_meta_exp", "score_exp")
-                evp = _metrics(va, "score_pool")
-                eve = _metrics(va, "score_exp")
+                evp = _metrics(va, "score_pool", prob_col="pred_meta_pool")
+                eve = _metrics(va, "score_exp", prob_col="pred_meta_exp")
                 folds_rep.append({
                     "fold": k + 1, "val_range": [int(vd[0]), int(vd[-1])],
                     "train_rows": int(len(tr)), "val_rows": int(len(va)),
@@ -402,8 +471,8 @@ def run_crypto_ml(md, cfg, symbols):
             if len(sub) == 0:
                 regime_selected[str(rc)] = "pool"
                 continue
-            mp = _metrics(sub, "score_pool")
-            me = _metrics(sub, "score_exp")
+            mp = _metrics(sub, "score_pool", prob_col="pred_meta_pool")
+            me = _metrics(sub, "score_exp", prob_col="pred_meta_exp")
             sel = "expert" if (me["top_lift"] > mp["top_lift"] + 0.02 and len(sub) >= 300) else "pool"
             regime_selected[str(rc)] = sel
             by_regime[rn] = {"rows": int(len(sub)), "pooled": mp, "expert": me, "selected": sel,
@@ -416,27 +485,30 @@ def run_crypto_ml(md, cfg, symbols):
                 oos.loc[mask, "pred_reg_sel"] = oos.loc[mask, "pred_reg_exp"]
                 oos.loc[mask, "pred_meta_sel"] = oos.loc[mask, "pred_meta_exp"]
         oos = _score_blend(oos, "pred_reg_sel", "pred_meta_sel", "score_selected")
-        ev = {"pooled": _metrics(oos, "score_pool"), "expert": _metrics(oos, "score_exp"),
-              "selected": _metrics(oos, "score_selected")}
+        ev = {"pooled": _metrics(oos, "score_pool", prob_col="pred_meta_pool"),
+              "expert": _metrics(oos, "score_exp", prob_col="pred_meta_exp"),
+              "selected": _metrics(oos, "score_selected", prob_col="pred_meta_sel")}
         # 每折检查（样本外整体选模后按折计算 AUC 与 top_lift）
         good = 0
         for f in folds_rep:
             if f.get("skipped"):
                 continue
             sub = oos[oos["fold"] == f["fold"]]
-            em = _metrics(sub, "score_selected") if len(sub) else {}
-            f["selected_auc"] = em.get("auc")
-            f["selected_ic"] = em.get("rank_ic")
-            f["selected_top_lift"] = em.get("top_lift")
-            if em.get("auc") is not None and float(em["auc"]) > 0.5 and float(em.get("top_lift", 0)) > 0:
+            em_f = _metrics(sub, "score_selected", prob_col="pred_meta_sel") if len(sub) else {}
+            f["selected_auc"] = em_f.get("auc")
+            f["selected_ic"] = em_f.get("rank_ic")
+            f["selected_top_lift"] = em_f.get("top_lift")
+            f["selected_top_net"] = em_f.get("top_mean_net")
+            if em_f.get("auc") is not None and float(em_f["auc"]) > 0.5 and float(em_f.get("top_lift", 0)) > 0:
                 good += 1
-        # 保存该周期最终全量模型（剔除最后 h 根标签尾部已自动 dropna）
-        pack_final = {"pool": _fit_pair(panel, feats, param_reg, param_meta, rounds, meta_rounds)}
+        # 保存该周期最终全量模型（剔除最后 h 根标签尾部已自动 dropna）；P2：多 seed 混合（BagModel）
+        pack_final = {"pool": _fit_pair(panel, feats, param_reg, param_meta, rounds, meta_rounds, bag_seeds)}
         for rc, rn in ((0, "off"), (1, "mid"), (2, "on")):
             sub = panel[panel["regime_code"] == rc]
             if len(sub) >= min_expert_rows and sub["y_meta"].nunique() > 1:
                 try:
-                    pack_final[f"expert_{rc}"] = _fit_pair(sub, feats, param_exp, param_meta, expert_rounds, max(40, meta_rounds - 20))
+                    pack_final[f"expert_{rc}"] = _fit_pair(sub, feats, param_exp, param_meta, expert_rounds,
+                                                           max(40, meta_rounds - 20), bag_seeds)
                 except Exception:
                     pass
         entry = {"pool": {"reg": f"crypto_reg_h{h}.txt", "meta": f"crypto_meta_h{h}.txt"}}
@@ -456,19 +528,22 @@ def run_crypto_ml(md, cfg, symbols):
                 entry[f"expert_{rc}"] = {"reg": fr, "meta": fm}
         models_by_horizon[str(h)] = entry
         # 概率校准用样本外 meta 概率（选模后）
-        oos_meta_for_cal[h] = oos[["date", "symbol", "pred_meta_sel", "y_meta"]].copy()
+        oos_meta_for_cal[h] = oos[["date", "symbol", "pred_meta_sel", "y_meta", "r_net"]].copy()
         ev_sel = ev["selected"]
         h_active = bool(
             good >= min_good_folds and ev_sel.get("auc") is not None
             and float(ev_sel["auc"]) >= min_auc
             and float(ev_sel["rank_ic"]) >= min_ic
             and float(ev_sel["top_lift"]) >= min_top_lift
+            and float(ev_sel.get("top_mean_net", 0.0)) >= min_top_net
+            and float(ev_sel.get("max_dd", 0.0)) <= max_top_dd
         )
         h_rep = {
             "horizon": h, "active": h_active,
             "reason": "样本外达标" if h_active else (
                 f"未达标(AUC {ev_sel['auc']}/{min_auc}, IC {ev_sel['rank_ic']}/{min_ic}, "
-                f"TopLift {ev_sel['top_lift']}/{min_top_lift}, 正折 {good}/{len(folds_rep)})"),
+                f"TopLift {ev_sel['top_lift']}/{min_top_lift}, 头部净收益 {ev_sel.get('top_mean_net')}/{min_top_net}, "
+                f"头部回撤 {ev_sel.get('max_dd')}/{max_top_dd}, 正折 {good}/{len(folds_rep)})"),
             "metrics": ev_sel, "pooled_metrics": ev["pooled"], "expert_metrics": ev["expert"],
             "folds": folds_rep, "regime_selected": regime_selected, "by_regime": by_regime,
             "feature_importance": {k: round(float(v), 4) for k, v in sorted(
@@ -495,8 +570,8 @@ def run_crypto_ml(md, cfg, symbols):
     for h in horizons:
         if h not in oos_meta_for_cal:
             continue
-        o = oos_meta_for_cal[h][["date", "symbol", "pred_meta_sel", "y_meta"]].rename(
-            columns={"pred_meta_sel": f"pm_{h}"})
+        o = oos_meta_for_cal[h][["date", "symbol", "pred_meta_sel", "y_meta", "r_net"]].rename(
+            columns={"pred_meta_sel": f"pm_{h}", "r_net": f"rn_{h}"})
         common = o if common is None else common.merge(o, on=["date", "symbol", "y_meta"], how="inner")
     if common is not None and len(common) > 50:
         pcols = [f"pm_{h}" for h in horizons if f"pm_{h}" in common.columns]
@@ -515,8 +590,29 @@ def run_crypto_ml(md, cfg, symbols):
             "base_precision": round(float(common["y_meta"].mean()), 4),
             "brier_raw": round(float(np.mean((raw_ens - common["y_meta"]) ** 2)), 4),
             "brier_cal": round(float(np.mean((calibrated - common["y_meta"]) ** 2)), 4),
+            "ece_raw": radar_ml.prob_ece(common["y_meta"].to_numpy(), raw_ens),
+            "ece_cal": radar_ml.prob_ece(common["y_meta"].to_numpy(), calibrated),
         }
         ens_metrics["top_lift"] = round(ens_metrics["top10_precision"] - ens_metrics["base_precision"], 4)
+        # P1：多周期融合概率的头部净收益与头部策略最大回撤（用主周期 h 的三重障碍净收益）
+        rnet_col = f"rn_{primary_h}" if f"rn_{primary_h}" in common.columns else next(
+            (c for c in common.columns if c.startswith("rn_")), None)
+        if rnet_col:
+            try:
+                rn = pd.to_numeric(common[rnet_col], errors="coerce").to_numpy(dtype=float)
+                ens_metrics["top_mean_net"] = round(float(np.nanmean(rn[top_mask])), 4)
+                ens_metrics["base_mean_net"] = round(float(np.nanmean(rn)), 4)
+                tmp = pd.DataFrame({"date": common["date"].to_numpy(), "r_net": rn, "score": calibrated}).dropna()
+                daily = []
+                for _, g in tmp.groupby("date", sort=True):
+                    nt = max(1, int(round(len(g) * 0.1)))
+                    daily.append(float(g.sort_values("score", ascending=False).head(nt)["r_net"].mean()))
+                if daily:
+                    eq = np.cumprod(1.0 + np.asarray(daily, dtype=float) / 100.0)
+                    peak = np.maximum.accumulate(eq)
+                    ens_metrics["max_dd"] = round(float(np.max(np.maximum(0.0, 1.0 - eq / np.maximum(peak, 1e-12))) * 100.0), 3)
+            except Exception:
+                pass
         report["calibration"] = knots
         report["metrics"] = ens_metrics
         report["active_horizons"] = [int(h) for h, x in h_reports.items() if x.get("active")]
@@ -565,16 +661,20 @@ def run_crypto_ml(md, cfg, symbols):
         active_h >= max(1, len(horizons) - 1)
         and em.get("auc") is not None and float(em["auc"]) >= min_auc
         and float(em.get("top_lift", 0)) >= min_top_lift
+        and float(em.get("top_mean_net", 0.0)) >= min_top_net
+        and float(em.get("max_dd", 0.0)) <= max_top_dd
         and not report["auto_rollback"]
     )
     report["active"] = bool(passed and len(models_by_horizon) == len(horizons))
     if report["auto_rollback"]:
         report["reason"] = "自动回退（降级为规则模型）：" + str(rollback.get("reason"))
     elif report["active"]:
-        report["reason"] = f"样本外验证通过（{len(horizons)}周期集成·方向收益/元标签与成本模型·衍生品特征·状态专家·已校准）"
+        report["reason"] = (f"样本外验证通过（{len(horizons)}周期集成·三重障碍标签/成本模型·衍生品特征·状态专家·"
+                            f"{bag_seeds}种子混合·已校准）")
     else:
         report["reason"] = (
             f"样本外未达标(AUC {em.get('auc')}/{min_auc}, TopLift {em.get('top_lift')}/{min_top_lift}, "
+            f"头部净收益 {em.get('top_mean_net')}/{min_top_net}, 头部回撤 {em.get('max_dd')}/{max_top_dd}, "
             f"达标周期 {active_h}/{len(horizons)}, 回退={report['auto_rollback']})"
         )
     report["model_files"] = model_files
@@ -619,9 +719,9 @@ def run_crypto_ml(md, cfg, symbols):
 
     report["calibration_updated_at"] = ts
     report["known_limitations"] = [
-        "衍生品历史仅约166天且为4h采样前向对齐；订单簿/主动买卖/跨所基差等微观结构特征在实时打分使用，未进入长历史训练",
+        "衍生品历史仅约166天且为4h采样前向对齐；订单簿/主动买卖/大单失衡/价差等微观结构特征由 microstructure_samples.jsonl 逐小时聚合，样本覆盖达标(≥5天且≥300小时)后才进入训练，否则仅实时打分使用",
         "状态模型为单币种趋势/波动代理，非全市场宽度模型",
-        "回测按下一根开盘入场/第h根收盘退出估算成本，未完全模拟极端插针滑点与强平",
+        "回测按下一根开盘入场、三重障碍/第h根收盘退出估算成本，未完全模拟极端插针滑点与强平",
     ]
     reports = radar.BASE / "reports"
     reports.mkdir(exist_ok=True)
@@ -650,12 +750,14 @@ def run_crypto_ml(md, cfg, symbols):
         f"# CryptoRadar 加密模型 v3 训练报告 · {ts}（北京时间）", "",
         f"- 状态：{'启用' if report['active'] else '未启用（规则兜底）'} — {report['reason']}",
         f"- 标的：{', '.join(raw.keys())}；1h K 线，多周期集成 {horizons} 小时",
-        f"- 特征：{len(feats)} 个（基础量价/趋势/波动 + 6 个衍生品特征：资金费率、OI 24h变化、账户多空比、大户多空比、强平失衡、基差）",
+        f"- 特征：{len(feats)} 个（基础量价/趋势/波动 + 6 个衍生品特征：资金费率、OI 24h变化、账户多空比、大户多空比、强平失衡、基差 + 微观结构 5 个：订单簿失衡/主动买入占比/大单失衡/价差/可用标记，当前覆盖率 enabled={micro_cov.get('enabled')} 行数={micro_cov.get('rows')} 天数={micro_cov.get('days')}）",
         f"- 标签：{report['label']}",
         f"- 成本模型：{report['cost_model']['note']}（双边 {cost_pct:.2f}%/次）",
         f"- 状态模型：趋势/波动状态（趋势偏多/震荡分化/趋势偏空），分状态训练专家模型并择优",
+        f"- 多模型混合：池化/专家模型均为 {bag_seeds} 个不同随机种子的 LightGBM 平均（BagModel）",
         f"- 分状态选模（主周期）：{json.dumps(report.get('regime_selected') or {}, ensure_ascii=False)}",
-        f"- 样本外融合：AUC {em.get('auc', '-')} / Rank IC {em.get('rank_ic', '-')} / Top10%命中 {em.get('top10_precision', '-')}（基准 {em.get('base_precision', '-')}）/ Brier {em.get('brier_raw', '-')}→{em.get('brier_cal', '-')}",
+        f"- 样本外融合：AUC {em.get('auc', '-')} / Rank IC {em.get('rank_ic', '-')} / Top10%命中 {em.get('top10_precision', '-')}（基准 {em.get('base_precision', '-')}）/ Brier {em.get('brier_raw', '-')}→{em.get('brier_cal', '-')} / ECE {em.get('ece_raw', '-')}→{em.get('ece_cal', '-')}",
+        f"- 上线门槛：AUC≥{min_auc}、IC≥{min_ic}、TopLift≥{min_top_lift}、头部净收益≥{min_top_net}%、头部最大回撤≤{max_top_dd}%、正折≥{min_good_folds}",
         "", "## 各周期", "",
         "| 周期 | 状态 | AUC | Rank IC | Top10%命中 | 基准 | TopLift | 正折 |",
         "|---|---|---|---|---|---|---|---|",

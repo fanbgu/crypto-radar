@@ -95,6 +95,46 @@ def available():
     return lgb is not None
 
 
+def prob_ece(y, p, bins=10):
+    """概率校准误差 ECE（|预测均值-实际命中率|按样本占比加权）。"""
+    y = np.asarray(y, dtype=float)
+    p = np.clip(np.asarray(p, dtype=float), 0.0, 1.0)
+    m = np.isfinite(y) & np.isfinite(p)
+    y, p = y[m], p[m]
+    if len(y) < 10:
+        return 0.0
+    edges = np.linspace(0.0, 1.0, bins + 1)
+    idx = np.clip(np.digitize(p, edges[1:-1], right=True), 0, bins - 1)
+    ece = 0.0
+    for b in range(bins):
+        mask = idx == b
+        if mask.any():
+            ece += float(mask.mean()) * abs(float(y[mask].mean()) - float(p[mask].mean()))
+    return round(float(ece), 4)
+
+
+class BagModel:
+    """多模型平均包装器：与 lgb.Booster 常用接口兼容（predict/feature_name/feature_importance）。
+    用于 P2 多模型混合：同算法不同种子/抽样参数的 LightGBM 成员做平均，降低单模型方差。"""
+
+    def __init__(self, models):
+        self.models = [m for m in (models or []) if m is not None]
+
+    def feature_name(self):
+        return self.models[0].feature_name() if self.models else []
+
+    def predict(self, X):
+        preds = [np.asarray(m.predict(X), dtype=float) for m in self.models]
+        return np.mean(preds, axis=0) if preds else np.array([])
+
+    def feature_importance(self, importance_type="split"):
+        imps = [np.asarray(m.feature_importance(importance_type), dtype=float) for m in self.models]
+        return np.mean(imps, axis=0) if imps else np.array([])
+
+    def num_trees(self):
+        return int(sum(int(m.num_trees()) for m in self.models))
+
+
 def _auc(y_true, prob):
     y_true = np.asarray(y_true).astype(int)
     prob = np.asarray(prob, dtype=float)
@@ -303,6 +343,24 @@ def save_model(model, path):
     if model is None or lgb is None:
         return False
     try:
+        p = Path(path)
+        if isinstance(model, BagModel):
+            # 多模型混合：主文件保留为占位（第一成员），其余成员存为 .m1/.m2...，并写 .bag 清单
+            p.parent.mkdir(parents=True, exist_ok=True)
+            for old in p.parent.glob(p.name + ".m*"):
+                try:
+                    old.unlink()
+                except Exception:
+                    pass
+            names = []
+            for i, m in enumerate(model.models):
+                mp = Path(str(p) + f".m{i}")
+                m.save_model(str(mp))
+                names.append(mp.name)
+            # 主文件写第一成员，保证不识别 .bag 的旧读取逻辑也能加载到模型
+            model.models[0].save_model(str(p))
+            Path(str(p) + ".bag").write_text("\n".join(names) + "\n", encoding="utf-8")
+            return True
         model.save_model(str(path))
         return True
     except Exception:
@@ -310,10 +368,22 @@ def save_model(model, path):
 
 
 def load_model(path):
-    if lgb is None or not path or not Path(path).exists():
+    if lgb is None or not path:
         return None
     try:
-        return lgb.Booster(model_file=str(path))
+        p = Path(path)
+        marker = Path(str(p) + ".bag")
+        if marker.exists():
+            members = []
+            for name in marker.read_text(encoding="utf-8").split():
+                mp = p.parent / name
+                if mp.exists():
+                    members.append(lgb.Booster(model_file=str(mp)))
+            if members:
+                return BagModel(members)
+        if not p.exists():
+            return None
+        return lgb.Booster(model_file=str(p))
     except Exception:
         return None
 
