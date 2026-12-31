@@ -56,7 +56,8 @@ def _metrics_for_pred(oos, pred_col, topn=10):
     max_dd = 0.0
     try:
         if len(arr):
-            eq = np.cumprod(1.0 + np.asarray(by_day_net, dtype=float) / 100.0)
+            # 稳健化：单日组合收益按 ±20% 截尾后再算净值回撤
+            eq = np.cumprod(1.0 + np.clip(np.asarray(by_day_net, dtype=float), -20.0, 20.0) / 100.0)
             peak = np.maximum.accumulate(eq)
             max_dd = float(np.max(np.maximum(0.0, 1.0 - eq / np.maximum(peak, 1e-12))) * 100.0)
     except Exception:

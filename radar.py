@@ -2412,7 +2412,6 @@ CRYPTO_ML_FEATURES = [
     "macd_hist_bp", "macd_delta_bp", "rsi", "bb_pct", "vol_ratio",
     "f_trend", "f_macd", "f_rsi", "f_boll", "f_volume",
     "funding_pct", "oi_change_24h", "lsr_account", "top_lsr_account", "liq_imbalance", "basis_pct",
-    "atr_pct", "vol20", "ret24_vol_adj", "mom_accel", "trend_strength",
 ]
 
 
