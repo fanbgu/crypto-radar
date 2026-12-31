@@ -23,7 +23,7 @@
       "连亏 10 笔达到上限",
       "风控冷却期已过，但风险状态未解除：仓位自动减半"
     ],
-    "updated_at": "2027-01-01 01:42:55"
+    "updated_at": "2027-01-01 01:44:54"
   },
   "paused": false,
   "risk_scale": 0.5,
@@ -35,13 +35,13 @@
   "dropped": [],
   "capped": [
     {
-      "symbol": "XRP/USDT",
+      "symbol": "DOGE/USDT",
       "from": 22.5,
       "to": 7.5,
       "reason": "相关性组[alt]上限 40%；组合总仓位上限 30%"
     }
   ],
-  "updated_at": "2027-01-01 01:42:55",
+  "updated_at": "2027-01-01 01:44:54",
   "correlation": {
     "window": 48,
     "avg_corr": 0.87,
