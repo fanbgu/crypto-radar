@@ -1,0 +1,2 @@
+{"ts": "2026-12-31 09:22:43", "symbol": "MARKET", "name": "盘中资金雷达", "decision": "进入推送队列", "reason": "资金摘要到期/触发，候选 1 只", "score": 33.4, "level": "震荡偏弱", "pushed": true}
+{"ts": "2026-12-31 09:22:43", "symbol": "002709", "name": "天赐材料", "decision": "雷达候选", "reason": "进入资金雷达机会池", "score": 55.9, "level": "P3", "pushed": false}
