@@ -1,6 +1,6 @@
 {
   "market": "crypto",
-  "updated_at": "2027-01-01 03:44:28",
+  "updated_at": "2027-01-01 03:46:30",
   "total": 12,
   "closed": 10,
   "open": 2,
@@ -688,15 +688,15 @@
       "last_ts": "2027-01-01 03:38:12",
       "first_price": 0.7436,
       "best_score": 39.7,
-      "max_favorable_pct": 0.0,
+      "max_favorable_pct": 0.01,
       "max_adverse_pct": -0.12,
       "outcome_ret_pct": null,
       "outcome_net_pct": null,
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 0.7399,
-      "last_update_ts": "2027-01-01 03:43:52"
+      "last_price": 0.7397,
+      "last_update_ts": "2027-01-01 03:45:56"
     },
     {
       "id": "crypto:2027-01-01:DOGE/USDT:-1",
@@ -712,14 +712,14 @@
       "tp2": 0.044544,
       "score": 39.1,
       "rule_score": 39.1,
-      "confidence": 68.9,
+      "confidence": 70.3,
       "ml_prob": null,
       "meta_prob": null,
       "level": "P2",
       "regime": "震荡/分化",
       "sector": "crypto",
       "tags": [
-        "微观结构：盘口失衡 +0.13｜主动买盘 69%｜大单流 +0.39｜跨所基差 +0.000%",
+        "微观结构：盘口失衡 -0.19｜主动买盘 51%｜大单流 +0.01｜跨所基差 +0.000%",
         "资金费率：资金费率中性",
         "布林：触及下轨，超卖区"
       ],
@@ -730,7 +730,7 @@
       "is_candidate": true,
       "status": "open",
       "first_ts": "2027-01-01 00:07:18",
-      "last_ts": "2027-01-01 03:44:28",
+      "last_ts": "2027-01-01 03:46:30",
       "first_price": 0.0463,
       "best_score": 39.8,
       "max_favorable_pct": 0.0,
