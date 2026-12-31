@@ -10,13 +10,16 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import requests
+import pandas as pd
 
 BASE = Path(__file__).resolve().parent
 REPORTS = BASE / "reports"
 CN_TZ = timezone(timedelta(hours=8))
 LHB_CACHE = REPORTS / "cn_lhb_cache.json"
+LHB_HISTORY_CSV = REPORTS / "cn_lhb_history.csv"
 LADDER_CACHE = REPORTS / "cn_limit_ladder_cache.json"
 POOL_HISTORY = REPORTS / "cn_limit_pool_history.json"
+POOL_BACKFILL = REPORTS / "cn_limit_pool_backfill.json"
 POOL_HISTORY_MAX_DAYS = 90
 
 HEADERS = {
@@ -191,6 +194,49 @@ def _load_pool_history():
     return h if isinstance(h, dict) else {}
 
 
+def _load_pool_backfill():
+    """K线重建的长历史涨停集合；文件结构为 {"days": {YYYYMMDD: {...}}}。"""
+    h = _load(POOL_BACKFILL)
+    if isinstance(h, dict) and isinstance(h.get("days"), dict):
+        return h["days"]
+    return h if isinstance(h, dict) else {}
+
+
+def _merged_pool_days():
+    """回填历史为底，线上逐日快照覆盖同日（真实涨停池口径优先）。"""
+    merged = {}
+    for d, row in _load_pool_backfill().items():
+        if isinstance(row, dict) and row.get("codes"):
+            merged[str(d)] = row
+    for d, row in _load_pool_history().items():
+        if isinstance(row, dict) and row.get("codes"):
+            merged[str(d)] = row
+    return dict(sorted(merged.items()))
+
+
+_LHB_HIST_CACHE = {"mtime": None, "df": None}
+
+
+def lhb_history_frame():
+    """读取按日回填的龙虎榜历史 CSV（date,code,name,net,buy,sell）。"""
+    try:
+        if not LHB_HISTORY_CSV.exists():
+            return pd.DataFrame(columns=["date", "code", "net", "buy", "sell"])
+        mtime = LHB_HISTORY_CSV.stat().st_mtime
+        if _LHB_HIST_CACHE["mtime"] == mtime and _LHB_HIST_CACHE["df"] is not None:
+            return _LHB_HIST_CACHE["df"]
+        df = pd.read_csv(LHB_HISTORY_CSV, dtype={"code": str, "date": str})
+        df["code"] = df["code"].astype(str).str.zfill(6)
+        df["date"] = df["date"].astype(str).str.replace("-", "", regex=False)
+        for c in ("net", "buy", "sell"):
+            df[c] = pd.to_numeric(df.get(c), errors="coerce").fillna(0.0)
+        _LHB_HIST_CACHE["mtime"] = mtime
+        _LHB_HIST_CACHE["df"] = df
+        return df
+    except Exception:
+        return pd.DataFrame(columns=["date", "code", "net", "buy", "sell"])
+
+
 def _record_pool_snapshot(latest):
     """每个交易日把当日涨停池代码落一份本地快照，供次日晋级率计算。
 
@@ -218,7 +264,7 @@ def _record_pool_snapshot(latest):
 
 
 def _prev_from_history(latest_qdate):
-    hist = _load_pool_history()
+    hist = _merged_pool_days()
     prev_dates = [k for k in hist.keys() if k < latest_qdate and (hist[k] or {}).get("count")]
     if not prev_dates:
         return None, None
@@ -232,10 +278,11 @@ def _prev_from_history(latest_qdate):
 def promotion_series():
     """按日涨停晋级率（%）：当日涨停股中前一交易日也涨停的占比。
 
-    数据来自本地逐日涨停池快照 reports/cn_limit_pool_history.json（每个交易日累积），
-    供 A股 ML 作为市场情绪特征使用；只有两日都有快照的日期才会产出数值。
+    数据来自 K线重建长历史 reports/cn_limit_pool_backfill.json 与本地逐日涨停池快照
+    reports/cn_limit_pool_history.json（同日快照优先），供 A股 ML 作为市场情绪特征使用；
+    只有两日都有快照且前一日涨停数不少于 3 时才会产出数值。
     """
-    hist = _load_pool_history()
+    hist = _merged_pool_days()
     keys = sorted(k for k, v in hist.items() if isinstance(v, dict) and v.get("count"))
     out = {}
     for i in range(1, len(keys)):

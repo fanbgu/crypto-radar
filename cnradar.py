@@ -440,6 +440,7 @@ CN_ML_BASE_FEATURES = [
 CN_ML_CROSS_FEATURES = [
     "mkt_ret1", "mkt_ret5", "mkt_ret20", "mkt_vol20", "mkt_breadth", "mkt_above_ma20",
     "mkt_limit_up_ratio", "mkt_regime_score", "mkt_zt_promotion", "mkt_sentiment",
+    "lhb_net_yi", "lhb_active",
     "rel_ret5", "rel_ret10", "rel_ret20",
     "cs_rank_ret5", "cs_rank_ret10", "cs_rank_ret20", "cs_rank_vol20",
     "cs_rank_vol_ratio", "cs_rank_amt", "cs_rank_amp", "cs_rank_price", "cs_rank_amount",
@@ -636,17 +637,22 @@ def _cn_ml_add_cross_section(panel):
         except Exception:
             pass
     last_promo = None
-    try:
-        import radar_cn_funds
-        lp = radar_cn_funds.limit_promotion()
-        if isinstance(lp, dict) and lp.get("ok") and lp.get("promotion_rate") is not None:
-            last_promo = float(lp.get("promotion_rate"))
-    except Exception:
-        last_promo = None
-    if last_promo is None and promo_by_date:
-        last_promo = float(list(promo_by_date.values())[-1])
+    single_date = d["date"].nunique() == 1
+    # 最新实时晋级率只能用于单日实时截面；多日训练面板若用“当前值”回填早期缺失，
+    # 会把未来市场状态泄漏到历史样本。历史缺口统一用中性值，或保留面板内推算结果。
+    if single_date:
+        try:
+            import radar_cn_funds
+            lp = radar_cn_funds.limit_promotion()
+            if isinstance(lp, dict) and lp.get("ok") and lp.get("promotion_rate") is not None:
+                last_promo = float(lp.get("promotion_rate"))
+        except Exception:
+            last_promo = None
+        if last_promo is None and promo_by_date:
+            last_promo = float(list(promo_by_date.values())[-1])
+    fill_promo = last_promo if last_promo is not None else 20.0
     d["mkt_zt_promotion"] = pd.to_numeric(d["mkt_zt_promotion"], errors="coerce").fillna(
-        last_promo if last_promo is not None else 20.0).astype(float).clip(0.0, 100.0)
+        fill_promo).astype(float).clip(0.0, 100.0)
     # 综合情绪分 0~100：市场状态分(45%) + 涨跌宽度(25%) + 涨停占比 + 晋级率溢价
     d["mkt_sentiment"] = (
         0.45 * d["mkt_regime_score"]
@@ -654,6 +660,47 @@ def _cn_ml_add_cross_section(panel):
         + 250.0 * d["mkt_limit_up_ratio"]
         + 0.15 * (d["mkt_zt_promotion"] - 20.0)
     ).clip(0.0, 100.0)
+
+    # ---- 龙虎榜净买入因子：历史按 code+date 对齐，单日实时截面补当日缓存 ----
+    d["lhb_net_yi"] = 0.0
+    d["lhb_active"] = 0.0
+    try:
+        import radar_cn_funds
+        date8 = ds.str.replace("-", "", regex=False)
+        code_num = pd.to_numeric(d.get("code"), errors="coerce")
+        code6 = code_num.astype("Int64").astype(str).str.zfill(6)
+        code6 = code6.where(code_num.notna(), d.get("code", "").astype(str).str.zfill(6))
+
+        hist = radar_cn_funds.lhb_history_frame()
+        if hist is not None and len(hist):
+            hh = hist.groupby(["date", "code"], as_index=False)["net"].sum()
+            hv = pd.Series(
+                (hh["net"] / 1e8).to_numpy(dtype=float),
+                index=pd.MultiIndex.from_frame(hh[["date", "code"]]),
+            )
+            idx = pd.MultiIndex.from_arrays([date8.to_numpy(), code6.to_numpy()])
+            d["lhb_net_yi"] = np.nan_to_num(hv.reindex(idx).to_numpy(dtype=float), nan=0.0)
+
+        # 训练面板为多日；只有单日实时/候选截面才读取当日龙虎榜缓存，避免训练时额外网络请求。
+        if d["date"].nunique() == 1:
+            cur_map = {}
+            for code, row in (radar_cn_funds.fetch_lhb_map() or {}).items():
+                try:
+                    cur_map[str(code).zfill(6)] = float((row or {}).get("net", 0.0)) / 1e8
+                except Exception:
+                    continue
+            if cur_map:
+                cur_vals = code6.map(cur_map).fillna(0.0).to_numpy(dtype=float)
+                old_vals = pd.to_numeric(d["lhb_net_yi"], errors="coerce").fillna(0.0).to_numpy()
+                # 历史回填已有该日数据时以历史为准；缺失（如当日盘后尚未回填）才用实时缓存。
+                d["lhb_net_yi"] = np.where(old_vals != 0.0, old_vals, cur_vals)
+
+        d["lhb_net_yi"] = pd.to_numeric(d["lhb_net_yi"], errors="coerce").fillna(0.0).clip(-20.0, 20.0)
+        d["lhb_active"] = (d["lhb_net_yi"].abs() >= 0.5).astype(float)
+    except Exception:
+        d["lhb_net_yi"] = 0.0
+        d["lhb_active"] = 0.0
+
     # 兼容旧字段名称（供展示/调试）
     d["y_comp"] = d["is_candidate"]
     return d

@@ -285,7 +285,7 @@ def run_crypto_ml(md, cfg, symbols):
     # 因此保留两种口径，由 config ml.label_mode 决定，实验对比后再定默认。
     label_mode = str(mlcfg.get("label_mode", "triple_barrier")).lower()
     feats = list(radar.CRYPTO_ML_FEATURES)
-    micro_cov = {"rows": 0, "days": 0, "symbols": 0, "enabled": False}
+    micro_cov = {"rows": 0, "days": 0, "symbols": 0, "enabled": False, "sources": {}}
     try:
         import radar_micro_features as _micro
         micro_cov = _micro.coverage()
@@ -293,6 +293,10 @@ def run_crypto_ml(md, cfg, symbols):
             feats = feats + list(_micro.FEATURE_COLS)
     except Exception:
         pass
+    micro_phrase = (
+        f"微观结构已入模({micro_cov.get('days')}天/{micro_cov.get('rows')}小时)"
+        if micro_cov.get("enabled") else "微观样本未达覆盖门槛暂未入模"
+    )
     ts = radar.now_cn().strftime("%Y-%m-%d %H:%M:%S")
 
     raw, latest_features = {}, {}
@@ -694,7 +698,7 @@ def run_crypto_ml(md, cfg, symbols):
     if report["auto_rollback"]:
         report["reason"] = "自动回退（降级为规则模型）：" + str(rollback.get("reason"))
     elif report["active"]:
-        report["reason"] = (f"样本外验证通过（{len(horizons)}周期集成·{label_mode}标签/成本模型·衍生品与微观结构特征·状态专家·"
+        report["reason"] = (f"样本外验证通过（{len(horizons)}周期集成·{label_mode}标签/成本模型·衍生品特征·{micro_phrase}·状态专家·"
                             f"{bag_seeds}种子混合·已校准）")
     else:
         report["reason"] = (
@@ -744,7 +748,7 @@ def run_crypto_ml(md, cfg, symbols):
 
     report["calibration_updated_at"] = ts
     report["known_limitations"] = [
-        "衍生品历史仅约166天且为4h采样前向对齐；订单簿/主动买卖/大单失衡/价差等微观结构特征由 microstructure_samples.jsonl 逐小时聚合，样本覆盖达标(≥5天且≥300小时)后才进入训练，否则仅实时打分使用",
+        "衍生品历史仅约166天且为4h采样前向对齐；微观结构由 Binance 历史 aggTrades/bookDepth 小时聚合与 Gate 实时采样共同提供，仅使用小时结束后数据，覆盖达标(≥5天且≥300小时)后进入训练；Binance 与 Gate 口径差异需通过重叠期相关性和样本外消融监控",
         "状态模型为单币种趋势/波动代理，非全市场宽度模型",
         "回测按下一根开盘入场、三重障碍/第h根收盘退出估算成本，未完全模拟极端插针滑点与强平",
     ]
@@ -775,7 +779,7 @@ def run_crypto_ml(md, cfg, symbols):
         f"# CryptoRadar 加密模型 v3 训练报告 · {ts}（北京时间）", "",
         f"- 状态：{'启用' if report['active'] else '未启用（规则兜底）'} — {report['reason']}",
         f"- 标的：{', '.join(raw.keys())}；1h K 线，多周期集成 {horizons} 小时",
-        f"- 特征：{len(feats)} 个（基础量价/趋势/波动 + 6 个衍生品特征：资金费率、OI 24h变化、账户多空比、大户多空比、强平失衡、基差 + 微观结构 5 个：订单簿失衡/主动买入占比/大单失衡/价差/可用标记，当前覆盖率 enabled={micro_cov.get('enabled')} 行数={micro_cov.get('rows')} 天数={micro_cov.get('days')}）",
+        f"- 特征：{len(feats)} 个（基础量价/趋势/波动 + 6 个衍生品特征：资金费率、OI 24h变化、账户多空比、大户多空比、强平失衡、基差 + 微观结构 5 个：订单簿失衡/主动买入占比/大单失衡/价差/可用标记，当前覆盖率 enabled={micro_cov.get('enabled')} 行数={micro_cov.get('rows')} 天数={micro_cov.get('days')} 来源={micro_cov.get('sources')}）",
         f"- 标签：{report['label']}",
         f"- 成本模型：{report['cost_model']['note']}（双边 {cost_pct:.2f}%/次）",
         f"- 状态模型：趋势/波动状态（趋势偏多/震荡分化/趋势偏空），分状态训练专家模型并择优",
