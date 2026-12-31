@@ -33,7 +33,7 @@
     "sector_positions": {},
     "sector_counts": {}
   },
-  "updated_at": "2027-01-01 07:41:45",
+  "updated_at": "2027-01-01 07:44:08",
   "crypto": {
     "enabled": true,
     "market": "crypto",
@@ -59,7 +59,7 @@
         "连亏 10 笔达到上限",
         "风控冷却期已过，但风险状态未解除：仓位自动减半"
       ],
-      "updated_at": "2027-01-01 07:41:45"
+      "updated_at": "2027-01-01 07:44:08"
     },
     "paused": false,
     "risk_scale": 0.5,
@@ -77,7 +77,7 @@
         "reason": "相关性组[alt]上限 40%；组合总仓位上限 30%"
       }
     ],
-    "updated_at": "2027-01-01 07:41:45",
+    "updated_at": "2027-01-01 07:44:08",
     "correlation": {
       "window": 48,
       "avg_corr": 0.87,
