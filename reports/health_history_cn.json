@@ -1,6 +1,6 @@
 {
   "market": "cn",
-  "updated_at": "2026-12-31 15:04:16",
+  "updated_at": "2026-12-31 15:17:07",
   "items": [
     {
       "ts": "2026-12-30 17:39:15",
@@ -967,6 +967,25 @@
           "融资"
         ],
         "board_cache_ts": null,
+        "guard_total_pct": 0.0
+      }
+    },
+    {
+      "ts": "2026-12-31 15:17:07",
+      "status": "degraded",
+      "count": 14,
+      "failures": 0,
+      "degraded": true,
+      "latency_sec": 35.2,
+      "note": "板块使用缓存；个股榜使用新浪备用源；大盘资金流缺失",
+      "extra": {
+        "sources": [
+          "东方财富指数/板块",
+          "sina",
+          "ETF降级",
+          "融资"
+        ],
+        "board_cache_ts": "2026-12-31 14:59:25",
         "guard_total_pct": 0.0
       }
     }

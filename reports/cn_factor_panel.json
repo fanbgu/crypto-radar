@@ -341,16 +341,16 @@
       }
     },
     "2026-12-31": {
-      "601360": {
-        "name": "三六零",
-        "price": 11.04,
+      "002292": {
+        "name": "奥飞娱乐",
+        "price": 8.91,
         "factors": {
           "capital": 100.0,
-          "momentum": 99.6,
-          "volume": 55.7,
-          "sector": 72.0,
-          "technical": 100.0,
-          "news": 50.0
+          "momentum": 100.0,
+          "volume": 50.0,
+          "sector": 0.0,
+          "technical": 80.0,
+          "news": 58.0
         }
       },
       "300017": {
@@ -359,34 +359,34 @@
         "factors": {
           "capital": 100.0,
           "momentum": 99.9,
-          "volume": 70.2,
-          "sector": 100.0,
+          "volume": 50.0,
+          "sector": 0.0,
           "technical": 20.0,
           "news": 82.0
         }
       },
-      "000630": {
-        "name": "铜陵有色",
-        "price": 4.6,
-        "factors": {
-          "capital": 86.3,
-          "momentum": 79.8,
-          "volume": 100.0,
-          "sector": 72.0,
-          "technical": 80.0,
-          "news": 50.0
-        }
-      },
-      "600588": {
-        "name": "用友网络",
-        "price": 10.76,
+      "688561": {
+        "name": "奇安信",
+        "price": 47.45,
         "factors": {
           "capital": 100.0,
           "momentum": 100.0,
-          "volume": 59.8,
-          "sector": 72.0,
-          "technical": 80.0,
-          "news": 30.0
+          "volume": 50.0,
+          "sector": 0.0,
+          "technical": 20.0,
+          "news": 50.0
+        }
+      },
+      "688262": {
+        "name": "国芯科技",
+        "price": 37.88,
+        "factors": {
+          "capital": 100.0,
+          "momentum": 99.9,
+          "volume": 50.0,
+          "sector": 0.0,
+          "technical": 20.0,
+          "news": 58.0
         }
       },
       "601168": {
@@ -395,8 +395,44 @@
         "factors": {
           "capital": 100.0,
           "momentum": 99.9,
-          "volume": 100.0,
-          "sector": 72.0,
+          "volume": 50.0,
+          "sector": 0.0,
+          "technical": 20.0,
+          "news": 50.0
+        }
+      },
+      "000547": {
+        "name": "航天发展",
+        "price": 10.66,
+        "factors": {
+          "capital": 100.0,
+          "momentum": 100.0,
+          "volume": 50.0,
+          "sector": 0.0,
+          "technical": 20.0,
+          "news": 50.0
+        }
+      },
+      "688031": {
+        "name": "星环科技",
+        "price": 66.72,
+        "factors": {
+          "capital": 100.0,
+          "momentum": 100.0,
+          "volume": 50.0,
+          "sector": 0.0,
+          "technical": 20.0,
+          "news": 50.0
+        }
+      },
+      "300768": {
+        "name": "迪普科技",
+        "price": 25.13,
+        "factors": {
+          "capital": 100.0,
+          "momentum": 100.0,
+          "volume": 50.0,
+          "sector": 0.0,
           "technical": 20.0,
           "news": 50.0
         }
@@ -407,106 +443,70 @@
         "factors": {
           "capital": 100.0,
           "momentum": 100.0,
-          "volume": 63.2,
-          "sector": 100.0,
+          "volume": 50.0,
+          "sector": 0.0,
           "technical": 20.0,
           "news": 40.0
-        }
-      },
-      "600362": {
-        "name": "江西铜业",
-        "price": 31.28,
-        "factors": {
-          "capital": 100.0,
-          "momentum": 95.6,
-          "volume": 100.0,
-          "sector": 72.0,
-          "technical": 20.0,
-          "news": 50.0
-        }
-      },
-      "000158": {
-        "name": "常山北明",
-        "price": 16.1,
-        "factors": {
-          "capital": 100.0,
-          "momentum": 99.7,
-          "volume": 50.0,
-          "sector": 100.0,
-          "technical": 20.0,
-          "news": 50.0
         }
       },
       "300302": {
         "name": "同有科技",
         "price": 24.02,
         "factors": {
-          "capital": 92.2,
+          "capital": 100.0,
           "momentum": 99.9,
-          "volume": 100.0,
-          "sector": 72.0,
+          "volume": 50.0,
+          "sector": 0.0,
           "technical": 20.0,
           "news": 40.0
         }
       },
-      "688158": {
-        "name": "优刻得-W",
-        "price": 29.59,
-        "factors": {
-          "capital": 73.3,
-          "momentum": 99.9,
-          "volume": 100.0,
-          "sector": 100.0,
-          "technical": 20.0,
-          "news": 30.0
-        }
-      },
-      "603993": {
-        "name": "洛阳钼业",
-        "price": 13.38,
+      "000700": {
+        "name": "模塑科技",
+        "price": 20.35,
         "factors": {
           "capital": 100.0,
           "momentum": 100.0,
-          "volume": 75.0,
-          "sector": 72.0,
-          "technical": 20.0,
-          "news": 58.0
-        }
-      },
-      "000737": {
-        "name": "北方铜业",
-        "price": 10.05,
-        "factors": {
-          "capital": 85.3,
-          "momentum": 99.6,
-          "volume": 100.0,
-          "sector": 72.0,
-          "technical": 20.0,
-          "news": 58.0
-        }
-      },
-      "002197": {
-        "name": "证通电子",
-        "price": 8.64,
-        "factors": {
-          "capital": 85.5,
-          "momentum": 100.0,
           "volume": 50.0,
-          "sector": 100.0,
+          "sector": 0.0,
           "technical": 20.0,
           "news": 38.0
         }
       },
-      "002065": {
-        "name": "东华软件",
-        "price": 6.45,
+      "603626": {
+        "name": "科森科技",
+        "price": 32.89,
         "factors": {
-          "capital": 77.1,
-          "momentum": 69.7,
-          "volume": 88.9,
-          "sector": 100.0,
+          "capital": 100.0,
+          "momentum": 100.0,
+          "volume": 50.0,
+          "sector": 0.0,
           "technical": 20.0,
-          "news": 50.0
+          "news": 30.0
+        }
+      },
+      "600588": {
+        "name": "用友网络",
+        "price": 10.76,
+        "factors": {
+          "capital": 100.0,
+          "momentum": 100.0,
+          "volume": 50.0,
+          "sector": 0.0,
+          "technical": 20.0,
+          "news": 30.0
+        }
+      },
+      "688158": {
+        "name": "优刻得",
+        "price": 29.59,
+        "factors": {
+          "capital": 100.0,
+          "momentum": 100.0,
+          "volume": 50.0,
+          "sector": 0.0,
+          "technical": 20.0,
+          "news": 30.0
         }
       }
     }
