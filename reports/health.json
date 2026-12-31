@@ -21,25 +21,25 @@
       "guard_total_pct": 0.0
     }
   },
-  "updated_at": "2027-01-01 04:10:13",
+  "updated_at": "2027-01-01 04:12:28",
   "crypto": {
     "market": "crypto",
     "status": "ok",
-    "ts": "2027-01-01 04:10:13",
+    "ts": "2027-01-01 04:12:28",
     "count": 6,
     "failures": 0,
     "consecutive_failures": 0,
     "degraded": false,
     "note": "",
-    "latency_sec": 26.7,
-    "last_ok_ts": "2027-01-01 04:10:13",
+    "latency_sec": 33.1,
+    "last_ok_ts": "2027-01-01 04:12:28",
     "extra": {
       "sources": [
         "gate-rest",
         "Gate衍生品",
         "OKX基差"
       ],
-      "guard_total_pct": 30.0,
+      "guard_total_pct": 22.5,
       "paused": false
     }
   }
