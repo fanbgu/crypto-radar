@@ -47,3 +47,4 @@
 {"ts": "2026-12-31 22:11:31", "symbol": "BNB/USDT", "name": "BNB/USDT", "decision": "风控拦截", "reason": "组合风控/仓位限制", "score": 70.4, "level": "P3", "pushed": false}
 {"ts": "2027-01-01 00:30:35", "symbol": "XRP/USDT", "name": "XRP/USDT", "decision": "进入推送队列", "reason": "P2｜跌破近20根1h低点 0.7397", "score": 35.0, "level": "P2", "pushed": true}
 {"ts": "2027-01-01 03:34:24", "symbol": "DOGE/USDT", "name": "DOGE/USDT", "decision": "进入推送队列", "reason": "P2｜跌破近20根1h低点 0.04589", "score": 35.9, "level": "P2", "pushed": true}
+{"ts": "2027-01-01 04:42:30", "symbol": "DOGE/USDT", "name": "DOGE/USDT", "decision": "进入推送队列", "reason": "P2｜跌破近20根1h低点 0.04588", "score": 37.8, "level": "P2", "pushed": true}

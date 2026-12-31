@@ -2025,6 +2025,50 @@
       "risks": [
         "暂无极端风险因子"
       ]
+    },
+    {
+      "id": "crypto-20270101044206-DOGE/USDT",
+      "market": "crypto",
+      "ts": "2027-01-01T04:42:06.718635+08:00",
+      "symbol": "DOGE/USDT",
+      "name": "DOGE/USDT",
+      "secid": null,
+      "direction": -1,
+      "direction_label": "做空/看空",
+      "price": 0.04584,
+      "score": 37.8,
+      "level": "P2",
+      "confidence": 78.7,
+      "tags": [
+        "跌破近20根1h低点 0.04588"
+      ],
+      "checks": {
+        "1h": {
+          "hours": 1,
+          "ret": null,
+          "done": false
+        },
+        "4h": {
+          "hours": 4,
+          "ret": null,
+          "done": false
+        },
+        "1d": {
+          "hours": 24,
+          "ret": null,
+          "done": false
+        }
+      },
+      "horizon": "4小时~2个交易日",
+      "reasons": [
+        "微观结构：盘口失衡 +0.02｜主动买盘 10%｜大单流 -0.80｜跨所基差 +0.000%",
+        "资金费率：资金费率中性",
+        "量能：缩量回调",
+        "布林：触及下轨，超卖区"
+      ],
+      "risks": [
+        "暂无极端风险因子"
+      ]
     }
   ]
 }
