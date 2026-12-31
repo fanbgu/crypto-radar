@@ -478,11 +478,11 @@
       "symbol": "XRP/USDT",
       "name": "XRP/USDT",
       "direction": -1,
-      "price": 0.7433,
-      "entry": 0.7433,
-      "stop": 0.751298,
-      "tp1": 0.731303,
-      "tp2": 0.723305,
+      "price": 0.7431,
+      "entry": 0.7431,
+      "stop": 0.751098,
+      "tp1": 0.731103,
+      "tp2": 0.723105,
       "score": 39.1,
       "rule_score": 39.1,
       "confidence": 69.8,
@@ -492,7 +492,7 @@
       "regime": "震荡/分化",
       "sector": "crypto",
       "tags": [
-        "微观结构：盘口失衡 -0.68｜主动买盘 12%｜大单流 -0.79｜跨所基差 +0.027%",
+        "微观结构：盘口失衡 -0.68｜主动买盘 13%｜大单流 -0.77｜跨所基差 +0.013%",
         "资金费率：资金费率中性",
         "量能：缩量上涨"
       ],
@@ -503,7 +503,7 @@
       "is_candidate": true,
       "status": "open",
       "first_ts": "2027-01-01 00:02:16",
-      "last_ts": "2027-01-01 05:38:29",
+      "last_ts": "2027-01-01 05:40:34",
       "first_price": 0.7436,
       "best_score": 40.0,
       "max_favorable_pct": 0.0,
@@ -528,14 +528,14 @@
       "tp2": 0.044814,
       "score": 39.8,
       "rule_score": 39.8,
-      "confidence": 70.1,
+      "confidence": 69.8,
       "ml_prob": null,
       "meta_prob": null,
       "level": "P2",
       "regime": "震荡/分化",
       "sector": "crypto",
       "tags": [
-        "微观结构：盘口失衡 +0.03｜主动买盘 32%｜大单流 -0.40｜跨所基差 +0.000%",
+        "微观结构：盘口失衡 +0.02｜主动买盘 39%｜大单流 -0.28｜跨所基差 +0.000%",
         "资金费率：资金费率中性",
         "量能：缩量上涨"
       ],
@@ -546,7 +546,7 @@
       "is_candidate": true,
       "status": "open",
       "first_ts": "2027-01-01 00:07:18",
-      "last_ts": "2027-01-01 05:38:29",
+      "last_ts": "2027-01-01 05:40:34",
       "first_price": 0.0463,
       "best_score": 39.8,
       "max_favorable_pct": 0.0,
@@ -599,8 +599,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 1596.72,
-      "last_update_ts": "2027-01-01 05:37:53"
+      "last_price": 1596.27,
+      "last_update_ts": "2027-01-01 05:39:57"
     },
     {
       "id": "crypto:2027-01-01:SOL/USDT:1",
@@ -638,17 +638,17 @@
       "first_price": 60.05,
       "best_score": 62.9,
       "max_favorable_pct": 0.0,
-      "max_adverse_pct": -0.05,
+      "max_adverse_pct": -0.07,
       "outcome_ret_pct": null,
       "outcome_net_pct": null,
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 60.02,
-      "last_update_ts": "2027-01-01 05:37:53"
+      "last_price": 59.99,
+      "last_update_ts": "2027-01-01 05:39:57"
     }
   ],
-  "updated_at": "2027-01-01 05:38:29",
+  "updated_at": "2027-01-01 05:40:34",
   "meta": {
     "source": "radar.cmd_notify"
   }
