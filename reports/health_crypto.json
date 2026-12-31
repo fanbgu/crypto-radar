@@ -1,21 +1,21 @@
 {
   "market": "crypto",
   "status": "ok",
-  "ts": "2027-01-01 04:28:18",
+  "ts": "2027-01-01 04:30:23",
   "count": 6,
   "failures": 0,
   "consecutive_failures": 0,
   "degraded": false,
   "note": "",
-  "latency_sec": 26.4,
-  "last_ok_ts": "2027-01-01 04:28:18",
+  "latency_sec": 32.8,
+  "last_ok_ts": "2027-01-01 04:30:23",
   "extra": {
     "sources": [
       "gate-rest",
       "Gate衍生品",
       "OKX基差"
     ],
-    "guard_total_pct": 22.5,
+    "guard_total_pct": 30.0,
     "paused": false
   }
 }
