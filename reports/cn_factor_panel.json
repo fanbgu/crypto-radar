@@ -341,30 +341,6 @@
       }
     },
     "2026-12-31": {
-      "601360": {
-        "name": "三六零",
-        "price": 11.04,
-        "factors": {
-          "capital": 100.0,
-          "momentum": 99.6,
-          "volume": 50.0,
-          "sector": 0.0,
-          "technical": 100.0,
-          "news": 50.0
-        }
-      },
-      "003029": {
-        "name": "吉大正元",
-        "price": 31.42,
-        "factors": {
-          "capital": 84.8,
-          "momentum": 100.0,
-          "volume": 50.0,
-          "sector": 0.0,
-          "technical": 100.0,
-          "news": 40.0
-        }
-      },
       "688262": {
         "name": "国芯科技",
         "price": 37.88,
@@ -373,79 +349,19 @@
           "momentum": 99.9,
           "volume": 50.0,
           "sector": 0.0,
-          "technical": 80.0,
+          "technical": 20.0,
           "news": 58.0
         }
       },
-      "002048": {
-        "name": "宁波华翔",
-        "price": 22.86,
-        "factors": {
-          "capital": 90.0,
-          "momentum": 100.0,
-          "volume": 50.0,
-          "sector": 0.0,
-          "technical": 100.0,
-          "news": 50.0
-        }
-      },
-      "600850": {
-        "name": "电科数字",
-        "price": 18.65,
-        "factors": {
-          "capital": 86.6,
-          "momentum": 100.0,
-          "volume": 50.0,
-          "sector": 0.0,
-          "technical": 100.0,
-          "news": 50.0
-        }
-      },
-      "000938": {
-        "name": "紫光股份",
-        "price": 27.9,
+      "000547": {
+        "name": "航天发展",
+        "price": 10.66,
         "factors": {
           "capital": 100.0,
           "momentum": 100.0,
           "volume": 50.0,
           "sector": 0.0,
-          "technical": 80.0,
-          "news": 40.0
-        }
-      },
-      "002212": {
-        "name": "天融信",
-        "price": 11.47,
-        "factors": {
-          "capital": 100.0,
-          "momentum": 99.7,
-          "volume": 25.0,
-          "sector": 0.0,
-          "technical": 80.0,
-          "news": 50.0
-        }
-      },
-      "603626": {
-        "name": "科森科技",
-        "price": 32.89,
-        "factors": {
-          "capital": 100.0,
-          "momentum": 100.0,
-          "volume": 50.0,
-          "sector": 0.0,
-          "technical": 80.0,
-          "news": 30.0
-        }
-      },
-      "688561": {
-        "name": "奇安信",
-        "price": 46.41,
-        "factors": {
-          "capital": 96.6,
-          "momentum": 86.9,
-          "volume": 50.0,
-          "sector": 0.0,
-          "technical": 80.0,
+          "technical": 20.0,
           "news": 50.0
         }
       },
@@ -457,32 +373,8 @@
           "momentum": 100.0,
           "volume": 50.0,
           "sector": 0.0,
-          "technical": 60.0,
+          "technical": 20.0,
           "news": 50.0
-        }
-      },
-      "000547": {
-        "name": "航天发展",
-        "price": 10.66,
-        "factors": {
-          "capital": 100.0,
-          "momentum": 100.0,
-          "volume": 50.0,
-          "sector": 0.0,
-          "technical": 40.0,
-          "news": 50.0
-        }
-      },
-      "003040": {
-        "name": "楚天龙",
-        "price": 14.72,
-        "factors": {
-          "capital": 84.9,
-          "momentum": 100.0,
-          "volume": 50.0,
-          "sector": 0.0,
-          "technical": 60.0,
-          "news": 30.0
         }
       },
       "000158": {
@@ -497,16 +389,124 @@
           "news": 50.0
         }
       },
-      "002197": {
-        "name": "证通电子",
-        "price": 8.64,
+      "601360": {
+        "name": "三六零",
+        "price": 11.04,
         "factors": {
-          "capital": 79.7,
+          "capital": 100.0,
+          "momentum": 99.6,
+          "volume": 50.0,
+          "sector": 0.0,
+          "technical": 20.0,
+          "news": 50.0
+        }
+      },
+      "000938": {
+        "name": "紫光股份",
+        "price": 27.9,
+        "factors": {
+          "capital": 100.0,
           "momentum": 100.0,
           "volume": 50.0,
           "sector": 0.0,
           "technical": 20.0,
-          "news": 38.0
+          "news": 40.0
+        }
+      },
+      "002212": {
+        "name": "天融信",
+        "price": 11.47,
+        "factors": {
+          "capital": 100.0,
+          "momentum": 99.7,
+          "volume": 25.0,
+          "sector": 0.0,
+          "technical": 20.0,
+          "news": 50.0
+        }
+      },
+      "688561": {
+        "name": "奇安信",
+        "price": 46.62,
+        "factors": {
+          "capital": 97.1,
+          "momentum": 89.5,
+          "volume": 50.0,
+          "sector": 0.0,
+          "technical": 20.0,
+          "news": 50.0
+        }
+      },
+      "603626": {
+        "name": "科森科技",
+        "price": 32.89,
+        "factors": {
+          "capital": 100.0,
+          "momentum": 100.0,
+          "volume": 50.0,
+          "sector": 0.0,
+          "technical": 20.0,
+          "news": 30.0
+        }
+      },
+      "003029": {
+        "name": "吉大正元",
+        "price": 31.42,
+        "factors": {
+          "capital": 84.8,
+          "momentum": 100.0,
+          "volume": 50.0,
+          "sector": 0.0,
+          "technical": 20.0,
+          "news": 40.0
+        }
+      },
+      "002048": {
+        "name": "宁波华翔",
+        "price": 22.86,
+        "factors": {
+          "capital": 90.0,
+          "momentum": 100.0,
+          "volume": 50.0,
+          "sector": 0.0,
+          "technical": 20.0,
+          "news": 50.0
+        }
+      },
+      "600850": {
+        "name": "电科数字",
+        "price": 18.65,
+        "factors": {
+          "capital": 86.6,
+          "momentum": 100.0,
+          "volume": 50.0,
+          "sector": 0.0,
+          "technical": 20.0,
+          "news": 50.0
+        }
+      },
+      "300115": {
+        "name": "长盈精密",
+        "price": 28.3,
+        "factors": {
+          "capital": 100.0,
+          "momentum": 72.2,
+          "volume": 50.0,
+          "sector": 0.0,
+          "technical": 20.0,
+          "news": 50.0
+        }
+      },
+      "003040": {
+        "name": "楚天龙",
+        "price": 14.72,
+        "factors": {
+          "capital": 84.9,
+          "momentum": 100.0,
+          "volume": 50.0,
+          "sector": 0.0,
+          "technical": 20.0,
+          "news": 30.0
         }
       }
     }
