@@ -1,11 +1,4 @@
 {
-  "stale": {
-    "fingerprint": "20a55f2e7146",
-    "since": "2026-12-31 10:14:13",
-    "last_sent": "2026-12-31 10:14:13",
-    "last_problems": [
-      "cn_degraded: 个股榜使用新浪备用源"
-    ]
-  },
-  "updated_at": "2026-12-31 11:09:50"
+  "stale": {},
+  "updated_at": "2026-12-31 12:04:23"
 }
