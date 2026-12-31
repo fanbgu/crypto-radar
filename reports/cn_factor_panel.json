@@ -365,27 +365,27 @@
           "news": 40.0
         }
       },
+      "688561": {
+        "name": "奇安信",
+        "price": 46.96,
+        "factors": {
+          "capital": 100.0,
+          "momentum": 93.8,
+          "volume": 50.0,
+          "sector": 0.0,
+          "technical": 80.0,
+          "news": 50.0
+        }
+      },
       "002048": {
         "name": "宁波华翔",
         "price": 22.86,
         "factors": {
-          "capital": 90.1,
+          "capital": 90.2,
           "momentum": 100.0,
           "volume": 50.0,
           "sector": 0.0,
           "technical": 100.0,
-          "news": 50.0
-        }
-      },
-      "688561": {
-        "name": "奇安信",
-        "price": 46.79,
-        "factors": {
-          "capital": 100.0,
-          "momentum": 91.7,
-          "volume": 50.0,
-          "sector": 0.0,
-          "technical": 80.0,
           "news": 50.0
         }
       },
@@ -413,28 +413,16 @@
           "news": 50.0
         }
       },
-      "688031": {
-        "name": "星环科技",
-        "price": 66.72,
+      "300302": {
+        "name": "同有科技",
+        "price": 23.8,
         "factors": {
-          "capital": 100.0,
-          "momentum": 100.0,
+          "capital": 89.3,
+          "momentum": 94.4,
           "volume": 50.0,
           "sector": 0.0,
           "technical": 60.0,
-          "news": 50.0
-        }
-      },
-      "300115": {
-        "name": "长盈精密",
-        "price": 28.83,
-        "factors": {
-          "capital": 100.0,
-          "momentum": 82.9,
-          "volume": 50.0,
-          "sector": 0.0,
-          "technical": 60.0,
-          "news": 50.0
+          "news": 40.0
         }
       },
       "688262": {
@@ -452,6 +440,18 @@
       "000547": {
         "name": "航天发展",
         "price": 10.66,
+        "factors": {
+          "capital": 100.0,
+          "momentum": 100.0,
+          "volume": 50.0,
+          "sector": 0.0,
+          "technical": 20.0,
+          "news": 50.0
+        }
+      },
+      "688031": {
+        "name": "星环科技",
+        "price": 66.72,
         "factors": {
           "capital": 100.0,
           "momentum": 100.0,
