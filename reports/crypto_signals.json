@@ -1931,6 +1931,50 @@
         "组合风控：相关性组[alt]上限 40%",
         "盘口/主动买盘偏多（微观结构 +0.50），追空需谨慎"
       ]
+    },
+    {
+      "id": "crypto-20270101002958-XRP/USDT",
+      "market": "crypto",
+      "ts": "2027-01-01T00:29:58.481347+08:00",
+      "symbol": "XRP/USDT",
+      "name": "XRP/USDT",
+      "secid": null,
+      "direction": -1,
+      "direction_label": "做空/看空",
+      "price": 0.7368,
+      "score": 35.0,
+      "level": "P2",
+      "confidence": 78.8,
+      "tags": [
+        "跌破近20根1h低点 0.7397"
+      ],
+      "checks": {
+        "1h": {
+          "hours": 1,
+          "ret": null,
+          "done": false
+        },
+        "4h": {
+          "hours": 4,
+          "ret": null,
+          "done": false
+        },
+        "1d": {
+          "hours": 24,
+          "ret": null,
+          "done": false
+        }
+      },
+      "horizon": "4小时~2个交易日",
+      "reasons": [
+        "微观结构：盘口失衡 -0.81｜主动买盘 27%｜大单流 -0.47｜跨所基差 +0.000%",
+        "资金费率：资金费率中性",
+        "量能：缩量回调",
+        "布林：触及下轨，超卖区"
+      ],
+      "risks": [
+        "暂无极端风险因子"
+      ]
     }
   ]
 }
