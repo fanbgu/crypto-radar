@@ -33,7 +33,7 @@
     "sector_positions": {},
     "sector_counts": {}
   },
-  "updated_at": "2026-12-31 07:58:57",
+  "updated_at": "2026-12-31 08:01:02",
   "crypto": {
     "enabled": true,
     "market": "crypto",
@@ -59,7 +59,7 @@
         "滚动回撤 -8.52% 触及阈值 -8.0%",
         "连亏 8 笔达到上限"
       ],
-      "updated_at": "2026-12-31 07:58:57"
+      "updated_at": "2026-12-31 08:00:55"
     },
     "paused": true,
     "risk_scale": 0.0,
@@ -68,16 +68,26 @@
     "group_positions": {},
     "dropped": [],
     "capped": [],
-    "updated_at": "2026-12-31 07:58:57",
+    "updated_at": "2026-12-31 08:00:55",
     "correlation": {
       "window": 48,
-      "avg_corr": 0.88,
+      "avg_corr": 0.89,
       "threshold": 0.85,
       "high_pairs": [
         {
-          "a": "BTC/USDT",
-          "b": "ETH/USDT",
-          "corr": 0.93
+          "a": "ETH/USDT",
+          "b": "BNB/USDT",
+          "corr": 0.91
+        },
+        {
+          "a": "SOL/USDT",
+          "b": "DOGE/USDT",
+          "corr": 0.91
+        },
+        {
+          "a": "BNB/USDT",
+          "b": "DOGE/USDT",
+          "corr": 0.91
         },
         {
           "a": "XRP/USDT",
@@ -85,17 +95,27 @@
           "corr": 0.91
         },
         {
-          "a": "BNB/USDT",
+          "a": "BTC/USDT",
           "b": "DOGE/USDT",
           "corr": 0.9
         },
         {
           "a": "ETH/USDT",
           "b": "SOL/USDT",
-          "corr": 0.89
+          "corr": 0.9
         },
         {
           "a": "ETH/USDT",
+          "b": "DOGE/USDT",
+          "corr": 0.9
+        },
+        {
+          "a": "BTC/USDT",
+          "b": "ETH/USDT",
+          "corr": 0.89
+        },
+        {
+          "a": "SOL/USDT",
           "b": "BNB/USDT",
           "corr": 0.89
         },
@@ -105,37 +125,17 @@
           "corr": 0.88
         },
         {
-          "a": "ETH/USDT",
-          "b": "DOGE/USDT",
-          "corr": 0.88
-        },
-        {
-          "a": "SOL/USDT",
-          "b": "DOGE/USDT",
-          "corr": 0.88
-        },
-        {
-          "a": "ETH/USDT",
-          "b": "XRP/USDT",
-          "corr": 0.87
-        },
-        {
-          "a": "SOL/USDT",
+          "a": "BTC/USDT",
           "b": "BNB/USDT",
-          "corr": 0.87
+          "corr": 0.88
         },
         {
           "a": "BTC/USDT",
-          "b": "DOGE/USDT",
-          "corr": 0.86
-        },
-        {
-          "a": "BNB/USDT",
           "b": "XRP/USDT",
-          "corr": 0.86
+          "corr": 0.87
         }
       ],
-      "updated_at": "2026-12-31 02:00:29",
+      "updated_at": "2026-12-31 08:01:02",
       "source": "gate-spot-1h"
     }
   }
