@@ -1,0 +1,522 @@
+{
+  "ts": "2026-12-31 16:08:47",
+  "symbols": [
+    "BTC/USDT",
+    "ETH/USDT",
+    "SOL/USDT",
+    "BNB/USDT",
+    "XRP/USDT",
+    "DOGE/USDT"
+  ],
+  "bars": 4000,
+  "folds": 4,
+  "horizons": [
+    24,
+    36,
+    48
+  ],
+  "label_mode": "ret",
+  "cost_pct": 0.2,
+  "bag_seeds": 3,
+  "micro_coverage": {
+    "rows": 8748,
+    "days": 61,
+    "symbols": 6,
+    "enabled": true,
+    "sources": {
+      "binance": 1416,
+      "gate": 42
+    }
+  },
+  "micro_cols": [
+    "micro_ob_imb",
+    "micro_taker_buy",
+    "micro_large_imb",
+    "micro_spread",
+    "micro_avail"
+  ],
+  "note": "仅池化模型（pooled 回归+元标签）；不改变线上模型与冠军登记。",
+  "variants": {
+    "without_micro": {
+      "horizons": {
+        "24": {
+          "metrics": {
+            "oos_rows": 15414,
+            "oos_dates": 2569,
+            "auc": 0.5528,
+            "rank_ic": 0.0754,
+            "top_decile_precision": 0.5094,
+            "base_precision": 0.4212,
+            "top_lift": 0.0882,
+            "top_mean_net": -0.2197,
+            "base_mean_net": -0.6217,
+            "top_win_rate": 0.5094,
+            "max_dd": 61.63,
+            "top10_precision": 0.5094,
+            "top10_mean_ret": -0.2197,
+            "all_mean_ret": -0.6217,
+            "accuracy": 0.5528,
+            "brier": 0.2523,
+            "ece": 0.0897
+          },
+          "folds": [
+            {
+              "fold": 1,
+              "val_rows": 3852,
+              "auc": 0.601,
+              "rank_ic": 0.1431,
+              "top_lift": 0.2195,
+              "top_mean_net": 0.5469
+            },
+            {
+              "fold": 2,
+              "val_rows": 3852,
+              "auc": 0.5049,
+              "rank_ic": 0.0261,
+              "top_lift": 0.0135,
+              "top_mean_net": -0.5487
+            },
+            {
+              "fold": 3,
+              "val_rows": 3852,
+              "auc": 0.5382,
+              "rank_ic": 0.0333,
+              "top_lift": 0.1054,
+              "top_mean_net": -0.6997
+            },
+            {
+              "fold": 4,
+              "val_rows": 3858,
+              "auc": 0.5673,
+              "rank_ic": 0.0969,
+              "top_lift": 0.0212,
+              "top_mean_net": -0.0084
+            }
+          ],
+          "importance_top": {
+            "ema50_dist": 0.1811,
+            "lsr_account": 0.1368,
+            "top_lsr_account": 0.1295,
+            "ret24": 0.1197,
+            "oi_change_24h": 0.1173,
+            "macd_hist_bp": 0.0757,
+            "funding_pct": 0.0751,
+            "ema_slope": 0.0323,
+            "rsi": 0.0273,
+            "ema20_dist": 0.0197,
+            "liq_imbalance": 0.0165,
+            "bb_pct": 0.0162
+          },
+          "micro_gain_share": 0.0
+        },
+        "36": {
+          "metrics": {
+            "oos_rows": 15366,
+            "oos_dates": 2561,
+            "auc": 0.5577,
+            "rank_ic": 0.0976,
+            "top_decile_precision": 0.5072,
+            "base_precision": 0.4067,
+            "top_lift": 0.1004,
+            "top_mean_net": 0.0178,
+            "base_mean_net": -0.84,
+            "top_win_rate": 0.5072,
+            "max_dd": 60.0,
+            "top10_precision": 0.5072,
+            "top10_mean_ret": 0.0178,
+            "all_mean_ret": -0.84,
+            "accuracy": 0.5611,
+            "brier": 0.2506,
+            "ece": 0.084
+          },
+          "folds": [
+            {
+              "fold": 1,
+              "val_rows": 3840,
+              "auc": 0.5975,
+              "rank_ic": 0.1284,
+              "top_lift": 0.1375,
+              "top_mean_net": 0.6561
+            },
+            {
+              "fold": 2,
+              "val_rows": 3840,
+              "auc": 0.5416,
+              "rank_ic": 0.1163,
+              "top_lift": 0.0372,
+              "top_mean_net": -0.4912
+            },
+            {
+              "fold": 3,
+              "val_rows": 3840,
+              "auc": 0.5349,
+              "rank_ic": 0.055,
+              "top_lift": 0.1294,
+              "top_mean_net": -0.685
+            },
+            {
+              "fold": 4,
+              "val_rows": 3846,
+              "auc": 0.5594,
+              "rank_ic": 0.124,
+              "top_lift": 0.1002,
+              "top_mean_net": 0.6252
+            }
+          ],
+          "importance_top": {
+            "ret24": 0.197,
+            "ema50_dist": 0.1308,
+            "top_lsr_account": 0.1283,
+            "oi_change_24h": 0.1239,
+            "lsr_account": 0.1239,
+            "funding_pct": 0.064,
+            "macd_hist_bp": 0.0449,
+            "rsi": 0.0371,
+            "ema_slope": 0.033,
+            "liq_imbalance": 0.0184,
+            "ret4": 0.0167,
+            "basis_pct": 0.0165
+          },
+          "micro_gain_share": 0.0
+        },
+        "48": {
+          "metrics": {
+            "oos_rows": 15324,
+            "oos_dates": 2554,
+            "auc": 0.5513,
+            "rank_ic": 0.0902,
+            "top_decile_precision": 0.5176,
+            "base_precision": 0.3922,
+            "top_lift": 0.1254,
+            "top_mean_net": 0.0313,
+            "base_mean_net": -1.0518,
+            "top_win_rate": 0.5176,
+            "max_dd": 60.832,
+            "top10_precision": 0.5176,
+            "top10_mean_ret": 0.0313,
+            "all_mean_ret": -1.0518,
+            "accuracy": 0.5722,
+            "brier": 0.2464,
+            "ece": 0.0894
+          },
+          "folds": [
+            {
+              "fold": 1,
+              "val_rows": 3828,
+              "auc": 0.5393,
+              "rank_ic": 0.0337,
+              "top_lift": 0.0761,
+              "top_mean_net": 0.28
+            },
+            {
+              "fold": 2,
+              "val_rows": 3828,
+              "auc": 0.5317,
+              "rank_ic": 0.1215,
+              "top_lift": 0.0106,
+              "top_mean_net": -1.1239
+            },
+            {
+              "fold": 3,
+              "val_rows": 3828,
+              "auc": 0.5671,
+              "rank_ic": 0.0999,
+              "top_lift": 0.2135,
+              "top_mean_net": -0.1345
+            },
+            {
+              "fold": 4,
+              "val_rows": 3840,
+              "auc": 0.5729,
+              "rank_ic": 0.1292,
+              "top_lift": 0.2167,
+              "top_mean_net": 1.3635
+            }
+          ],
+          "importance_top": {
+            "ema50_dist": 0.145,
+            "top_lsr_account": 0.1414,
+            "lsr_account": 0.135,
+            "oi_change_24h": 0.1196,
+            "ret24": 0.1166,
+            "funding_pct": 0.0638,
+            "macd_hist_bp": 0.057,
+            "rsi": 0.0435,
+            "ema_slope": 0.0422,
+            "liq_imbalance": 0.0262,
+            "basis_pct": 0.0214,
+            "macd_delta_bp": 0.0164
+          },
+          "micro_gain_share": 0.0
+        }
+      },
+      "ensemble": {
+        "rows": 10839,
+        "auc": 0.5889,
+        "top10_precision": 0.5766,
+        "base_precision": 0.3677,
+        "ece": 0.0058,
+        "top_mean_net": 0.4325,
+        "base_mean_net": -0.9355
+      },
+      "seconds": 9.1
+    },
+    "with_micro": {
+      "horizons": {
+        "24": {
+          "metrics": {
+            "oos_rows": 15414,
+            "oos_dates": 2569,
+            "auc": 0.5607,
+            "rank_ic": 0.0854,
+            "top_decile_precision": 0.5334,
+            "base_precision": 0.4212,
+            "top_lift": 0.1122,
+            "top_mean_net": -0.1535,
+            "base_mean_net": -0.6217,
+            "top_win_rate": 0.5334,
+            "max_dd": 60.545,
+            "top10_precision": 0.5334,
+            "top10_mean_ret": -0.1535,
+            "all_mean_ret": -0.6217,
+            "accuracy": 0.556,
+            "brier": 0.2518,
+            "ece": 0.0939
+          },
+          "folds": [
+            {
+              "fold": 1,
+              "val_rows": 3852,
+              "auc": 0.601,
+              "rank_ic": 0.1431,
+              "top_lift": 0.2195,
+              "top_mean_net": 0.5469
+            },
+            {
+              "fold": 2,
+              "val_rows": 3852,
+              "auc": 0.5049,
+              "rank_ic": 0.0261,
+              "top_lift": 0.0135,
+              "top_mean_net": -0.5487
+            },
+            {
+              "fold": 3,
+              "val_rows": 3852,
+              "auc": 0.5346,
+              "rank_ic": 0.0272,
+              "top_lift": 0.1054,
+              "top_mean_net": -0.6577
+            },
+            {
+              "fold": 4,
+              "val_rows": 3858,
+              "auc": 0.6011,
+              "rank_ic": 0.1355,
+              "top_lift": 0.1043,
+              "top_mean_net": 0.0806
+            }
+          ],
+          "importance_top": {
+            "ema50_dist": 0.1856,
+            "lsr_account": 0.1246,
+            "top_lsr_account": 0.1182,
+            "ret24": 0.1168,
+            "oi_change_24h": 0.1145,
+            "funding_pct": 0.0735,
+            "macd_hist_bp": 0.0731,
+            "ema_slope": 0.0312,
+            "micro_avail": 0.031,
+            "rsi": 0.0243,
+            "ema20_dist": 0.0198,
+            "bb_pct": 0.0164
+          },
+          "micro_gain_share": 0.0368
+        },
+        "36": {
+          "metrics": {
+            "oos_rows": 15366,
+            "oos_dates": 2561,
+            "auc": 0.5589,
+            "rank_ic": 0.0953,
+            "top_decile_precision": 0.5234,
+            "base_precision": 0.4067,
+            "top_lift": 0.1167,
+            "top_mean_net": 0.1253,
+            "base_mean_net": -0.84,
+            "top_win_rate": 0.5234,
+            "max_dd": 60.287,
+            "top10_precision": 0.5234,
+            "top10_mean_ret": 0.1253,
+            "all_mean_ret": -0.84,
+            "accuracy": 0.5613,
+            "brier": 0.2516,
+            "ece": 0.0897
+          },
+          "folds": [
+            {
+              "fold": 1,
+              "val_rows": 3840,
+              "auc": 0.5975,
+              "rank_ic": 0.1284,
+              "top_lift": 0.1375,
+              "top_mean_net": 0.6561
+            },
+            {
+              "fold": 2,
+              "val_rows": 3840,
+              "auc": 0.5416,
+              "rank_ic": 0.1163,
+              "top_lift": 0.0372,
+              "top_mean_net": -0.4912
+            },
+            {
+              "fold": 3,
+              "val_rows": 3840,
+              "auc": 0.5346,
+              "rank_ic": 0.051,
+              "top_lift": 0.1424,
+              "top_mean_net": -0.5598
+            },
+            {
+              "fold": 4,
+              "val_rows": 3846,
+              "auc": 0.5637,
+              "rank_ic": 0.1182,
+              "top_lift": 0.1549,
+              "top_mean_net": 1.0362
+            }
+          ],
+          "importance_top": {
+            "ret24": 0.1948,
+            "ema50_dist": 0.1298,
+            "top_lsr_account": 0.1225,
+            "oi_change_24h": 0.1199,
+            "lsr_account": 0.1153,
+            "funding_pct": 0.0629,
+            "macd_hist_bp": 0.0469,
+            "rsi": 0.0342,
+            "ema_slope": 0.032,
+            "micro_avail": 0.0265,
+            "liq_imbalance": 0.0179,
+            "ret4": 0.0172
+          },
+          "micro_gain_share": 0.0306
+        },
+        "48": {
+          "metrics": {
+            "oos_rows": 15324,
+            "oos_dates": 2554,
+            "auc": 0.5559,
+            "rank_ic": 0.0927,
+            "top_decile_precision": 0.515,
+            "base_precision": 0.3922,
+            "top_lift": 0.1228,
+            "top_mean_net": -0.0257,
+            "base_mean_net": -1.0518,
+            "top_win_rate": 0.515,
+            "max_dd": 58.759,
+            "top10_precision": 0.515,
+            "top10_mean_ret": -0.0257,
+            "all_mean_ret": -1.0518,
+            "accuracy": 0.5599,
+            "brier": 0.2514,
+            "ece": 0.1043
+          },
+          "folds": [
+            {
+              "fold": 1,
+              "val_rows": 3828,
+              "auc": 0.5393,
+              "rank_ic": 0.0337,
+              "top_lift": 0.0761,
+              "top_mean_net": 0.28
+            },
+            {
+              "fold": 2,
+              "val_rows": 3828,
+              "auc": 0.5317,
+              "rank_ic": 0.1215,
+              "top_lift": 0.0106,
+              "top_mean_net": -1.1239
+            },
+            {
+              "fold": 3,
+              "val_rows": 3828,
+              "auc": 0.5751,
+              "rank_ic": 0.1,
+              "top_lift": 0.2187,
+              "top_mean_net": -0.0309
+            },
+            {
+              "fold": 4,
+              "val_rows": 3840,
+              "auc": 0.5836,
+              "rank_ic": 0.1397,
+              "top_lift": 0.2036,
+              "top_mean_net": 1.2108
+            }
+          ],
+          "importance_top": {
+            "ema50_dist": 0.1457,
+            "top_lsr_account": 0.1324,
+            "lsr_account": 0.1287,
+            "oi_change_24h": 0.1142,
+            "ret24": 0.1082,
+            "funding_pct": 0.0597,
+            "macd_hist_bp": 0.0553,
+            "rsi": 0.0402,
+            "ema_slope": 0.0391,
+            "micro_avail": 0.0373,
+            "liq_imbalance": 0.0248,
+            "basis_pct": 0.0215
+          },
+          "micro_gain_share": 0.0423
+        }
+      },
+      "ensemble": {
+        "rows": 10839,
+        "auc": 0.5728,
+        "top10_precision": 0.5747,
+        "base_precision": 0.3677,
+        "ece": 0.0063,
+        "top_mean_net": 0.466,
+        "base_mean_net": -0.9355
+      },
+      "seconds": 9.1
+    }
+  },
+  "delta": {
+    "horizons": {
+      "24": {
+        "auc": 0.0079,
+        "rank_ic": 0.01,
+        "top_lift": 0.024,
+        "top_mean_net": 0.0662,
+        "max_dd": -1.085
+      },
+      "36": {
+        "auc": 0.0012,
+        "rank_ic": -0.0023,
+        "top_lift": 0.0163,
+        "top_mean_net": 0.1075,
+        "max_dd": 0.287
+      },
+      "48": {
+        "auc": 0.0046,
+        "rank_ic": 0.0025,
+        "top_lift": -0.0026,
+        "top_mean_net": -0.057,
+        "max_dd": -2.073
+      }
+    },
+    "ensemble": {
+      "auc": -0.0161,
+      "top10_precision": -0.0019,
+      "top_mean_net": 0.0335,
+      "ece": 0.0005
+    }
+  },
+  "mean_horizon_auc_delta": 0.0046,
+  "verdict": "inconclusive"
+}

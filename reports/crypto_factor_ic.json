@@ -1,24 +1,24 @@
 {
-  "ts": "2026-12-31 15:31",
+  "ts": "2026-12-31 16:03",
   "market": "crypto",
   "timeframe": "1h",
   "horizon_bars": 4,
   "samples": 5616,
   "factor_ic": {
     "trend": {
-      "ic": -0.0187,
+      "ic": -0.0179,
       "samples": 5616
     },
     "macd": {
-      "ic": -0.0133,
+      "ic": -0.0127,
       "samples": 5616
     },
     "rsi": {
-      "ic": 0.0225,
+      "ic": 0.0217,
       "samples": 5616
     },
     "boll": {
-      "ic": -0.0161,
+      "ic": -0.0163,
       "samples": 5616
     },
     "volume": {
@@ -53,9 +53,9 @@
   "backtest": {
     "trades": 313,
     "winrate": 31.3,
-    "total_r": -23.32,
-    "avg_r": -0.07,
-    "max_dd_r": -33.04,
+    "total_r": -23.84,
+    "avg_r": -0.08,
+    "max_dd_r": -33.23,
     "by_symbol": [
       {
         "symbol": "BTC/USDT",
@@ -64,7 +64,7 @@
         "total_r": 0.22,
         "avg_r": 0.0,
         "max_dd_r": -8.05,
-        "buy_hold_pct": -13.7
+        "buy_hold_pct": -13.1
       },
       {
         "symbol": "ETH/USDT",
@@ -73,16 +73,16 @@
         "total_r": -5.89,
         "avg_r": -0.12,
         "max_dd_r": -8.9,
-        "buy_hold_pct": -1.0
+        "buy_hold_pct": -0.8
       },
       {
         "symbol": "SOL/USDT",
         "trades": 50,
         "winrate": 30.0,
-        "total_r": -3.57,
-        "avg_r": -0.07,
-        "max_dd_r": -9.61,
-        "buy_hold_pct": -11.9
+        "total_r": -3.77,
+        "avg_r": -0.08,
+        "max_dd_r": -9.82,
+        "buy_hold_pct": -11.6
       },
       {
         "symbol": "BNB/USDT",
@@ -91,25 +91,25 @@
         "total_r": -10.22,
         "avg_r": -0.19,
         "max_dd_r": -14.01,
-        "buy_hold_pct": -12.0
+        "buy_hold_pct": -11.6
       },
       {
         "symbol": "XRP/USDT",
         "trades": 53,
         "winrate": 34.0,
-        "total_r": 2.72,
+        "total_r": 2.73,
         "avg_r": 0.05,
         "max_dd_r": -8.08,
-        "buy_hold_pct": -16.9
+        "buy_hold_pct": -16.3
       },
       {
         "symbol": "DOGE/USDT",
         "trades": 60,
         "winrate": 30.0,
-        "total_r": -6.59,
-        "avg_r": -0.11,
+        "total_r": -6.91,
+        "avg_r": -0.12,
         "max_dd_r": -8.78,
-        "buy_hold_pct": -11.4
+        "buy_hold_pct": -10.9
       }
     ]
   }
