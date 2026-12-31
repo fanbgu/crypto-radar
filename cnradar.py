@@ -1283,38 +1283,81 @@ def fetch_margin():
         return {"ok": False}
 
 
-def fetch_kline(secid, lmt=60, tries=8):
-    j = _get_json(
-        "https://push2his.eastmoney.com/api/qt/stock/kline/get",
-        {
-            "secid": secid,
-            "klt": 101,
-            "fqt": 1,
-            "lmt": lmt,
-            "end": "20500101",
-            "fields1": "f1,f2,f3",
-            "fields2": "f51,f52,f53,f54,f55,f56,f57",
-        },
-        timeout=12, tries=tries,
+_KLINE_COOLDOWN_UNTIL = [0.0]
+
+
+def _sina_kline_by_secid(secid, days=70):
+    """新浪日K备用源：按东财 secid 市场号（1=沪 / 0=深）拼 symbol，个股与指数通用。"""
+    mkt, _, code = str(secid).partition(".")
+    symbol = ("sh" if mkt == "1" else "sz") + (code or mkt)
+    r = _SESSION.get(
+        "https://quotes.sina.cn/cn/api/json_v2.php/CN_MarketDataService.getKLineData",
+        params={"symbol": symbol, "scale": 240, "ma": "no", "datalen": int(days)},
+        headers={"User-Agent": UA["User-Agent"], "Referer": "https://finance.sina.com.cn/"},
+        timeout=8,
     )
-    kl = (j.get("data") or {}).get("klines") or []
+    r.raise_for_status()
+    raw = r.json()
+    if not isinstance(raw, list) or len(raw) < 5:
+        raise RuntimeError(f"Sina K线不足({symbol})")
     rows = []
-    for s in kl:
-        p = s.split(",")
-        if len(p) < 7:
+    for it in raw:
+        try:
+            close = _fnum(it.get("close"))
+            vol = _fnum(it.get("volume"))
+            rows.append({
+                "date": str(it.get("day") or "")[:10],
+                "open": _fnum(it.get("open")), "high": _fnum(it.get("high")),
+                "low": _fnum(it.get("low")), "close": close,
+                "vol": vol, "volume": vol, "amount": close * vol,
+            })
+        except Exception:
             continue
-        rows.append(
-            {
-                "date": p[0],
-                "open": _fnum(p[1]),
-                "close": _fnum(p[2]),
-                "high": _fnum(p[3]),
-                "low": _fnum(p[4]),
-                "vol": _fnum(p[5]),
-                "amount": _fnum(p[6]),
-            }
-        )
+    if not rows:
+        raise RuntimeError(f"Sina K线解析不足({symbol})")
     return rows
+
+
+def fetch_kline(secid, lmt=60, tries=8):
+    """日K：东财 push2his 失败或无数据时熔断 180 秒并降级新浪备用源，避免慢节点拖垮整轮巡检。"""
+    if time.time() >= _KLINE_COOLDOWN_UNTIL[0]:
+        try:
+            j = _get_json(
+                "https://push2his.eastmoney.com/api/qt/stock/kline/get",
+                {
+                    "secid": secid,
+                    "klt": 101,
+                    "fqt": 1,
+                    "lmt": lmt,
+                    "end": "20500101",
+                    "fields1": "f1,f2,f3",
+                    "fields2": "f51,f52,f53,f54,f55,f56,f57",
+                },
+                timeout=8, tries=min(tries, 3),
+            )
+            kl = (j.get("data") or {}).get("klines") or []
+            rows = []
+            for s in kl:
+                p = s.split(",")
+                if len(p) < 7:
+                    continue
+                rows.append(
+                    {
+                        "date": p[0],
+                        "open": _fnum(p[1]),
+                        "close": _fnum(p[2]),
+                        "high": _fnum(p[3]),
+                        "low": _fnum(p[4]),
+                        "vol": _fnum(p[5]),
+                        "amount": _fnum(p[6]),
+                    }
+                )
+            if rows:
+                return rows
+        except Exception as e:
+            print(f"[warn] 东财日K不可用，切新浪备用源: {e}", file=sys.stderr)
+        _KLINE_COOLDOWN_UNTIL[0] = time.time() + 180
+    return _sina_kline_by_secid(secid, days=max(int(lmt), 30))
 
 
 # ----------------------------------------------------------------------------
@@ -1500,9 +1543,21 @@ def score_stocks(cands, strong_board_names, top_boards, topn=12, sentiment=None,
             news_map = dict(zip([s["code"] for s in top_pre], ex.map(lambda s: fetch_stock_news(s["code"]), top_pre)))
     except Exception:
         news_map = {}
+    # 技术面并发拉取（5 线程）：此前逐只串行，东财日K慢时 14 只可拖到 8 分钟
+    def _tech_one(s):
+        try:
+            return technicals_of_stock(s["secid"], s)
+        except Exception:
+            return None
+    tech_map = {}
+    try:
+        with ThreadPoolExecutor(max_workers=5) as ex:
+            tech_map = dict(zip([s["code"] for s in top_pre], ex.map(_tech_one, top_pre)))
+    except Exception:
+        tech_map = {}
     final = []
     for s in prelim[:14]:
-        t = technicals_of_stock(s["secid"], s)
+        t = tech_map.get(s["code"]) or technicals_of_stock(s["secid"], s)
         news = news_map.get(s["code"]) or fetch_stock_news(s["code"])
         tech_pts, tags = 0.0, []
         px = s["price"]
