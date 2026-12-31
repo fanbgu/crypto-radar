@@ -341,15 +341,15 @@
       }
     },
     "2026-12-31": {
-      "688561": {
-        "name": "奇安信",
-        "price": 47.45,
+      "601360": {
+        "name": "三六零",
+        "price": 11.04,
         "factors": {
           "capital": 100.0,
-          "momentum": 100.0,
+          "momentum": 99.6,
           "volume": 50.0,
           "sector": 0.0,
-          "technical": 80.0,
+          "technical": 100.0,
           "news": 50.0
         }
       },
@@ -389,6 +389,18 @@
           "news": 50.0
         }
       },
+      "002292": {
+        "name": "奥飞娱乐",
+        "price": 8.91,
+        "factors": {
+          "capital": 93.4,
+          "momentum": 100.0,
+          "volume": 50.0,
+          "sector": 0.0,
+          "technical": 80.0,
+          "news": 58.0
+        }
+      },
       "603626": {
         "name": "科森科技",
         "price": 32.89,
@@ -401,16 +413,16 @@
           "news": 30.0
         }
       },
-      "002292": {
-        "name": "奥飞娱乐",
-        "price": 8.91,
+      "600588": {
+        "name": "用友网络",
+        "price": 10.76,
         "factors": {
-          "capital": 92.6,
+          "capital": 100.0,
           "momentum": 100.0,
           "volume": 50.0,
           "sector": 0.0,
           "technical": 80.0,
-          "news": 58.0
+          "news": 30.0
         }
       },
       "688031": {
@@ -437,6 +449,18 @@
           "news": 40.0
         }
       },
+      "300115": {
+        "name": "长盈精密",
+        "price": 28.87,
+        "factors": {
+          "capital": 100.0,
+          "momentum": 83.7,
+          "volume": 50.0,
+          "sector": 0.0,
+          "technical": 60.0,
+          "news": 50.0
+        }
+      },
       "000547": {
         "name": "航天发展",
         "price": 10.66,
@@ -449,15 +473,15 @@
           "news": 50.0
         }
       },
-      "300115": {
-        "name": "长盈精密",
-        "price": 28.53,
+      "688561": {
+        "name": "奇安信",
+        "price": 47.45,
         "factors": {
           "capital": 100.0,
-          "momentum": 76.8,
+          "momentum": 100.0,
           "volume": 50.0,
           "sector": 0.0,
-          "technical": 60.0,
+          "technical": 20.0,
           "news": 50.0
         }
       },
@@ -467,18 +491,6 @@
         "factors": {
           "capital": 100.0,
           "momentum": 99.7,
-          "volume": 50.0,
-          "sector": 0.0,
-          "technical": 20.0,
-          "news": 50.0
-        }
-      },
-      "601360": {
-        "name": "三六零",
-        "price": 11.04,
-        "factors": {
-          "capital": 100.0,
-          "momentum": 99.6,
           "volume": 50.0,
           "sector": 0.0,
           "technical": 20.0,
@@ -495,18 +507,6 @@
           "sector": 0.0,
           "technical": 20.0,
           "news": 40.0
-        }
-      },
-      "600588": {
-        "name": "用友网络",
-        "price": 10.76,
-        "factors": {
-          "capital": 100.0,
-          "momentum": 100.0,
-          "volume": 50.0,
-          "sector": 0.0,
-          "technical": 20.0,
-          "news": 30.0
         }
       }
     }
