@@ -1,5 +1,5 @@
 {
-  "ts": "2026-12-31 16:04:19",
+  "ts": "2026-12-31 16:56:58",
   "topn": 10,
   "thresholds": {
     "min_top_excess": 0.1,
@@ -10,31 +10,31 @@
   },
   "gate_check": {
     "top10_excess": {
-      "actual": 0.0278,
+      "actual": -0.0631,
       "op": ">=",
       "threshold": 0.1,
       "pass": false
     },
     "top10_net": {
-      "actual": -0.2076,
+      "actual": -0.292,
       "op": ">",
       "threshold": 0.0,
       "pass": false
     },
     "top10_win": {
-      "actual": 0.4295,
+      "actual": 0.4229,
       "op": ">=",
       "threshold": 0.45,
       "pass": false
     },
     "max_dd": {
-      "actual": 29.487,
+      "actual": 36.532,
       "op": "<=",
       "threshold": 12.0,
       "pass": false
     },
     "good_folds": {
-      "actual": 3,
+      "actual": 2,
       "op": ">=",
       "threshold": 2,
       "pass": true
@@ -42,164 +42,164 @@
   },
   "regimes": {
     "risk_on": {
-      "rows": 149104,
+      "rows": 148643,
       "days": 105,
-      "top10_net": -0.2076,
-      "top10_excess": 0.0278,
-      "top10_win": 0.4295,
-      "max_dd": 29.487,
-      "rank_ic": 0.0312,
-      "base_net": -0.2199
+      "top10_net": -0.292,
+      "top10_excess": -0.0631,
+      "top10_win": 0.4229,
+      "max_dd": 36.532,
+      "rank_ic": 0.0267,
+      "base_net": -0.2193
     },
     "neutral": {
-      "rows": 204463,
-      "days": 143,
-      "top10_net": 0.0177,
-      "top10_excess": 0.1005,
-      "top10_win": 0.4552,
-      "max_dd": 25.901,
-      "rank_ic": 0.0144,
-      "base_net": -0.0734
+      "rows": 205168,
+      "days": 144,
+      "top10_net": 0.1947,
+      "top10_excess": 0.2836,
+      "top10_win": 0.4792,
+      "max_dd": 31.735,
+      "rank_ic": 0.0363,
+      "base_net": -0.0709
     },
     "risk_off": {
-      "rows": 233911,
-      "days": 163,
-      "top10_net": -0.5332,
-      "top10_excess": -0.0022,
-      "top10_win": 0.4399,
-      "max_dd": 78.986,
-      "rank_ic": 0.0565,
-      "base_net": -0.5164
+      "rows": 231851,
+      "days": 162,
+      "top10_net": -0.4541,
+      "top10_excess": 0.0852,
+      "top10_win": 0.4525,
+      "max_dd": 79.048,
+      "rank_ic": 0.0517,
+      "base_net": -0.5223
     }
   },
   "topn_sweep": {
     "top5": {
-      "top10_net": -0.3123,
-      "top10_excess": -0.078,
-      "top10_win": 0.4114,
-      "max_dd": 34.809,
-      "rank_ic": 0.0312,
+      "top10_net": -0.203,
+      "top10_excess": 0.0248,
+      "top10_win": 0.4419,
+      "max_dd": 31.332,
+      "rank_ic": 0.0267,
       "days": 105
     },
     "top10": {
-      "top10_net": -0.2076,
-      "top10_excess": 0.0278,
-      "top10_win": 0.4295,
-      "max_dd": 29.487,
-      "rank_ic": 0.0312,
+      "top10_net": -0.292,
+      "top10_excess": -0.0631,
+      "top10_win": 0.4229,
+      "max_dd": 36.532,
+      "rank_ic": 0.0267,
       "days": 105
     },
     "top20": {
-      "top10_net": -0.2329,
-      "top10_excess": 0.0125,
-      "top10_win": 0.4229,
-      "max_dd": 28.685,
-      "rank_ic": 0.0312,
+      "top10_net": -0.2433,
+      "top10_excess": -0.0052,
+      "top10_win": 0.4314,
+      "max_dd": 32.515,
+      "rank_ic": 0.0267,
       "days": 105
     }
   },
   "overlays": {
     "risk_on_full": {
-      "mean_net_pct": -0.2076,
-      "max_dd_pct": 29.487,
-      "total_return_pct": -22.162
+      "mean_net_pct": -0.292,
+      "max_dd_pct": 36.532,
+      "total_return_pct": -28.662
     },
     "risk_on_half": {
-      "mean_net_pct": -0.1038,
-      "max_dd_pct": 15.828,
-      "total_return_pct": -11.056
+      "mean_net_pct": -0.146,
+      "max_dd_pct": 19.818,
+      "total_return_pct": -14.876
     },
     "dd_guard_3pct_half": {
-      "mean_net_pct": -0.1279,
-      "max_dd_pct": 17.693,
-      "total_return_pct": -13.565
+      "mean_net_pct": -0.1487,
+      "max_dd_pct": 22.489,
+      "total_return_pct": -15.322
     },
     "dd_guard_3pct_half_6pct_quarter": {
-      "mean_net_pct": -0.1102,
-      "max_dd_pct": 13.221,
-      "total_return_pct": -11.381
+      "mean_net_pct": -0.0624,
+      "max_dd_pct": 14.74,
+      "total_return_pct": -6.857
     }
   },
   "drawdown": {
     "risk_on_dd": {
-      "max_dd_pct": 29.487,
-      "peak_idx": 88,
+      "max_dd_pct": 36.532,
+      "peak_idx": 46,
       "trough_idx": 104,
-      "episode_days": 17,
+      "episode_days": 59,
       "recovered": false,
-      "total_return_pct": -22.162,
-      "mean_net_pct": -0.2076,
-      "peak_date": 20260508,
+      "total_return_pct": -28.662,
+      "mean_net_pct": -0.292,
+      "peak_date": 20250821,
       "trough_date": 20261221
     },
     "episode": {
-      "start": 20260508,
+      "start": 20250821,
       "end": 20261221,
-      "days": 17,
-      "cum_net_pct": -29.066,
-      "worst_day_net": -6.135,
-      "mean_score": 73.2
+      "days": 59,
+      "cum_net_pct": -35.424,
+      "worst_day_net": -6.989,
+      "mean_score": 73.1
     },
     "worst_days": [
       {
-        "date": 20260820,
-        "net": -6.135430335998535,
-        "score": 75.29999999999998
-      },
-      {
         "date": 20260817,
-        "net": -6.110058784484863,
+        "net": -6.989229679107666,
         "score": 86.70000000000002
       },
       {
-        "date": 20260115,
-        "net": -5.899806499481201,
-        "score": 72.79999999999998
-      },
-      {
-        "date": 20260127,
-        "net": -4.574374675750732,
-        "score": 63.10000000000002
+        "date": 20261221,
+        "net": -5.3016357421875,
+        "score": 80.39999999999999
       },
       {
         "date": 20260227,
-        "net": -4.448967933654785,
+        "net": -5.177702903747559,
         "score": 63.600000000000016
+      },
+      {
+        "date": 20260814,
+        "net": -5.176255226135254,
+        "score": 67.89999999999999
+      },
+      {
+        "date": 20260115,
+        "net": -5.138747215270996,
+        "score": 72.79999999999998
       }
     ],
     "best_days": [
       {
         "date": 20260120,
-        "net": 9.583416938781738,
+        "net": 7.900385856628418,
         "score": 70.29999999999998
       },
       {
-        "date": 20260121,
-        "net": 9.133624076843262,
-        "score": 78.39999999999999
-      },
-      {
         "date": 20260429,
-        "net": 6.578840732574463,
+        "net": 6.8572492599487305,
         "score": 74.60000000000001
       },
       {
-        "date": 20260126,
-        "net": 4.168776035308838,
-        "score": 62.29999999999999
+        "date": 20260121,
+        "net": 5.178984642028809,
+        "score": 78.5
       },
       {
-        "date": 20260416,
-        "net": 4.131178379058838,
-        "score": 64.5
+        "date": 20260812,
+        "net": 3.553654909133911,
+        "score": 72.10000000000002
+      },
+      {
+        "date": 20260123,
+        "net": 3.456329822540283,
+        "score": 87.29999999999997
       }
     ],
     "daily_stats": {
       "days": 105,
-      "mean_net": -0.2076,
-      "std_net": 2.5034,
-      "win_days": 0.4381,
-      "down_days_ge_3pct": 13
+      "mean_net": -0.292,
+      "std_net": 2.4245,
+      "win_days": 0.4762,
+      "down_days_ge_3pct": 14
     }
   },
   "failed_criteria": [
@@ -209,11 +209,11 @@
     "max_dd"
   ],
   "all_days_selected": {
-    "top10_net": -0.2583,
-    "top10_excess": 0.0412,
-    "top10_win": 0.4426,
-    "max_dd": 86.967,
-    "rank_ic": 0.0354,
+    "top10_net": -0.1853,
+    "top10_excess": 0.1168,
+    "top10_win": 0.4543,
+    "max_dd": 79.066,
+    "rank_ic": 0.0399,
     "oos_days": 411
   }
 }
