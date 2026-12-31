@@ -1,5 +1,5 @@
 {
-  "ts": "2026-12-31 10:01",
+  "ts": "2026-12-31 10:43",
   "market": "crypto",
   "timeframe": "1h",
   "horizon_bars": 4,
@@ -22,7 +22,7 @@
       "samples": 5616
     },
     "volume": {
-      "ic": -0.0218,
+      "ic": -0.0217,
       "samples": 5616
     }
   },
@@ -53,9 +53,9 @@
   "backtest": {
     "trades": 313,
     "winrate": 31.0,
-    "total_r": -23.95,
-    "avg_r": -0.08,
-    "max_dd_r": -32.91,
+    "total_r": -23.3,
+    "avg_r": -0.07,
+    "max_dd_r": -32.64,
     "by_symbol": [
       {
         "symbol": "BTC/USDT",
@@ -64,7 +64,7 @@
         "total_r": 0.22,
         "avg_r": 0.0,
         "max_dd_r": -8.05,
-        "buy_hold_pct": -15.6
+        "buy_hold_pct": -15.4
       },
       {
         "symbol": "ETH/USDT",
@@ -73,16 +73,16 @@
         "total_r": -5.89,
         "avg_r": -0.12,
         "max_dd_r": -8.9,
-        "buy_hold_pct": -2.6
+        "buy_hold_pct": -2.4
       },
       {
         "symbol": "SOL/USDT",
         "trades": 50,
         "winrate": 30.0,
-        "total_r": -3.71,
+        "total_r": -3.44,
         "avg_r": -0.07,
-        "max_dd_r": -9.76,
-        "buy_hold_pct": -13.2
+        "max_dd_r": -9.49,
+        "buy_hold_pct": -12.8
       },
       {
         "symbol": "BNB/USDT",
@@ -91,25 +91,25 @@
         "total_r": -10.22,
         "avg_r": -0.19,
         "max_dd_r": -14.01,
-        "buy_hold_pct": -14.2
+        "buy_hold_pct": -13.9
       },
       {
         "symbol": "XRP/USDT",
         "trades": 53,
         "winrate": 34.0,
-        "total_r": 3.09,
+        "total_r": 3.33,
         "avg_r": 0.06,
         "max_dd_r": -8.08,
-        "buy_hold_pct": -17.7
+        "buy_hold_pct": -17.5
       },
       {
         "symbol": "DOGE/USDT",
         "trades": 60,
         "winrate": 28.3,
-        "total_r": -7.43,
+        "total_r": -7.3,
         "avg_r": -0.12,
-        "max_dd_r": -9.14,
-        "buy_hold_pct": -13.7
+        "max_dd_r": -9.0,
+        "buy_hold_pct": -13.5
       }
     ]
   }
