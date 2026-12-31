@@ -3198,6 +3198,11 @@ def build_site_html(snap, fc=None, review=None, cfg=None):
     margin_txt = ("融资净买入 {:+.1f}亿".format(risk["margin_yi"]) if risk.get("margin_yi") is not None else "融资：暂无")
     if risk.get("margin_chg_pct") is not None:
         margin_txt += "（余额环比 {:+.2f}%）".format(risk["margin_chg_pct"])
+    _lp = (snap.get("sentiment") or {}).get("limit_promotion") or snap.get("limit_ladder") or {}
+    lp_html = ""
+    if _lp.get("ok"):
+        lp_html = (f'<span class="tg">涨停晋级率 {_lp.get("promotion_rate")}%'
+                   f'（昨 {_lp.get("prev_zt")} → 今 {_lp.get("latest_zt")}，晋级 {_lp.get("promoted")} 只）</span>')
     risk_html = (
         '<div class="panel"><h2>🛡️ 风险面板（第二阶段）</h2>'
         '<div class="tgs">'
@@ -3206,7 +3211,8 @@ def build_site_html(snap, fc=None, review=None, cfg=None):
         f'<span class="tg">涨停 {risk["zt"] if risk["zt"] is not None else "—"} / 跌停 {risk["dt"] if risk["dt"] is not None else "—"}</span>'
         f'<span class="tg">{escape(etf_txt)}</span>'
         f'<span class="tg">{escape(margin_txt)}</span>'
-        '</div>'
+        + lp_html
+        + '</div>'
         '<div class="sm" style="margin-top:6px">情绪因子权重：' + escape(" / ".join(f"{k} {v:.0f}" for k, v in sw.items()))
         + '<br>个股因子权重（{}）：资金 {:.0f}% / 动量 {:.0f}% / 量能 {:.0f}% / 板块 {:.0f}% / 技术 {:.0f}% / 公告舆情 {:.0f}%'.format(
             "滚动IC自适应" if fm.get("source") == "rolling_ic" else "基础权重",

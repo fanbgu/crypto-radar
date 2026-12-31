@@ -18,7 +18,7 @@ const MIN_GAP_MS = 110 * 1000; // 目标 2 分钟密度；留 10 秒余量避免
 const CORS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET,POST,OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type',
+  'Access-Control-Allow-Headers': 'Content-Type,x-command-token',
 };
 
 function json(obj, status = 200) {
@@ -256,6 +256,93 @@ async function handleDingTalk(req, env, url) {
   return dingText('未识别命令。可发送：运行加密、运行A股、状态、帮助。');
 }
 
+function b64ToText(b64) {
+  const bin = atob(String(b64 || '').replace(/\s+/g, ''));
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder('utf-8').decode(bytes);
+}
+
+function textToB64(text) {
+  const bytes = new TextEncoder().encode(text);
+  let bin = '';
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin);
+}
+
+const POS_PATH = 'reports/manual_positions.json';
+
+function cleanPositions(input) {
+  const arr = Array.isArray(input) ? input : [];
+  const num = (v) => {
+    const n = Number(v);
+    return Number.isFinite(n) ? n : 0;
+  };
+  const out = [];
+  for (const r of arr) {
+    if (!r || typeof r !== 'object') continue;
+    const market = r.market === 'cn' ? 'cn' : (r.market === 'crypto' ? 'crypto' : '');
+    const symbol = String(r.symbol || '').trim().slice(0, 24);
+    if (!market || !symbol) continue;
+    out.push({
+      market,
+      symbol,
+      name: String(r.name || symbol).trim().slice(0, 24),
+      direction: Number(r.direction) < 0 ? -1 : 1,
+      entry: num(r.entry),
+      qty: num(r.qty),
+      stop: num(r.stop),
+      tp1: num(r.tp1),
+      note: String(r.note || '').slice(0, 80),
+      active: r.active === false ? false : true,
+    });
+    if (out.length >= 60) break;
+  }
+  return out;
+}
+
+async function handlePositions(req, env, url) {
+  const token = url.searchParams.get('token') || req.headers.get('x-command-token') || '';
+  if (!env.COMMAND_TOKEN || token !== env.COMMAND_TOKEN) {
+    return json({ ok: false, error: 'invalid command token' }, 403);
+  }
+  if (!env.GH_TOKEN) return json({ ok: false, error: 'Worker 未配置 GH_TOKEN' }, 500);
+
+  if (req.method === 'GET') {
+    const r = await gh(env, '/repos/' + REPO + '/contents/' + POS_PATH + '?t=' + Date.now());
+    if (r.status === 404) return json({ ok: true, positions: [] });
+    if (r.status !== 200 || !r.json) return json({ ok: false, error: '读取持仓文件失败 HTTP ' + r.status }, 502);
+    let data = null;
+    try { data = JSON.parse(b64ToText(r.json.content)); } catch (e) { data = null; }
+    const positions = Array.isArray(data) ? data : ((data && data.positions) || []);
+    return json({ ok: true, positions, sha: r.json.sha });
+  }
+
+  if (req.method === 'POST') {
+    let body = null;
+    try { body = await req.json(); } catch (e) { body = null; }
+    if (!body || !Array.isArray(body.positions)) return json({ ok: false, error: '请提交 {"positions":[...]}' }, 400);
+    const positions = cleanPositions(body.positions);
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const cur = await gh(env, '/repos/' + REPO + '/contents/' + POS_PATH + '?t=' + Date.now());
+      const sha = cur.status === 200 && cur.json ? cur.json.sha : null;
+      const put = await gh(env, '/repos/' + REPO + '/contents/' + POS_PATH, {
+        method: 'PUT',
+        body: JSON.stringify({
+          message: 'chore: 更新手动持仓 [skip ci]',
+          content: textToB64(JSON.stringify({ updated_at: new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 19).replace('T', ' '), positions }, null, 2)),
+          ...(sha ? { sha } : {}),
+          branch: 'main',
+        }),
+      });
+      if (put.status === 200 || put.status === 201) return json({ ok: true, count: positions.length });
+      if (put.status !== 409) return json({ ok: false, error: '保存失败 HTTP ' + put.status + ' ' + (put.text || '').slice(0, 160) }, 502);
+    }
+    return json({ ok: false, error: '保存冲突，请重试' }, 409);
+  }
+  return json({ ok: false, error: 'method not allowed' }, 405);
+}
+
 export default {
   async scheduled(event, env, ctx) {
     ctx.waitUntil(scheduledTick(env));
@@ -265,6 +352,7 @@ export default {
     const u = new URL(req.url);
     if (u.pathname === '/health') return json({ ok: true, ts: Date.now() });
     if (u.pathname === '/dingtalk') return handleDingTalk(req, env, u);
+    if (u.pathname === '/positions') return handlePositions(req, env, u);
     const wf = WFS[u.searchParams.get('wf') || ''];
     if (!wf) return json({ ok: false, error: 'wf 参数只能是 monitor 或 ashare' }, 400);
     if (!env.GH_TOKEN) return json({ ok: false, error: 'Worker 未配置 GH_TOKEN Secret' }, 500);

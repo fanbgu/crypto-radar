@@ -348,11 +348,54 @@ def manual_positions(market):
     return out
 
 
+_WORKER_BASE = "https://crypto-radar-run.han416881-d29.workers.dev"
+
+_MP_EDITOR_JS = r"""
+(function(){
+  var M='__MARKET__', W='__WORKER__', TK='crypto_radar_cmd_token';
+  var ta=document.getElementById('mp-text-'+M), st=document.getElementById('mp-status-'+M);
+  var other=[];
+  function token(){
+    var v='';
+    try{ v=localStorage.getItem(TK)||''; }catch(e){}
+    if(!v){ v=prompt('\u8bf7\u8f93\u5165\u547d\u4ee4\u4ee4\u724c\uff08Cloudflare COMMAND_TOKEN\uff0c\u4e0e\u76ef\u76ef\u56de\u8c03\u5730\u5740\u91cc\u7684 token \u76f8\u540c\uff09\uff1a',''); if(v) v=v.trim(); if(v){ try{ localStorage.setItem(TK,v); }catch(e){} } }
+    return v||'';
+  }
+  function say(t,c){ st.textContent=t; st.style.color=c||'#8b949e'; }
+  function load(){
+    var t=token(); if(!t){ say('\u9700\u8981\u4ee4\u724c\u624d\u80fd\u8bfb\u53d6\u4e91\u7aef\u6301\u4ed3','#d29922'); return; }
+    say('\u6b63\u5728\u8bfb\u53d6\u4e91\u7aef\u6301\u4ed3\u2026');
+    fetch(W+'/positions?token='+encodeURIComponent(t),{cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){
+      if(!j||!j.ok){ say('\u8bfb\u53d6\u5931\u8d25\uff1a'+((j&&j.error)||'\u672a\u77e5'),'#ea3943'); return; }
+      var mine=(j.positions||[]).filter(function(p){ return p.market===M; });
+      other=(j.positions||[]).filter(function(p){ return p.market!==M; });
+      ta.value=JSON.stringify(mine.length?mine:[{market:M,symbol:'',name:'',direction:1,entry:0,qty:0,stop:0,tp1:0,note:''}],null,1);
+      say('\u5df2\u8bfb\u53d6\uff1a\u5f53\u524d\u5e02\u573a '+mine.length+' \u6761\u3002\u4fee\u6539\u540e\u70b9\u4fdd\u5b58\u3002','#58a6ff');
+    }).catch(function(e){ say('\u8bfb\u53d6\u5931\u8d25\uff1a'+(e.message||e),'#ea3943'); });
+  }
+  function save(){
+    var t=token(); if(!t){ say('\u9700\u8981\u4ee4\u724c','#d29922'); return; }
+    var mine;
+    try{ mine=JSON.parse(ta.value||'[]'); }catch(e){ say('\u4e0d\u662f\u5408\u6cd5\u7684 JSON \u6570\u7ec4','#ea3943'); return; }
+    if(!Array.isArray(mine)){ say('\u8bf7\u586b\u5199 JSON \u6570\u7ec4','#ea3943'); return; }
+    mine=mine.filter(function(p){ return p && String(p.symbol||'').trim(); });
+    say('\u6b63\u5728\u4fdd\u5b58\u2026');
+    fetch(W+'/positions?token='+encodeURIComponent(t),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({positions:other.concat(mine)})})
+      .then(function(r){ return r.json(); }).then(function(j){
+        if(j&&j.ok){ say('\u2705 \u5df2\u4fdd\u5b58 '+j.count+' \u6761\uff0c\u4e0b\u4e00\u8f6e\u5de1\u68c0\u540e\u770b\u677f\u66f4\u65b0','#3ddc97'); }
+        else{ say('\u4fdd\u5b58\u5931\u8d25\uff1a'+((j&&j.error)||'\u672a\u77e5'),'#ea3943'); }
+      }).catch(function(e){ say('\u4fdd\u5b58\u5931\u8d25\uff1a'+(e.message||e),'#ea3943'); });
+  }
+  var b1=document.getElementById('mp-load-'+M), b2=document.getElementById('mp-save-'+M);
+  if(b1) b1.addEventListener('click',load);
+  if(b2) b2.addEventListener('click',save);
+})();
+"""
+
+
 def manual_positions_panel_html(market):
     from html import escape
     rows = manual_positions(market)
-    if not rows:
-        return ""
     trs = []
     for r in rows[:20]:
         d = int(r.get("direction", 1) or 1)
@@ -366,11 +409,26 @@ def manual_positions_panel_html(market):
             f"<td>{dtxt}</td><td>{entry:g}</td><td>{escape(str(qty))}</td>"
             f"<td>{stop:g}</td><td>{tp:g}</td><td>{escape(str(r.get('note') or ''))}</td></tr>"
         )
-    return (
-        '<div class="panel"><h2>👤 我的真实持仓（手动录入）</h2>'
+    table = (
         '<div class="table-wrap"><table><thead><tr><th>标的</th><th>方向</th><th>成本</th><th>数量</th><th>止损</th><th>止盈</th><th>备注</th></tr></thead>'
         f'<tbody>{"".join(trs)}</tbody></table></div>'
-        '<div class="sm2" style="margin-top:5px">读取 reports/manual_positions.json；仅用于持仓核对，不会被自动交易或覆盖。</div></div>'
+    ) if trs else '<div class="sm2">尚未录入真实持仓；可在下方手机录入后保存到云端。</div>'
+    js = _MP_EDITOR_JS.replace("__MARKET__", market).replace("__WORKER__", _WORKER_BASE)
+    editor = (
+        '<details style="margin-top:8px"><summary class="sm2" style="cursor:pointer">✏️ 手机录入 / 修改持仓</summary>'
+        f'<div class="sm2" style="margin-top:6px">每行一只标的，数组格式：market、symbol（A股6位代码或 BTC/USDT）、name、direction（1多/-1空）、entry（成本）、qty（数量）、stop（止损）、tp1（止盈）、note。'
+        '保存会写入 GitHub 仓库 reports/manual_positions.json（公开仓库可见），仅用于看板核对，不会自动交易。</div>'
+        '<div style="display:flex;gap:8px;margin:6px 0"><button class="btn" type="button" id="mp-load-'
+        + market + '">从云端读取</button><button class="btn primary" type="button" id="mp-save-' + market + '">保存到云端</button></div>'
+        f'<textarea id="mp-text-{market}" rows="8" spellcheck="false" style="width:100%;box-sizing:border-box;background:#0d1117;color:#c9d1d9;border:1px solid #30363d;border-radius:8px;padding:8px;font-family:monospace;font-size:12px"></textarea>'
+        f'<div class="sm2" id="mp-status-{market}" style="margin-top:4px"></div>'
+        f'<script>{js}</script></details>'
+    )
+    return (
+        '<div class="panel"><h2>👤 我的真实持仓（手动录入）</h2>'
+        + table
+        + '<div class="sm2" style="margin-top:5px">读取 reports/manual_positions.json；仅用于持仓核对，不会被自动交易或覆盖。</div>'
+        + editor + '</div>'
     )
 
 

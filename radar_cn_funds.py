@@ -16,6 +16,8 @@ REPORTS = BASE / "reports"
 CN_TZ = timezone(timedelta(hours=8))
 LHB_CACHE = REPORTS / "cn_lhb_cache.json"
 LADDER_CACHE = REPORTS / "cn_limit_ladder_cache.json"
+POOL_HISTORY = REPORTS / "cn_limit_pool_history.json"
+POOL_HISTORY_MAX_DAYS = 90
 
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124 Safari/537.36",
@@ -184,9 +186,53 @@ def _zt_pool(date_str):
         return None
 
 
+def _load_pool_history():
+    h = _load(POOL_HISTORY)
+    return h if isinstance(h, dict) else {}
+
+
+def _record_pool_snapshot(latest):
+    """每个交易日把当日涨停池代码落一份本地快照，供次日晋级率计算。
+
+    免费历史接口在部分时段不可靠，本地快照是更稳的“前一交易日”来源。
+    同一交易日盘中会随涨停增加而更新（取并集），收盘后的快照最完整。
+    """
+    qdate = str(latest.get("qdate") or "")
+    if not qdate or len(qdate) != 8 or not latest.get("count"):
+        return
+    hist = _load_pool_history()
+    old = hist.get(qdate) if isinstance(hist.get(qdate), dict) else {}
+    old_codes = set(old.get("codes") or [])
+    new_codes = sorted(old_codes | set(latest.get("codes") or set()))
+    hist[qdate] = {
+        "count": len(new_codes),
+        "max_boards": max(int(_f(old.get("max_boards"), 0)), int(_f(latest.get("max_boards"), 0))),
+        "codes": new_codes,
+        "ts": _now().strftime("%Y-%m-%d %H:%M:%S"),
+    }
+    # 只保留最近 N 个交易日
+    keys = sorted(hist.keys())
+    if len(keys) > POOL_HISTORY_MAX_DAYS:
+        hist = {k: hist[k] for k in keys[-POOL_HISTORY_MAX_DAYS:]}
+    _save(POOL_HISTORY, hist)
+
+
+def _prev_from_history(latest_qdate):
+    hist = _load_pool_history()
+    prev_dates = [k for k in hist.keys() if k < latest_qdate and (hist[k] or {}).get("count")]
+    if not prev_dates:
+        return None, None
+    d = max(prev_dates)
+    row = hist[d]
+    return {"qdate": d, "count": int(row.get("count") or 0),
+            "codes": {str(c).zfill(6) for c in (row.get("codes") or [])},
+            "max_boards": row.get("max_boards")}, d
+
+
 def limit_promotion(force=False):
     """涨停晋级率：最近交易日涨停股中，仍在下一交易日涨停的比例。
 
+    前一交易日涨停池优先取本地逐日快照（最可靠），其次才回退到免费历史接口。
     非交易时段/接口无历史数据时返回 ok=False，不影响情绪分。
     """
     cached = _load(LADDER_CACHE)
@@ -201,17 +247,24 @@ def limit_promotion(force=False):
 
     dates = _latest_trade_dates()
     latest = _zt_pool(dates[0])
+    if latest and latest.get("count"):
+        try:
+            _record_pool_snapshot(latest)
+        except Exception:
+            pass
     prev = None
     used_prev_date = None
     if latest and latest.get("count"):
         latest_q = str(latest.get("qdate") or "")
-        for d in dates[1:]:
-            cand = _zt_pool(d)
-            # 免费接口在部分盘后时段会忽略历史 date 参数并回最新日；
-            # qdate 相同说明不是上一交易日，不能用同一天集合计算“晋级率”。
-            if cand and cand.get("count") and str(cand.get("qdate") or "") != latest_q:
-                prev, used_prev_date = cand, d
-                break
+        prev, used_prev_date = _prev_from_history(latest_q)
+        if prev is None:
+            for d in dates[1:]:
+                cand = _zt_pool(d)
+                # 免费接口在部分盘后时段会忽略历史 date 参数并回最新日；
+                # qdate 相同说明不是上一交易日，不能用同一天集合计算“晋级率”。
+                if cand and cand.get("count") and str(cand.get("qdate") or "") != latest_q:
+                    prev, used_prev_date = cand, d
+                    break
     if not latest or not latest.get("count") or not prev or not prev.get("count"):
         return {"ok": False, "ts": _now().strftime("%Y-%m-%d %H:%M:%S")}
 
