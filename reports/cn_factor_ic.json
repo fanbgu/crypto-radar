@@ -1,39 +1,31 @@
 {
-  "ts": "2026-12-31 10:43",
+  "ts": "2026-12-31 10:53",
   "market": "cn",
   "horizon_days": 5,
   "factor_ic": {
     "trend": {
-      "ic": -0.0002,
-      "samples": 1180
+      "ic": 0.0172,
+      "samples": 885
     },
     "momentum": {
-      "ic": -0.0262,
-      "samples": 1180
+      "ic": -0.0027,
+      "samples": 885
     },
     "rsi": {
-      "ic": -0.0183,
-      "samples": 1180
+      "ic": -0.0365,
+      "samples": 885
     },
     "volume": {
-      "ic": 0.0168,
-      "samples": 1180
+      "ic": 0.0185,
+      "samples": 885
     }
   },
   "backtest": {
     "indices": [
       {
-        "name": "上证指数",
-        "strategy_pct": -8.57,
-        "buy_hold_pct": -7.24,
-        "max_dd_pct": -15.63,
-        "trades": 16,
-        "winrate": 25.0
-      },
-      {
         "name": "深证成指",
         "strategy_pct": -8.67,
-        "buy_hold_pct": -19.36,
+        "buy_hold_pct": -18.98,
         "max_dd_pct": -14.83,
         "trades": 16,
         "winrate": 12.5
@@ -41,7 +33,7 @@
       {
         "name": "创业板指",
         "strategy_pct": -13.42,
-        "buy_hold_pct": -25.52,
+        "buy_hold_pct": -25.15,
         "max_dd_pct": -19.61,
         "trades": 18,
         "winrate": 22.2
@@ -49,14 +41,14 @@
       {
         "name": "科创50",
         "strategy_pct": 17.27,
-        "buy_hold_pct": -13.2,
+        "buy_hold_pct": -12.87,
         "max_dd_pct": -40.43,
         "trades": 10,
         "winrate": 40.0
       }
     ],
-    "trades": 60,
-    "winrate": 23.3,
-    "avg_win_pct": -0.17
+    "trades": 44,
+    "winrate": 22.7,
+    "avg_win_pct": -0.04
   }
 }

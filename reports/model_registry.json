@@ -1,24 +1,24 @@
 {
   "champion": {
     "crypto": {
-      "ts": "2026-12-31 10:44:10",
+      "ts": "2026-12-31 10:54:22",
       "market": "crypto",
       "action": "promoted",
       "action_label": "挑战者通过并晋级",
       "active": true,
       "metrics": {
-        "oos_rows": 10860,
-        "auc": 0.5915,
-        "rank_ic": 0.1528,
+        "oos_rows": 10859,
+        "auc": 0.5914,
+        "rank_ic": 0.1526,
         "top10_precision": 0.5727,
-        "base_precision": 0.3669,
+        "base_precision": 0.367,
         "brier_raw": 0.2405,
         "brier_cal": 0.2241,
         "ece_raw": 0.1103,
-        "ece_cal": 0.0106,
-        "top_lift": 0.2058,
+        "ece_cal": 0.0112,
+        "top_lift": 0.2057,
         "top_mean_net": 0.3619,
-        "base_mean_net": -0.9351,
+        "base_mean_net": -0.9349,
         "max_dd": 62.446
       },
       "note": "",
@@ -264,7 +264,64 @@
         "复权因子依赖免费行情接口，历史除权处理可能不完全精确",
         "回测未模拟涨跌停无法卖出、停牌与冲击成本，仅以成本与可交易过滤近似"
       ]
+    },
+    {
+      "ts": "2026-12-31 10:54:22",
+      "market": "crypto",
+      "action": "promoted",
+      "action_label": "挑战者通过并晋级",
+      "active": true,
+      "metrics": {
+        "oos_rows": 10859,
+        "auc": 0.5914,
+        "rank_ic": 0.1526,
+        "top10_precision": 0.5727,
+        "base_precision": 0.367,
+        "brier_raw": 0.2405,
+        "brier_cal": 0.2241,
+        "ece_raw": 0.1103,
+        "ece_cal": 0.0112,
+        "top_lift": 0.2057,
+        "top_mean_net": 0.3619,
+        "base_mean_net": -0.9349,
+        "max_dd": 62.446
+      },
+      "note": "",
+      "known_limitations": [
+        "衍生品历史仅约166天且为4h采样前向对齐；订单簿/主动买卖/大单失衡/价差等微观结构特征由 microstructure_samples.jsonl 逐小时聚合，样本覆盖达标(≥5天且≥300小时)后才进入训练，否则仅实时打分使用",
+        "状态模型为单币种趋势/波动代理，非全市场宽度模型",
+        "回测按下一根开盘入场、三重障碍/第h根收盘退出估算成本，未完全模拟极端插针滑点与强平"
+      ]
+    },
+    {
+      "ts": "2026-12-31 11:00:53",
+      "market": "cn",
+      "action": "kept_champion",
+      "action_label": "旧冠军保留（挑战者被拒）",
+      "active": false,
+      "metrics": {
+        "top10_net": -0.2507,
+        "top10_excess": -0.0217,
+        "top10_win": 0.4333,
+        "max_dd": 31.856,
+        "profit_factor": 0.84,
+        "avg_win": 2.989,
+        "avg_loss": -2.728,
+        "auc": null,
+        "rank_ic": 0.0334,
+        "oos_days": 105,
+        "base_win": 0.4388,
+        "base_net": -0.2201,
+        "cal_accuracy": 0.5552
+      },
+      "note": "挑战者未通过：未通过样本外门槛（risk_on状态 Top10超额-0.02%/次、净收益-0.25%、胜率43%、最大回撤31.9%/上限12.0%、正折2/4；全天超额+0.14%）",
+      "known_limitations": [
+        "A股历史成分股/行业分类尚无严格 point-in-time 数据库，当前按每日实时股票池快照逐步积累，历史回测存在成分/行业前视偏差",
+        "尚未接入历史公告事件与财报发布时点，事件特征仅在实时打分阶段参考新闻/公告",
+        "复权因子依赖免费行情接口，历史除权处理可能不完全精确",
+        "回测未模拟涨跌停无法卖出、停牌与冲击成本，仅以成本与可交易过滤近似"
+      ]
     }
   ],
-  "updated_at": "2026-12-31 10:47:58"
+  "updated_at": "2026-12-31 11:00:53"
 }
