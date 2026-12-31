@@ -485,14 +485,14 @@
       "tp2": 0.712413,
       "score": 35.4,
       "rule_score": 35.4,
-      "confidence": 78.1,
+      "confidence": 79.0,
       "ml_prob": null,
       "meta_prob": null,
       "level": "P2",
       "regime": "震荡/分化",
       "sector": "crypto",
       "tags": [
-        "微观结构：盘口失衡 -0.79｜主动买盘 37%｜大单流 -0.25｜跨所基差 +0.000%",
+        "微观结构：盘口失衡 -0.79｜主动买盘 14%｜大单流 -0.73｜跨所基差 +0.000%",
         "资金费率：资金费率中性",
         "量能：缩量回调"
       ],
@@ -503,7 +503,7 @@
       "is_candidate": true,
       "status": "open",
       "first_ts": "2027-01-01 00:02:16",
-      "last_ts": "2027-01-01 01:54:13",
+      "last_ts": "2027-01-01 01:56:30",
       "first_price": 0.7436,
       "best_score": 37.3,
       "max_favorable_pct": 0.0,
@@ -521,21 +521,21 @@
       "symbol": "DOGE/USDT",
       "name": "DOGE/USDT",
       "direction": -1,
-      "price": 0.04594,
-      "entry": 0.04594,
-      "stop": 0.046559,
-      "tp1": 0.045011,
-      "tp2": 0.044391,
+      "price": 0.04592,
+      "entry": 0.04592,
+      "stop": 0.046539,
+      "tp1": 0.044991,
+      "tp2": 0.044371,
       "score": 38.7,
       "rule_score": 38.7,
-      "confidence": 76.5,
+      "confidence": 76.6,
       "ml_prob": null,
       "meta_prob": null,
       "level": "P2",
       "regime": "震荡/分化",
       "sector": "crypto",
       "tags": [
-        "微观结构：盘口失衡 -0.07｜主动买盘 54%｜大单流 +0.08｜跨所基差 +0.000%",
+        "微观结构：盘口失衡 +0.25｜主动买盘 35%｜大单流 -0.31｜跨所基差 +0.022%",
         "资金费率：资金费率中性",
         "量能：缩量回调"
       ],
@@ -546,7 +546,7 @@
       "is_candidate": true,
       "status": "open",
       "first_ts": "2027-01-01 00:07:18",
-      "last_ts": "2027-01-01 01:54:13",
+      "last_ts": "2027-01-01 01:56:30",
       "first_price": 0.0463,
       "best_score": 39.6,
       "max_favorable_pct": 0.0,
@@ -558,7 +558,7 @@
       "closed_at": null
     }
   ],
-  "updated_at": "2027-01-01 01:54:13",
+  "updated_at": "2027-01-01 01:56:30",
   "meta": {
     "source": "radar.cmd_notify"
   }
