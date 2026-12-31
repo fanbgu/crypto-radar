@@ -2006,8 +2006,9 @@
         },
         "4h": {
           "hours": 4,
-          "ret": null,
-          "done": false
+          "ret": -0.48,
+          "done": true,
+          "evaluated_at": "2027-01-01T07:33:58.658477+08:00"
         },
         "1d": {
           "hours": 24,
