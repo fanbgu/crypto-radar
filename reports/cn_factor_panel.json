@@ -341,18 +341,6 @@
       }
     },
     "2026-12-31": {
-      "000938": {
-        "name": "紫光股份",
-        "price": 27.9,
-        "factors": {
-          "capital": 100.0,
-          "momentum": 100.0,
-          "volume": 50.0,
-          "sector": 0.0,
-          "technical": 80.0,
-          "news": 40.0
-        }
-      },
       "688561": {
         "name": "奇安信",
         "price": 47.45,
@@ -387,6 +375,18 @@
           "sector": 0.0,
           "technical": 20.0,
           "news": 58.0
+        }
+      },
+      "002164": {
+        "name": "宁波东力",
+        "price": 28.58,
+        "factors": {
+          "capital": 97.7,
+          "momentum": 100.0,
+          "volume": 50.0,
+          "sector": 0.0,
+          "technical": 20.0,
+          "news": 66.0
         }
       },
       "601168": {
@@ -449,16 +449,16 @@
           "news": 50.0
         }
       },
-      "002164": {
-        "name": "宁波东力",
-        "price": 28.58,
+      "000938": {
+        "name": "紫光股份",
+        "price": 27.9,
         "factors": {
-          "capital": 94.1,
+          "capital": 100.0,
           "momentum": 100.0,
           "volume": 50.0,
           "sector": 0.0,
           "technical": 20.0,
-          "news": 66.0
+          "news": 40.0
         }
       },
       "300302": {
