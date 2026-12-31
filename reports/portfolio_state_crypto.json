@@ -23,7 +23,7 @@
       "连亏 10 笔达到上限",
       "风控冷却期已过，但风险状态未解除：仓位自动减半"
     ],
-    "updated_at": "2027-01-01 06:39:17"
+    "updated_at": "2027-01-01 06:41:52"
   },
   "paused": false,
   "risk_scale": 0.5,
@@ -37,6 +37,10 @@
     {
       "symbol": "BTC/USDT",
       "reason": "相关性组[major]上限 35%；组合总仓位上限 30%"
+    },
+    {
+      "symbol": "BNB/USDT",
+      "reason": "组合总仓位上限 30%"
     }
   ],
   "capped": [
@@ -47,7 +51,7 @@
       "reason": "组合总仓位上限 30%"
     }
   ],
-  "updated_at": "2027-01-01 06:39:17",
+  "updated_at": "2027-01-01 06:41:52",
   "correlation": {
     "window": 48,
     "avg_corr": 0.87,
