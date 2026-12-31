@@ -1575,6 +1575,141 @@
         "均线多头/站上MA20",
         "公告催化：天赐材料:关于与宁德时代签订采购合作协议的公告"
       ]
+    },
+    {
+      "id": "cn-20261231093947-003029",
+      "market": "cn",
+      "ts": "2026-12-31T09:39:47.981374+08:00",
+      "symbol": "003029",
+      "name": "吉大正元",
+      "secid": "0.003029",
+      "direction": 1,
+      "direction_label": "做多/看多",
+      "price": 30.4,
+      "score": 58.8,
+      "level": "P3",
+      "confidence": 52.6,
+      "tags": [
+        "站上MA20",
+        "均线多头",
+        "20日新高",
+        "RSI60健康",
+        "主力大幅流入",
+        "龙虎榜净买2.6亿",
+        "资金雷达观察池"
+      ],
+      "checks": {
+        "1d": {
+          "hours": 24,
+          "ret": null,
+          "done": false
+        },
+        "3d": {
+          "hours": 72,
+          "ret": null,
+          "done": false
+        },
+        "5d": {
+          "hours": 120,
+          "ret": null,
+          "done": false
+        }
+      },
+      "category": "digest",
+      "reasons": [
+        "主力净占比 +25.3%",
+        "均线多头/站上MA20",
+        "20日新高"
+      ]
+    },
+    {
+      "id": "cn-20261231093947-000938",
+      "market": "cn",
+      "ts": "2026-12-31T09:39:47.981374+08:00",
+      "symbol": "000938",
+      "name": "紫光股份",
+      "secid": "0.000938",
+      "direction": 1,
+      "direction_label": "做多/看多",
+      "price": 27.62,
+      "score": 55.0,
+      "level": "P3",
+      "confidence": 49.5,
+      "tags": [
+        "大涨",
+        "站上MA20",
+        "20日新高",
+        "RSI65健康",
+        "主力大幅流入",
+        "状态:风险规避(防守)",
+        "资金雷达观察池",
+        "备选观察个股"
+      ],
+      "checks": {
+        "1d": {
+          "hours": 24,
+          "ret": null,
+          "done": false
+        },
+        "3d": {
+          "hours": 72,
+          "ret": null,
+          "done": false
+        },
+        "5d": {
+          "hours": 120,
+          "ret": null,
+          "done": false
+        }
+      },
+      "category": "digest",
+      "reasons": [
+        "主力净占比 +22.2%",
+        "20日新高"
+      ]
+    },
+    {
+      "id": "cn-20261231093947-002212",
+      "market": "cn",
+      "ts": "2026-12-31T09:39:47.981374+08:00",
+      "symbol": "002212",
+      "name": "天融信",
+      "secid": "0.002212",
+      "direction": 1,
+      "direction_label": "做多/看多",
+      "price": 11.09,
+      "score": 53.7,
+      "level": "P3",
+      "confidence": 48.9,
+      "tags": [
+        "主力大幅流入",
+        "龙虎榜净买2.2亿",
+        "状态:风险规避(防守)",
+        "资金雷达观察池",
+        "备选观察个股"
+      ],
+      "checks": {
+        "1d": {
+          "hours": 24,
+          "ret": null,
+          "done": false
+        },
+        "3d": {
+          "hours": 72,
+          "ret": null,
+          "done": false
+        },
+        "5d": {
+          "hours": 120,
+          "ret": null,
+          "done": false
+        }
+      },
+      "category": "digest",
+      "reasons": [
+        "主力净占比 +31.2%",
+        "龙虎榜净买入 2.18 亿元"
+      ]
     }
   ]
 }

@@ -4,3 +4,7 @@
 {"ts": "2026-12-31 09:38:30", "symbol": "002212", "name": "天融信", "decision": "摘要冷却", "reason": "进入资金雷达机会池；未到摘要推送间隔或缺少触发变化", "score": 54.2, "level": "P3", "pushed": false}
 {"ts": "2026-12-31 09:38:30", "symbol": "000729", "name": "燕京啤酒", "decision": "摘要冷却", "reason": "进入资金雷达机会池；未到摘要推送间隔或缺少触发变化", "score": 54.1, "level": "P3", "pushed": false}
 {"ts": "2026-12-31 09:38:30", "symbol": "MARKET", "name": "盘中资金雷达", "decision": "摘要冷却", "reason": "距上次资金摘要不足 30 分钟，且无重大情绪/主线变化", "score": 46.2, "level": "震荡分化", "pushed": false}
+{"ts": "2026-12-31 09:43:42", "symbol": "MARKET", "name": "盘中资金雷达", "decision": "进入推送队列", "reason": "资金摘要到期/触发，候选 3 只", "score": 52.7, "level": "震荡分化", "pushed": true}
+{"ts": "2026-12-31 09:43:42", "symbol": "003029", "name": "吉大正元", "decision": "雷达候选", "reason": "进入资金雷达机会池", "score": 58.8, "level": "P3", "pushed": false}
+{"ts": "2026-12-31 09:43:42", "symbol": "000938", "name": "紫光股份", "decision": "雷达候选", "reason": "进入资金雷达机会池", "score": 55.0, "level": "P3", "pushed": false}
+{"ts": "2026-12-31 09:43:42", "symbol": "002212", "name": "天融信", "decision": "雷达候选", "reason": "进入资金雷达机会池", "score": 53.7, "level": "P3", "pushed": false}
