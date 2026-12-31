@@ -391,10 +391,10 @@
       },
       "002212": {
         "name": "天融信",
-        "price": 11.07,
+        "price": 11.08,
         "factors": {
           "capital": 100.0,
-          "momentum": 61.4,
+          "momentum": 62.3,
           "volume": 50.0,
           "sector": 0.0,
           "technical": 60.0,
@@ -407,18 +407,6 @@
         "factors": {
           "capital": 76.9,
           "momentum": 99.7,
-          "volume": 50.0,
-          "sector": 0.0,
-          "technical": 80.0,
-          "news": 50.0
-        }
-      },
-      "688435": {
-        "name": "英方软件",
-        "price": 45.6,
-        "factors": {
-          "capital": 70.9,
-          "momentum": 100.0,
           "volume": 50.0,
           "sector": 0.0,
           "technical": 80.0,
@@ -451,10 +439,10 @@
       },
       "688031": {
         "name": "星环科技",
-        "price": 64.66,
+        "price": 64.28,
         "factors": {
           "capital": 85.7,
-          "momentum": 81.5,
+          "momentum": 78.1,
           "volume": 50.0,
           "sector": 0.0,
           "technical": 60.0,
@@ -507,6 +495,18 @@
           "sector": 0.0,
           "technical": 20.0,
           "news": 38.0
+        }
+      },
+      "688435": {
+        "name": "英方软件",
+        "price": 45.6,
+        "factors": {
+          "capital": 70.9,
+          "momentum": 100.0,
+          "volume": 50.0,
+          "sector": 0.0,
+          "technical": 20.0,
+          "news": 50.0
         }
       }
     }
