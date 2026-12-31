@@ -341,42 +341,6 @@
       }
     },
     "2026-12-31": {
-      "601360": {
-        "name": "三六零",
-        "price": 11.04,
-        "factors": {
-          "capital": 100.0,
-          "momentum": 99.6,
-          "volume": 50.0,
-          "sector": 0.0,
-          "technical": 100.0,
-          "news": 50.0
-        }
-      },
-      "003029": {
-        "name": "吉大正元",
-        "price": 31.42,
-        "factors": {
-          "capital": 85.7,
-          "momentum": 100.0,
-          "volume": 50.0,
-          "sector": 0.0,
-          "technical": 100.0,
-          "news": 40.0
-        }
-      },
-      "688561": {
-        "name": "奇安信",
-        "price": 46.96,
-        "factors": {
-          "capital": 100.0,
-          "momentum": 93.8,
-          "volume": 50.0,
-          "sector": 0.0,
-          "technical": 80.0,
-          "news": 50.0
-        }
-      },
       "002048": {
         "name": "宁波华翔",
         "price": 22.86,
@@ -387,6 +351,18 @@
           "sector": 0.0,
           "technical": 100.0,
           "news": 50.0
+        }
+      },
+      "688262": {
+        "name": "国芯科技",
+        "price": 37.88,
+        "factors": {
+          "capital": 100.0,
+          "momentum": 99.9,
+          "volume": 50.0,
+          "sector": 0.0,
+          "technical": 80.0,
+          "news": 58.0
         }
       },
       "600850": {
@@ -413,33 +389,57 @@
           "news": 50.0
         }
       },
+      "600588": {
+        "name": "用友网络",
+        "price": 10.76,
+        "factors": {
+          "capital": 100.0,
+          "momentum": 100.0,
+          "volume": 50.0,
+          "sector": 0.0,
+          "technical": 80.0,
+          "news": 30.0
+        }
+      },
+      "002292": {
+        "name": "奥飞娱乐",
+        "price": 8.91,
+        "factors": {
+          "capital": 92.4,
+          "momentum": 100.0,
+          "volume": 50.0,
+          "sector": 0.0,
+          "technical": 80.0,
+          "news": 58.0
+        }
+      },
+      "688031": {
+        "name": "星环科技",
+        "price": 66.72,
+        "factors": {
+          "capital": 100.0,
+          "momentum": 100.0,
+          "volume": 50.0,
+          "sector": 0.0,
+          "technical": 60.0,
+          "news": 50.0
+        }
+      },
       "300302": {
         "name": "同有科技",
-        "price": 23.8,
+        "price": 24.02,
         "factors": {
-          "capital": 89.3,
-          "momentum": 94.4,
+          "capital": 92.1,
+          "momentum": 99.9,
           "volume": 50.0,
           "sector": 0.0,
           "technical": 60.0,
           "news": 40.0
         }
       },
-      "688262": {
-        "name": "国芯科技",
-        "price": 37.88,
-        "factors": {
-          "capital": 100.0,
-          "momentum": 99.9,
-          "volume": 50.0,
-          "sector": 0.0,
-          "technical": 20.0,
-          "news": 58.0
-        }
-      },
-      "000547": {
-        "name": "航天发展",
-        "price": 10.66,
+      "688561": {
+        "name": "奇安信",
+        "price": 47.45,
         "factors": {
           "capital": 100.0,
           "momentum": 100.0,
@@ -449,9 +449,9 @@
           "news": 50.0
         }
       },
-      "688031": {
-        "name": "星环科技",
-        "price": 66.72,
+      "000547": {
+        "name": "航天发展",
+        "price": 10.66,
         "factors": {
           "capital": 100.0,
           "momentum": 100.0,
@@ -473,6 +473,18 @@
           "news": 50.0
         }
       },
+      "601360": {
+        "name": "三六零",
+        "price": 11.04,
+        "factors": {
+          "capital": 100.0,
+          "momentum": 99.6,
+          "volume": 50.0,
+          "sector": 0.0,
+          "technical": 20.0,
+          "news": 50.0
+        }
+      },
       "000938": {
         "name": "紫光股份",
         "price": 27.9,
@@ -483,18 +495,6 @@
           "sector": 0.0,
           "technical": 20.0,
           "news": 40.0
-        }
-      },
-      "600588": {
-        "name": "用友网络",
-        "price": 10.76,
-        "factors": {
-          "capital": 100.0,
-          "momentum": 100.0,
-          "volume": 50.0,
-          "sector": 0.0,
-          "technical": 20.0,
-          "news": 30.0
         }
       },
       "603626": {
