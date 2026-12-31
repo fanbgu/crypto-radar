@@ -25,3 +25,4 @@
 {"ts": "2026-12-31 13:19:50", "symbol": "600362", "name": "江西铜业", "decision": "摘要冷却", "reason": "进入资金雷达机会池；未到摘要推送间隔或缺少触发变化", "score": 54.4, "level": "P3", "pushed": false}
 {"ts": "2026-12-31 13:48:14", "symbol": "MARKET", "name": "盘中资金雷达", "decision": "进入推送队列", "reason": "资金摘要到期/触发，候选 0 只", "score": 70.5, "level": "强势（偏多）", "pushed": true}
 {"ts": "2026-12-31 14:16:04", "symbol": "MARKET", "name": "盘中资金雷达", "decision": "进入推送队列", "reason": "资金摘要到期/触发，候选 0 只", "score": 84.1, "level": "强势（偏多）", "pushed": true}
+{"ts": "2026-12-31 14:30:59", "symbol": "MARKET", "name": "盘中资金雷达", "decision": "进入推送队列", "reason": "资金摘要到期/触发，候选 0 只", "score": 75.5, "level": "强势（偏多）", "pushed": true}
