@@ -377,16 +377,16 @@
           "news": 58.0
         }
       },
-      "000938": {
-        "name": "紫光股份",
-        "price": 27.9,
+      "600850": {
+        "name": "电科数字",
+        "price": 18.65,
         "factors": {
-          "capital": 100.0,
+          "capital": 86.6,
           "momentum": 100.0,
           "volume": 50.0,
           "sector": 0.0,
-          "technical": 80.0,
-          "news": 40.0
+          "technical": 100.0,
+          "news": 50.0
         }
       },
       "603626": {
@@ -437,18 +437,6 @@
           "news": 40.0
         }
       },
-      "300115": {
-        "name": "长盈精密",
-        "price": 28.64,
-        "factors": {
-          "capital": 100.0,
-          "momentum": 79.1,
-          "volume": 50.0,
-          "sector": 0.0,
-          "technical": 60.0,
-          "news": 50.0
-        }
-      },
       "000547": {
         "name": "航天发展",
         "price": 10.66,
@@ -458,6 +446,18 @@
           "volume": 50.0,
           "sector": 0.0,
           "technical": 40.0,
+          "news": 50.0
+        }
+      },
+      "300115": {
+        "name": "长盈精密",
+        "price": 28.53,
+        "factors": {
+          "capital": 100.0,
+          "momentum": 76.8,
+          "volume": 50.0,
+          "sector": 0.0,
+          "technical": 60.0,
           "news": 50.0
         }
       },
@@ -485,6 +485,18 @@
           "news": 50.0
         }
       },
+      "000938": {
+        "name": "紫光股份",
+        "price": 27.9,
+        "factors": {
+          "capital": 100.0,
+          "momentum": 100.0,
+          "volume": 50.0,
+          "sector": 0.0,
+          "technical": 20.0,
+          "news": 40.0
+        }
+      },
       "600588": {
         "name": "用友网络",
         "price": 10.76,
@@ -495,18 +507,6 @@
           "sector": 0.0,
           "technical": 20.0,
           "news": 30.0
-        }
-      },
-      "600850": {
-        "name": "电科数字",
-        "price": 18.65,
-        "factors": {
-          "capital": 86.6,
-          "momentum": 100.0,
-          "volume": 50.0,
-          "sector": 0.0,
-          "technical": 20.0,
-          "news": 50.0
         }
       }
     }
