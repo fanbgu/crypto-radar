@@ -1716,6 +1716,96 @@
         "主力净占比 +31.2%",
         "龙虎榜净买入 2.18 亿元"
       ]
+    },
+    {
+      "id": "cn-20261231095255-601360",
+      "market": "cn",
+      "ts": "2026-12-31T09:52:55.390429+08:00",
+      "symbol": "601360",
+      "name": "三六零",
+      "secid": "1.601360",
+      "direction": 1,
+      "direction_label": "做多/看多",
+      "price": 10.96,
+      "score": 67.7,
+      "level": "P3",
+      "confidence": 63.3,
+      "tags": [
+        "大涨",
+        "站上MA20",
+        "均线多头",
+        "20日新高",
+        "RSI77健康",
+        "主力大幅流入",
+        "资金雷达观察池"
+      ],
+      "checks": {
+        "1d": {
+          "hours": 24,
+          "ret": null,
+          "done": false
+        },
+        "3d": {
+          "hours": 72,
+          "ret": null,
+          "done": false
+        },
+        "5d": {
+          "hours": 120,
+          "ret": null,
+          "done": false
+        }
+      },
+      "category": "digest",
+      "reasons": [
+        "主力净占比 +23.3%",
+        "均线多头/站上MA20",
+        "20日新高"
+      ]
+    },
+    {
+      "id": "cn-20261231095255-002212",
+      "market": "cn",
+      "ts": "2026-12-31T09:52:55.390429+08:00",
+      "symbol": "002212",
+      "name": "天融信",
+      "secid": "0.002212",
+      "direction": 1,
+      "direction_label": "做多/看多",
+      "price": 11.19,
+      "score": 55.1,
+      "level": "P3",
+      "confidence": 55.8,
+      "tags": [
+        "大涨",
+        "主力大幅流入",
+        "龙虎榜净买2.2亿",
+        "状态:风险规避(防守)",
+        "资金雷达观察池",
+        "备选观察个股"
+      ],
+      "checks": {
+        "1d": {
+          "hours": 24,
+          "ret": null,
+          "done": false
+        },
+        "3d": {
+          "hours": 72,
+          "ret": null,
+          "done": false
+        },
+        "5d": {
+          "hours": 120,
+          "ret": null,
+          "done": false
+        }
+      },
+      "category": "digest",
+      "reasons": [
+        "主力净占比 +20.5%",
+        "龙虎榜净买入 2.18 亿元"
+      ]
     }
   ]
 }

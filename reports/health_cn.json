@@ -1,10 +1,10 @@
 {
   "market": "cn",
   "status": "degraded",
-  "ts": "2026-12-31 09:51:06",
+  "ts": "2026-12-31 09:55:43",
   "count": 14,
   "failures": 0,
-  "consecutive_failures": 8,
+  "consecutive_failures": 9,
   "degraded": true,
   "note": "个股榜使用新浪备用源",
   "latency_sec": 35.2,

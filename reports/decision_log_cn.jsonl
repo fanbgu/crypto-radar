@@ -11,3 +11,5 @@
 {"ts": "2026-12-31 09:46:06", "symbol": "MARKET", "name": "盘中资金雷达", "decision": "进入推送队列", "reason": "资金摘要到期/触发，候选 1 只", "score": 51.7, "level": "震荡分化", "pushed": true}
 {"ts": "2026-12-31 09:48:30", "symbol": "MARKET", "name": "盘中资金雷达", "decision": "进入推送队列", "reason": "资金摘要到期/触发，候选 1 只", "score": 50.1, "level": "震荡分化", "pushed": true}
 {"ts": "2026-12-31 09:51:47", "symbol": "601360", "name": "三六零", "decision": "摘要冷却", "reason": "进入资金雷达机会池；未到摘要推送间隔或缺少触发变化", "score": 62.0, "level": "P3", "pushed": false}
+{"ts": "2026-12-31 09:56:58", "symbol": "MARKET", "name": "盘中资金雷达", "decision": "进入推送队列", "reason": "资金摘要到期/触发，候选 2 只", "score": 55.5, "level": "震荡偏强", "pushed": true}
+{"ts": "2026-12-31 09:56:58", "symbol": "601360", "name": "三六零", "decision": "雷达候选", "reason": "进入资金雷达机会池", "score": 67.7, "level": "P3", "pushed": false}
