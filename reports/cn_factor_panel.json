@@ -341,63 +341,39 @@
       }
     },
     "2026-12-31": {
-      "688262": {
-        "name": "国芯科技",
-        "price": 37.88,
-        "factors": {
-          "capital": 100.0,
-          "momentum": 99.9,
-          "volume": 50.0,
-          "sector": 0.0,
-          "technical": 20.0,
-          "news": 58.0
-        }
-      },
-      "000547": {
-        "name": "航天发展",
-        "price": 10.66,
-        "factors": {
-          "capital": 100.0,
-          "momentum": 100.0,
-          "volume": 50.0,
-          "sector": 0.0,
-          "technical": 20.0,
-          "news": 50.0
-        }
-      },
-      "688031": {
-        "name": "星环科技",
-        "price": 66.72,
-        "factors": {
-          "capital": 100.0,
-          "momentum": 100.0,
-          "volume": 50.0,
-          "sector": 0.0,
-          "technical": 20.0,
-          "news": 50.0
-        }
-      },
-      "000158": {
-        "name": "常山北明",
-        "price": 16.1,
-        "factors": {
-          "capital": 100.0,
-          "momentum": 99.7,
-          "volume": 50.0,
-          "sector": 0.0,
-          "technical": 20.0,
-          "news": 50.0
-        }
-      },
       "601360": {
         "name": "三六零",
         "price": 11.04,
         "factors": {
           "capital": 100.0,
           "momentum": 99.6,
-          "volume": 50.0,
-          "sector": 0.0,
-          "technical": 20.0,
+          "volume": 100.0,
+          "sector": 100.0,
+          "technical": 100.0,
+          "news": 50.0
+        }
+      },
+      "600588": {
+        "name": "用友网络",
+        "price": 10.72,
+        "factors": {
+          "capital": 91.8,
+          "momentum": 96.1,
+          "volume": 100.0,
+          "sector": 100.0,
+          "technical": 100.0,
+          "news": 30.0
+        }
+      },
+      "000948": {
+        "name": "南天信息",
+        "price": 16.83,
+        "factors": {
+          "capital": 72.5,
+          "momentum": 100.0,
+          "volume": 100.0,
+          "sector": 100.0,
+          "technical": 100.0,
           "news": 50.0
         }
       },
@@ -407,106 +383,130 @@
         "factors": {
           "capital": 100.0,
           "momentum": 100.0,
-          "volume": 50.0,
-          "sector": 0.0,
-          "technical": 20.0,
+          "volume": 100.0,
+          "sector": 72.0,
+          "technical": 80.0,
           "news": 40.0
+        }
+      },
+      "603138": {
+        "name": "海量数据",
+        "price": 17.41,
+        "factors": {
+          "capital": 71.1,
+          "momentum": 99.8,
+          "volume": 66.6,
+          "sector": 100.0,
+          "technical": 100.0,
+          "news": 50.0
+        }
+      },
+      "688435": {
+        "name": "英方软件",
+        "price": 45.6,
+        "factors": {
+          "capital": 66.9,
+          "momentum": 100.0,
+          "volume": 90.0,
+          "sector": 100.0,
+          "technical": 80.0,
+          "news": 50.0
+        }
+      },
+      "600571": {
+        "name": "信雅达",
+        "price": 12.79,
+        "factors": {
+          "capital": 76.8,
+          "momentum": 99.7,
+          "volume": 65.7,
+          "sector": 100.0,
+          "technical": 80.0,
+          "news": 50.0
+        }
+      },
+      "688031": {
+        "name": "星环科技-U",
+        "price": 66.72,
+        "factors": {
+          "capital": 63.4,
+          "momentum": 100.0,
+          "volume": 100.0,
+          "sector": 100.0,
+          "technical": 60.0,
+          "news": 50.0
+        }
+      },
+      "600570": {
+        "name": "恒生电子",
+        "price": 26.42,
+        "factors": {
+          "capital": 68.7,
+          "momentum": 59.3,
+          "volume": 75.0,
+          "sector": 100.0,
+          "technical": 100.0,
+          "news": 50.0
+        }
+      },
+      "000158": {
+        "name": "常山北明",
+        "price": 16.1,
+        "factors": {
+          "capital": 100.0,
+          "momentum": 99.7,
+          "volume": 96.8,
+          "sector": 72.0,
+          "technical": 20.0,
+          "news": 50.0
         }
       },
       "002212": {
         "name": "天融信",
         "price": 11.47,
         "factors": {
-          "capital": 100.0,
+          "capital": 43.9,
           "momentum": 99.7,
-          "volume": 25.0,
-          "sector": 0.0,
+          "volume": 75.0,
+          "sector": 100.0,
+          "technical": 80.0,
+          "news": 50.0
+        }
+      },
+      "301208": {
+        "name": "中亦科技",
+        "price": 33.0,
+        "factors": {
+          "capital": 66.9,
+          "momentum": 100.0,
+          "volume": 100.0,
+          "sector": 72.0,
           "technical": 20.0,
           "news": 50.0
         }
       },
-      "688561": {
-        "name": "奇安信",
-        "price": 46.62,
+      "002197": {
+        "name": "证通电子",
+        "price": 8.64,
         "factors": {
-          "capital": 97.1,
-          "momentum": 89.5,
-          "volume": 50.0,
-          "sector": 0.0,
+          "capital": 81.8,
+          "momentum": 100.0,
+          "volume": 58.2,
+          "sector": 72.0,
+          "technical": 20.0,
+          "news": 38.0
+        }
+      },
+      "002987": {
+        "name": "京北方",
+        "price": 13.99,
+        "factors": {
+          "capital": 73.7,
+          "momentum": 99.8,
+          "volume": 28.2,
+          "sector": 100.0,
           "technical": 20.0,
           "news": 50.0
-        }
-      },
-      "603626": {
-        "name": "科森科技",
-        "price": 32.89,
-        "factors": {
-          "capital": 100.0,
-          "momentum": 100.0,
-          "volume": 50.0,
-          "sector": 0.0,
-          "technical": 20.0,
-          "news": 30.0
-        }
-      },
-      "003029": {
-        "name": "吉大正元",
-        "price": 31.42,
-        "factors": {
-          "capital": 84.8,
-          "momentum": 100.0,
-          "volume": 50.0,
-          "sector": 0.0,
-          "technical": 20.0,
-          "news": 40.0
-        }
-      },
-      "002048": {
-        "name": "宁波华翔",
-        "price": 22.86,
-        "factors": {
-          "capital": 90.0,
-          "momentum": 100.0,
-          "volume": 50.0,
-          "sector": 0.0,
-          "technical": 20.0,
-          "news": 50.0
-        }
-      },
-      "600850": {
-        "name": "电科数字",
-        "price": 18.65,
-        "factors": {
-          "capital": 86.6,
-          "momentum": 100.0,
-          "volume": 50.0,
-          "sector": 0.0,
-          "technical": 20.0,
-          "news": 50.0
-        }
-      },
-      "300115": {
-        "name": "长盈精密",
-        "price": 28.3,
-        "factors": {
-          "capital": 100.0,
-          "momentum": 72.2,
-          "volume": 50.0,
-          "sector": 0.0,
-          "technical": 20.0,
-          "news": 50.0
-        }
-      },
-      "003040": {
-        "name": "楚天龙",
-        "price": 14.72,
-        "factors": {
-          "capital": 84.9,
-          "momentum": 100.0,
-          "volume": 50.0,
-          "sector": 0.0,
-          "technical": 20.0,
-          "news": 30.0
         }
       }
     }
