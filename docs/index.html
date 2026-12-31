@@ -34,7 +34,7 @@ h1{font-size:19px;margin:0 0 4px} h2{font-size:15px;margin:0 0 8px} .sub{font-si
 
 </style></head><body>
 <h1>📡 CryptoRadar 盯盘看板</h1>
-<div class="sub">更新于 2027-01-01 05:30（北京时间）· 数据源 gate-rest · 云端每 2 分钟巡检</div>
+<div class="sub">更新于 2027-01-01 05:32（北京时间）· 数据源 gate-rest · 云端每 2 分钟巡检</div>
 <div class="btns">
   <a class="btn" href="?t=1" onclick="this.href=location.pathname+'?t='+Date.now()">🔄 刷新页面</a>
   <button class="btn primary" id="runBtn" type="button">▶ 立即运行一轮</button>
@@ -46,7 +46,7 @@ h1{font-size:19px;margin:0 0 4px} h2{font-size:15px;margin:0 0 8px} .sub{font-si
 </div>
 <script>
 (function(){
-  var WF='monitor', TS='2027-01-01 05:30', REPO='fanbgu/crypto-radar';
+  var WF='monitor', TS='2027-01-01 05:32', REPO='fanbgu/crypto-radar';
   var WORKER='https://crypto-radar-run.han416881-d29.workers.dev';
   var TOKEN_KEY='crypto_radar_gh_token';
   var API='https://api.github.com/repos/'+REPO;
@@ -206,7 +206,7 @@ h1{font-size:19px;margin:0 0 4px} h2{font-size:15px;margin:0 0 8px} .sub{font-si
 </script>
 
 <div class="panel"><h2>🌐 加密大盘状态</h2><div class="note">当前：<b>震荡/分化</b>｜BTC 综合分 57.6｜1h 波动率 中</div><div class="sm2">状态决定信号权重：风险偏好上行偏多、下行偏空、震荡分化要求多周期共振；信号等级 P1 强信号 / P2 预警关注 / P3 观察。</div></div>
-<div class="panel"><h2>🧱 组合风控与账户熔断</h2><div class="tags"><span class="tag" style="color:#d29922">风控状态：风险减半</span><span class="tag">滚动回撤 -11.82%</span><span class="tag">当日已平仓 0.00%</span><span class="tag">连亏 10 笔</span><span class="tag">仓位缩放 ×0.50</span><span class="tag">已平仓样本 10</span></div><div class="sm2" style="margin-top:6px">组合总仓位上限 60.0%｜当前计划总仓位 30.0%｜分组仓位 {&quot;alt&quot;: 30.0}</div><div class="sm2" style="margin-top:4px">滚动相关性（48根1h收益，均值 0.87）：BTC/USDT-BNB/USDT 0.93；BTC/USDT-DOGE/USDT 0.91；BNB/USDT-DOGE/USDT 0.91；BTC/USDT-ETH/USDT 0.9</div><div class="sm2" style="color:#ff9f6b;margin-top:4px">风控提示：滚动回撤 -11.82% 触及阈值 -8.0%；连亏 10 笔达到上限；风控冷却期已过，但风险状态未解除：仓位自动减半</div><div class="sm2" style="margin-top:4px">本轮风控调整：DOGE/USDT 22.5%→7.5%（相关性组[alt]上限 40%；组合总仓位上限 30%）；SOL/USDT 暂不进场（相关性组[alt]上限 40%；组合总仓位上限 30%）；ETH/USDT 暂不进场（组合总仓位上限 30%）</div><div class="sm2" style="margin-top:4px">规则：日内累计亏损、滚动回撤或连亏触及阈值后暂停开新仓；回撤/连亏冷却结束后自动半仓，直到滚动指标恢复。加密同时参考滚动相关性，避免高相关标的被误当成分散持仓。</div></div><div class="panel"><h2>🩺 数据源健康与任务延迟</h2><div class="tags"><span class="tag" style="color:#16c784">状态：正常</span><span class="tag">最近成功 2027-01-01 05:30:22</span><span class="tag">距今 0.6 分钟</span><span class="tag">本轮耗时 35.3s</span><span class="tag">连续失败 0 次</span><span class="tag">近 24 轮健康率 24/24</span></div><div class="sm2" style="margin-top:6px">数据源：gate-rest / Gate衍生品 / OKX基差</div><div class="sm2" style="margin-top:4px">历史快照保留最近 24 轮；状态按市场独立存储，避免加密/A股并发覆盖。</div></div><div class="panel"><h2>🎯 止盈止损跟踪与失效条件</h2><div class="sm2" style="margin-top:5px"><b>XRP/USDT</b> 做空｜入场 0.7426 → 现价 0.7426｜浮动 <span style="color:#16c784">-0.00%</span>｜距止损 1.08%｜距止盈1 1.62% </div><div class="sm2" style="margin-top:5px"><b>DOGE/USDT</b> 做空｜入场 0.04618 → 现价 0.04622｜浮动 <span style="color:#ea3943">-0.09%</span>｜距止损 1.11%｜距止盈1 1.88% </div><div class="sm2" style="margin-top:5px"><b>ETH/USDT</b> 做多｜入场 1595.87 → 现价 1597.19｜浮动 <span style="color:#16c784">+0.08%</span>｜距止损 1.24%｜距止盈1 1.66% </div><div class="sm2" style="margin-top:5px"><b>SOL/USDT</b> 做多｜入场 60.06 → 现价 60.06｜浮动 <span style="color:#16c784">+0.00%</span>｜距止损 1.7%｜距止盈1 2.55% </div><div class="sm2" style="margin-top:7px"><b>最近平仓</b></div><div class="sm2">XRP/USDT 做空 止损｜净收益 <span style="color:#ea3943">-1.63%</span>｜2026-12-31 08:25:52</div><div class="sm2">DOGE/USDT 做空 止损｜净收益 <span style="color:#ea3943">-2.01%</span>｜2026-12-31 08:22:13</div><div class="sm2">DOGE/USDT 做空 止损｜净收益 <span style="color:#ea3943">-1.23%</span>｜2026-12-31 06:11:02</div><div class="sm2">XRP/USDT 做空 止损｜净收益 <span style="color:#ea3943">-1.05%</span>｜2026-12-31 05:33:09</div><div class="sm2">BNB/USDT 做空 止损｜净收益 <span style="color:#ea3943">-0.92%</span>｜2026-12-31 05:33:09</div><div class="sm2" style="margin-top:5px">失效条件在每张信号卡的交易计划中给出；触发止损/止盈/到期后自动在此跟踪并推送提醒。</div></div><div class="panel"><h2>👤 我的真实持仓（手动录入）</h2><div class="sm2">尚未录入真实持仓；可在下方手机录入后保存到云端。</div><div class="sm2" style="margin-top:5px">读取 reports/manual_positions.json；仅用于持仓核对，不会被自动交易或覆盖。</div><details style="margin-top:8px"><summary class="sm2" style="cursor:pointer">✏️ 手机录入 / 修改持仓</summary><div class="sm2" style="margin-top:6px">每行一只标的，数组格式：market、symbol（A股6位代码或 BTC/USDT）、name、direction（1多/-1空）、entry（成本）、qty（数量）、stop（止损）、tp1（止盈）、note。保存会写入 GitHub 仓库 reports/manual_positions.json（公开仓库可见），仅用于看板核对，不会自动交易。</div><div style="display:flex;gap:8px;margin:6px 0"><button class="btn" type="button" id="mp-load-crypto">从云端读取</button><button class="btn primary" type="button" id="mp-save-crypto">保存到云端</button></div><textarea id="mp-text-crypto" rows="8" spellcheck="false" style="width:100%;box-sizing:border-box;background:#0d1117;color:#c9d1d9;border:1px solid #30363d;border-radius:8px;padding:8px;font-family:monospace;font-size:12px"></textarea><div class="sm2" id="mp-status-crypto" style="margin-top:4px"></div><script>
+<div class="panel"><h2>🧱 组合风控与账户熔断</h2><div class="tags"><span class="tag" style="color:#d29922">风控状态：风险减半</span><span class="tag">滚动回撤 -11.82%</span><span class="tag">当日已平仓 0.00%</span><span class="tag">连亏 10 笔</span><span class="tag">仓位缩放 ×0.50</span><span class="tag">已平仓样本 10</span></div><div class="sm2" style="margin-top:6px">组合总仓位上限 60.0%｜当前计划总仓位 30.0%｜分组仓位 {&quot;alt&quot;: 30.0}</div><div class="sm2" style="margin-top:4px">滚动相关性（48根1h收益，均值 0.87）：BTC/USDT-BNB/USDT 0.93；BTC/USDT-DOGE/USDT 0.91；BNB/USDT-DOGE/USDT 0.91；BTC/USDT-ETH/USDT 0.9</div><div class="sm2" style="color:#ff9f6b;margin-top:4px">风控提示：滚动回撤 -11.82% 触及阈值 -8.0%；连亏 10 笔达到上限；风控冷却期已过，但风险状态未解除：仓位自动减半</div><div class="sm2" style="margin-top:4px">本轮风控调整：DOGE/USDT 22.5%→7.5%（相关性组[alt]上限 40%；组合总仓位上限 30%）；SOL/USDT 暂不进场（相关性组[alt]上限 40%；组合总仓位上限 30%）；ETH/USDT 暂不进场（组合总仓位上限 30%）</div><div class="sm2" style="margin-top:4px">规则：日内累计亏损、滚动回撤或连亏触及阈值后暂停开新仓；回撤/连亏冷却结束后自动半仓，直到滚动指标恢复。加密同时参考滚动相关性，避免高相关标的被误当成分散持仓。</div></div><div class="panel"><h2>🩺 数据源健康与任务延迟</h2><div class="tags"><span class="tag" style="color:#16c784">状态：正常</span><span class="tag">最近成功 2027-01-01 05:32:25</span><span class="tag">距今 0.6 分钟</span><span class="tag">本轮耗时 32.8s</span><span class="tag">连续失败 0 次</span><span class="tag">近 24 轮健康率 24/24</span></div><div class="sm2" style="margin-top:6px">数据源：gate-rest / Gate衍生品 / OKX基差</div><div class="sm2" style="margin-top:4px">历史快照保留最近 24 轮；状态按市场独立存储，避免加密/A股并发覆盖。</div></div><div class="panel"><h2>🎯 止盈止损跟踪与失效条件</h2><div class="sm2" style="margin-top:5px"><b>XRP/USDT</b> 做空｜入场 0.743 → 现价 0.743｜浮动 <span style="color:#16c784">-0.00%</span>｜距止损 1.08%｜距止盈1 1.61% </div><div class="sm2" style="margin-top:5px"><b>DOGE/USDT</b> 做空｜入场 0.04618 → 现价 0.04621｜浮动 <span style="color:#ea3943">-0.06%</span>｜距止损 1.13%｜距止盈1 1.86% </div><div class="sm2" style="margin-top:5px"><b>ETH/USDT</b> 做多｜入场 1595.87 → 现价 1596.73｜浮动 <span style="color:#16c784">+0.05%</span>｜距止损 1.21%｜距止盈1 1.69% </div><div class="sm2" style="margin-top:5px"><b>SOL/USDT</b> 做多｜入场 60.03 → 现价 60.03｜浮动 <span style="color:#16c784">+0.00%</span>｜距止损 1.65%｜距止盈1 2.48% </div><div class="sm2" style="margin-top:7px"><b>最近平仓</b></div><div class="sm2">XRP/USDT 做空 止损｜净收益 <span style="color:#ea3943">-1.63%</span>｜2026-12-31 08:25:52</div><div class="sm2">DOGE/USDT 做空 止损｜净收益 <span style="color:#ea3943">-2.01%</span>｜2026-12-31 08:22:13</div><div class="sm2">DOGE/USDT 做空 止损｜净收益 <span style="color:#ea3943">-1.23%</span>｜2026-12-31 06:11:02</div><div class="sm2">XRP/USDT 做空 止损｜净收益 <span style="color:#ea3943">-1.05%</span>｜2026-12-31 05:33:09</div><div class="sm2">BNB/USDT 做空 止损｜净收益 <span style="color:#ea3943">-0.92%</span>｜2026-12-31 05:33:09</div><div class="sm2" style="margin-top:5px">失效条件在每张信号卡的交易计划中给出；触发止损/止盈/到期后自动在此跟踪并推送提醒。</div></div><div class="panel"><h2>👤 我的真实持仓（手动录入）</h2><div class="sm2">尚未录入真实持仓；可在下方手机录入后保存到云端。</div><div class="sm2" style="margin-top:5px">读取 reports/manual_positions.json；仅用于持仓核对，不会被自动交易或覆盖。</div><details style="margin-top:8px"><summary class="sm2" style="cursor:pointer">✏️ 手机录入 / 修改持仓</summary><div class="sm2" style="margin-top:6px">每行一只标的，数组格式：market、symbol（A股6位代码或 BTC/USDT）、name、direction（1多/-1空）、entry（成本）、qty（数量）、stop（止损）、tp1（止盈）、note。保存会写入 GitHub 仓库 reports/manual_positions.json（公开仓库可见），仅用于看板核对，不会自动交易。</div><div style="display:flex;gap:8px;margin:6px 0"><button class="btn" type="button" id="mp-load-crypto">从云端读取</button><button class="btn primary" type="button" id="mp-save-crypto">保存到云端</button></div><textarea id="mp-text-crypto" rows="8" spellcheck="false" style="width:100%;box-sizing:border-box;background:#0d1117;color:#c9d1d9;border:1px solid #30363d;border-radius:8px;padding:8px;font-family:monospace;font-size:12px"></textarea><div class="sm2" id="mp-status-crypto" style="margin-top:4px"></div><script>
 (function(){
   var M='crypto', W='https://crypto-radar-run.han416881-d29.workers.dev', TK='crypto_radar_cmd_token';
   var ta=document.getElementById('mp-text-'+M), st=document.getElementById('mp-status-'+M);
@@ -256,84 +256,84 @@ h1{font-size:19px;margin:0 0 4px} h2{font-size:15px;margin:0 0 8px} .sub{font-si
     <div class="score" style="color:#9aa4b2">57.6<small>分</small></div></div>
   <div class="label" style="background:#9aa4b222;color:#9aa4b2">中性</div>
   <div class="tags"><span class="tag" style="color:#8b949e;border:1px solid #8b949e">P3 观察</span>
-    <span class="tag">置信度 50.0（低）</span><span class="tag">周期 4小时~2个交易日</span><span class="tag" style="color:#8b949e">拥挤度 50（中性）</span><span class="tag" style="color:#ea3943">微观：盘口 -0.36｜主买 42%｜基差 -0.009%</span></div>
-  <div class="price-row"><span class="price">49,454.6</span><span style="color:#16c784">+1.18%</span></div>
-  <div class="tags"><span class="tag">RSI 43</span><span class="tag">费率 0.0007%</span><span class="tag">基差 -0.045%</span><span class="tag">持仓24h -5.2%</span><span class="tag">4h 74.2 / 1h 43.3 / 15m 57.2</span></div>
-  <div class="note" style="margin-top:7px">理由：微观结构：盘口失衡 -0.36｜主动买盘 42%｜大单流 -0.15｜跨所基差 -0.009%；资金费率：资金费率中性</div>
+    <span class="tag">置信度 50.0（低）</span><span class="tag">周期 4小时~2个交易日</span><span class="tag" style="color:#8b949e">拥挤度 50（中性）</span><span class="tag" style="color:#9aa4b2">微观：盘口 -0.93｜主买 66%｜基差 -0.007%</span></div>
+  <div class="price-row"><span class="price">49,452.8</span><span style="color:#16c784">+1.18%</span></div>
+  <div class="tags"><span class="tag">RSI 43</span><span class="tag">费率 0.0006%</span><span class="tag">基差 -0.043%</span><span class="tag">持仓24h -5.2%</span><span class="tag">4h 74.2 / 1h 43.3 / 15m 57.2</span></div>
+  <div class="note" style="margin-top:7px">理由：微观结构：盘口失衡 -0.93｜主动买盘 66%｜大单流 +0.32｜跨所基差 -0.007%；资金费率：资金费率中性</div>
   <div class="note" style="color:#ff9f6b">风险：暂无极端风险因子</div>
   <div class="plan"><div class="dir mute">观望</div><div class="note">等待关键位突破：</div></div>
   <div class="levels">支撑 48867.1 · 压力 51233.1</div>
-  <details class="sm2" style="margin-top:6px"><summary>查看完整信号依据 / 风险 / 失效条件</summary><div style="margin-top:4px">为什么推：微观结构：盘口失衡 -0.36｜主动买盘 42%｜大单流 -0.15｜跨所基差 -0.009%；资金费率：资金费率中性；量能：缩量上涨；MACD：MACD 绿柱/零轴下，动能增强</div><div>风险因子：暂无极端风险因子</div><div>失效条件：</div><div>模型：规则分 57.6 → 综合分 57.6｜周期 4小时~2个交易日｜仓位缩放 ×1.00</div></details>
+  <details class="sm2" style="margin-top:6px"><summary>查看完整信号依据 / 风险 / 失效条件</summary><div style="margin-top:4px">为什么推：微观结构：盘口失衡 -0.93｜主动买盘 66%｜大单流 +0.32｜跨所基差 -0.007%；资金费率：资金费率中性；量能：缩量上涨；MACD：MACD 绿柱/零轴下，动能增强</div><div>风险因子：暂无极端风险因子</div><div>失效条件：</div><div>模型：规则分 57.6 → 综合分 57.6｜周期 4小时~2个交易日｜仓位缩放 ×1.00</div></details>
 </section>
 <section class="card" style="border-top:3px solid #3ddc97">
   <div class="top"><div class="sym">ETH/USDT</div>
     <div class="score" style="color:#3ddc97">61.8<small>分</small></div></div>
   <div class="label" style="background:#3ddc9722;color:#3ddc97">看多</div>
   <div class="tags"><span class="tag" style="color:#8b949e;border:1px solid #8b949e">P3 观察</span>
-    <span class="tag">置信度 64.9（中）</span><span class="tag">周期 4小时~2个交易日</span><span class="tag" style="color:#8b949e">拥挤度 50（中性）</span><span class="tag" style="color:#16c784">微观：盘口 +0.18｜主买 70%｜基差 +0.002%</span></div>
-  <div class="price-row"><span class="price">1,597.9</span><span style="color:#16c784">+1.83%</span></div>
-  <div class="tags"><span class="tag">RSI 46</span><span class="tag">费率 0.0015%</span><span class="tag">基差 -0.043%</span><span class="tag">持仓24h -11.9%</span><span class="tag">4h 74.2 / 1h 49.7 / 15m 63.8</span></div>
-  <div class="note" style="margin-top:7px">理由：微观结构：盘口失衡 +0.18｜主动买盘 70%｜大单流 +0.34｜跨所基差 +0.002%；资金费率：资金费率中性</div>
+    <span class="tag">置信度 62.5（中）</span><span class="tag">周期 4小时~2个交易日</span><span class="tag" style="color:#8b949e">拥挤度 50（中性）</span><span class="tag" style="color:#9aa4b2">微观：盘口 +0.25｜主买 6%｜基差 -0.005%</span></div>
+  <div class="price-row"><span class="price">1,597.2</span><span style="color:#16c784">+1.78%</span></div>
+  <div class="tags"><span class="tag">RSI 46</span><span class="tag">费率 0.0016%</span><span class="tag">基差 -0.044%</span><span class="tag">持仓24h -11.9%</span><span class="tag">4h 74.2 / 1h 49.7 / 15m 63.8</span></div>
+  <div class="note" style="margin-top:7px">理由：微观结构：盘口失衡 +0.25｜主动买盘 6%｜大单流 -0.90｜跨所基差 -0.005%；资金费率：资金费率中性</div>
   <div class="note" style="color:#ff9f6b">风险：组合风控：超过组合/板块/单标的上限；暂无极端风险因子</div>
-  <div class="plan"><div class="dir">做多 · 仓位 0.0%</div><div class="kv"><span>入场</span><b>1,597.9</b></div><div class="kv"><span>止损</span><b>1,577.3</b></div><div class="kv"><span>止盈1</span><b>1,628.7</b></div><div class="kv"><span>止盈2</span><b>1,649.3</b></div><div class="kv"><span>盈亏比</span><b>1.5R</b></div><div class="note">胜率 65%（规则置信度估算）｜期望 +0.62R / 扣成本 +0.59%｜ATR 0.94%</div><div class="note">失效条件：1h 收盘跌破止损 1,577.3，或跌破 EMA20（约 1,607.8）</div></div>
+  <div class="plan"><div class="dir">做多 · 仓位 0.0%</div><div class="kv"><span>入场</span><b>1,597.2</b></div><div class="kv"><span>止损</span><b>1,577.3</b></div><div class="kv"><span>止盈1</span><b>1,626.9</b></div><div class="kv"><span>止盈2</span><b>1,646.7</b></div><div class="kv"><span>盈亏比</span><b>1.5R</b></div><div class="note">胜率 64%（规则置信度估算）｜期望 +0.60R / 扣成本 +0.54%｜ATR 0.94%</div><div class="note">失效条件：1h 收盘跌破止损 1,577.3，或跌破 EMA20（约 1,607.8）</div></div>
   <div class="levels">支撑 1577.35 · 压力 1651.79</div>
-  <details class="sm2" style="margin-top:6px"><summary>查看完整信号依据 / 风险 / 失效条件</summary><div style="margin-top:4px">为什么推：微观结构：盘口失衡 +0.18｜主动买盘 70%｜大单流 +0.34｜跨所基差 +0.002%；资金费率：资金费率中性；RSI：RSI 46 中性；量能：缩量上涨</div><div>风险因子：组合风控：超过组合/板块/单标的上限；暂无极端风险因子</div><div>失效条件：1h 收盘跌破止损 1,577.3，或跌破 EMA20（约 1,607.8）</div><div>模型：规则分 61.8 → 综合分 61.8｜周期 4小时~2个交易日｜仓位缩放 ×1.00</div></details>
+  <details class="sm2" style="margin-top:6px"><summary>查看完整信号依据 / 风险 / 失效条件</summary><div style="margin-top:4px">为什么推：微观结构：盘口失衡 +0.25｜主动买盘 6%｜大单流 -0.90｜跨所基差 -0.005%；资金费率：资金费率中性；RSI：RSI 46 中性；量能：缩量上涨</div><div>风险因子：组合风控：超过组合/板块/单标的上限；暂无极端风险因子</div><div>失效条件：1h 收盘跌破止损 1,577.3，或跌破 EMA20（约 1,607.8）</div><div>模型：规则分 61.8 → 综合分 61.8｜周期 4小时~2个交易日｜仓位缩放 ×1.00</div></details>
 </section>
 <section class="card" style="border-top:3px solid #3ddc97">
   <div class="top"><div class="sym">SOL/USDT</div>
     <div class="score" style="color:#3ddc97">61.3<small>分</small></div></div>
   <div class="label" style="background:#3ddc9722;color:#3ddc97">看多</div>
   <div class="tags"><span class="tag" style="color:#8b949e;border:1px solid #8b949e">P3 观察</span>
-    <span class="tag">置信度 66.6（中）</span><span class="tag">周期 4小时~2个交易日</span><span class="tag" style="color:#ea3943">拥挤度 69（多头拥挤）</span><span class="tag" style="color:#9aa4b2">微观：盘口 -0.06｜主买 5%｜基差 +0.000%</span></div>
-  <div class="price-row"><span class="price">60.040</span><span style="color:#16c784">+1.52%</span></div>
-  <div class="tags"><span class="tag">RSI 47</span><span class="tag">费率 -0.0095%</span><span class="tag">基差 -0.060%</span><span class="tag">持仓24h +6.1%</span><span class="tag">4h 67.6 / 1h 53.5 / 15m 64.8</span></div>
-  <div class="note" style="margin-top:7px">理由：微观结构：盘口失衡 -0.06｜主动买盘 5%｜大单流 -0.90｜跨所基差 +0.000%；资金费率：资金费率中性</div>
-  <div class="note" style="color:#ff9f6b">风险：组合风控：超过组合/板块/单标的上限；盘口/主动卖盘偏空（微观结构 -0.48），追多需谨慎</div>
-  <div class="plan"><div class="dir">做多 · 仓位 0.0%</div><div class="kv"><span>入场</span><b>60.040</b></div><div class="kv"><span>止损</span><b>59.040</b></div><div class="kv"><span>止盈1</span><b>61.540</b></div><div class="kv"><span>止盈2</span><b>62.540</b></div><div class="kv"><span>盈亏比</span><b>1.5R</b></div><div class="note">胜率 65%（规则置信度估算）｜期望 +0.63R / 扣成本 +0.85%｜ATR 1.14%</div><div class="note">失效条件：1h 收盘跌破止损 59.040，或跌破 EMA20（约 60.311）</div></div>
+    <span class="tag">置信度 68.3（中）</span><span class="tag">周期 4小时~2个交易日</span><span class="tag" style="color:#ea3943">拥挤度 72（多头拥挤）</span><span class="tag" style="color:#9aa4b2">微观：盘口 -0.17｜主买 52%｜基差 +0.000%</span></div>
+  <div class="price-row"><span class="price">60.060</span><span style="color:#16c784">+1.56%</span></div>
+  <div class="tags"><span class="tag">RSI 47</span><span class="tag">费率 -0.0094%</span><span class="tag">基差 -0.047%</span><span class="tag">持仓24h +6.1%</span><span class="tag">4h 67.6 / 1h 53.5 / 15m 64.8</span></div>
+  <div class="note" style="margin-top:7px">理由：微观结构：盘口失衡 -0.17｜主动买盘 52%｜大单流 +0.04｜跨所基差 +0.000%；资金费率：资金费率中性</div>
+  <div class="note" style="color:#ff9f6b">风险：组合风控：超过组合/板块/单标的上限；多头拥挤（拥挤度 72）：追多性价比低</div>
+  <div class="plan"><div class="dir">做多 · 仓位 0.0%</div><div class="kv"><span>入场</span><b>60.060</b></div><div class="kv"><span>止损</span><b>59.040</b></div><div class="kv"><span>止盈1</span><b>61.590</b></div><div class="kv"><span>止盈2</span><b>62.610</b></div><div class="kv"><span>盈亏比</span><b>1.5R</b></div><div class="note">胜率 66%（规则置信度估算）｜期望 +0.65R / 扣成本 +0.90%｜ATR 1.14%</div><div class="note">失效条件：1h 收盘跌破止损 59.040，或跌破 EMA20（约 60.313）</div></div>
   <div class="levels">支撑 59.04 · 压力 63.08</div>
-  <details class="sm2" style="margin-top:6px"><summary>查看完整信号依据 / 风险 / 失效条件</summary><div style="margin-top:4px">为什么推：微观结构：盘口失衡 -0.06｜主动买盘 5%｜大单流 -0.90｜跨所基差 +0.000%；资金费率：资金费率中性；RSI：RSI 47 中性；布林：中轨下方，偏弱</div><div>风险因子：组合风控：超过组合/板块/单标的上限；盘口/主动卖盘偏空（微观结构 -0.48），追多需谨慎；多头拥挤（拥挤度 69）：追多性价比低</div><div>失效条件：1h 收盘跌破止损 59.040，或跌破 EMA20（约 60.311）</div><div>模型：规则分 61.3 → 综合分 61.3｜周期 4小时~2个交易日｜仓位缩放 ×1.00</div></details>
+  <details class="sm2" style="margin-top:6px"><summary>查看完整信号依据 / 风险 / 失效条件</summary><div style="margin-top:4px">为什么推：微观结构：盘口失衡 -0.17｜主动买盘 52%｜大单流 +0.04｜跨所基差 +0.000%；资金费率：资金费率中性；RSI：RSI 47 中性；布林：中轨下方，偏弱</div><div>风险因子：组合风控：超过组合/板块/单标的上限；多头拥挤（拥挤度 72）：追多性价比低</div><div>失效条件：1h 收盘跌破止损 59.040，或跌破 EMA20（约 60.313）</div><div>模型：规则分 61.3 → 综合分 61.3｜周期 4小时~2个交易日｜仓位缩放 ×1.00</div></details>
 </section>
 <section class="card" style="border-top:3px solid #9aa4b2">
   <div class="top"><div class="sym">BNB/USDT</div>
     <div class="score" style="color:#9aa4b2">52.7<small>分</small></div></div>
   <div class="label" style="background:#9aa4b222;color:#9aa4b2">中性</div>
   <div class="tags"><span class="tag" style="color:#8b949e;border:1px solid #8b949e">P3 观察</span>
-    <span class="tag">置信度 50.0（低）</span><span class="tag">周期 4小时~2个交易日</span><span class="tag" style="color:#ea3943">拥挤度 78（多头拥挤）</span><span class="tag" style="color:#9aa4b2">微观：盘口 +0.48｜主买 17%｜基差 +0.024%</span></div>
+    <span class="tag">置信度 50.0（低）</span><span class="tag">周期 4小时~2个交易日</span><span class="tag" style="color:#ea3943">拥挤度 77（多头拥挤）</span><span class="tag" style="color:#9aa4b2">微观：盘口 +0.12｜主买 16%｜基差 -0.015%</span></div>
   <div class="price-row"><span class="price">463.000</span><span style="color:#16c784">+0.94%</span></div>
-  <div class="tags"><span class="tag">RSI 42</span><span class="tag">费率 0.0100%</span><span class="tag">基差 -0.033%</span><span class="tag">持仓24h +3.8%</span><span class="tag">4h 60.1 / 1h 43.3 / 15m 57.2</span></div>
-  <div class="note" style="margin-top:7px">理由：微观结构：盘口失衡 +0.48｜主动买盘 17%｜大单流 -0.66｜跨所基差 +0.024%；资金费率：资金费率中性</div>
+  <div class="tags"><span class="tag">RSI 42</span><span class="tag">费率 0.0100%</span><span class="tag">基差 -0.040%</span><span class="tag">持仓24h +3.8%</span><span class="tag">4h 60.1 / 1h 43.3 / 15m 57.2</span></div>
+  <div class="note" style="margin-top:7px">理由：微观结构：盘口失衡 +0.12｜主动买盘 16%｜大单流 -0.69｜跨所基差 -0.015%；资金费率：资金费率中性</div>
   <div class="note" style="color:#ff9f6b">风险：暂无极端风险因子</div>
   <div class="plan"><div class="dir mute">观望</div><div class="note">等待关键位突破：</div></div>
   <div class="levels">支撑 459 · 压力 476.2</div>
-  <details class="sm2" style="margin-top:6px"><summary>查看完整信号依据 / 风险 / 失效条件</summary><div style="margin-top:4px">为什么推：微观结构：盘口失衡 +0.48｜主动买盘 17%｜大单流 -0.66｜跨所基差 +0.024%；资金费率：资金费率中性；量能：缩量上涨；MACD：MACD 绿柱/零轴下，动能增强</div><div>风险因子：暂无极端风险因子</div><div>失效条件：</div><div>模型：规则分 52.7 → 综合分 52.7｜周期 4小时~2个交易日｜仓位缩放 ×1.00</div></details>
+  <details class="sm2" style="margin-top:6px"><summary>查看完整信号依据 / 风险 / 失效条件</summary><div style="margin-top:4px">为什么推：微观结构：盘口失衡 +0.12｜主动买盘 16%｜大单流 -0.69｜跨所基差 -0.015%；资金费率：资金费率中性；量能：缩量上涨；MACD：MACD 绿柱/零轴下，动能增强</div><div>风险因子：暂无极端风险因子</div><div>失效条件：</div><div>模型：规则分 52.7 → 综合分 52.7｜周期 4小时~2个交易日｜仓位缩放 ×1.00</div></details>
 </section>
 <section class="card" style="border-top:3px solid #ff9f6b">
   <div class="top"><div class="sym">XRP/USDT</div>
     <div class="score" style="color:#ff9f6b">39.1<small>分</small></div></div>
   <div class="label" style="background:#ff9f6b22;color:#ff9f6b">看空</div>
   <div class="tags"><span class="tag" style="color:#58a6ff;border:1px solid #58a6ff">P2 预警/关注</span>
-    <span class="tag">置信度 69.3（中）</span><span class="tag">周期 4小时~2个交易日</span><span class="tag" style="color:#8b949e">拥挤度 59（中性）</span><span class="tag" style="color:#ea3943">微观：盘口 -0.68｜主买 25%｜基差 +0.000%</span></div>
+    <span class="tag">置信度 70.2（中）</span><span class="tag">周期 4小时~2个交易日</span><span class="tag" style="color:#8b949e">拥挤度 59（中性）</span><span class="tag" style="color:#ea3943">微观：盘口 -0.81｜主买 8%｜基差 +0.013%</span></div>
   <div class="price-row"><span class="price">0.74320</span><span style="color:#ea3943">-0.54%</span></div>
   <div class="tags"><span class="tag">RSI 41</span><span class="tag">费率 -0.0050%</span><span class="tag">基差 -0.054%</span><span class="tag">持仓24h +4.7%</span><span class="tag">4h 27.3 / 1h 33.9 / 15m 63.8</span></div>
-  <div class="note" style="margin-top:7px">理由：微观结构：盘口失衡 -0.68｜主动买盘 25%｜大单流 -0.51｜跨所基差 +0.000%；资金费率：资金费率中性</div>
+  <div class="note" style="margin-top:7px">理由：微观结构：盘口失衡 -0.81｜主动买盘 8%｜大单流 -0.88｜跨所基差 +0.013%；资金费率：资金费率中性</div>
   <div class="note" style="color:#ff9f6b">风险：暂无极端风险因子</div>
-  <div class="plan"><div class="dir">做空(合约) · 仓位 22.5%</div><div class="kv"><span>入场</span><b>0.74320</b></div><div class="kv"><span>止损</span><b>0.75120</b></div><div class="kv"><span>止盈1</span><b>0.73120</b></div><div class="kv"><span>止盈2</span><b>0.72320</b></div><div class="kv"><span>盈亏比</span><b>1.5R</b></div><div class="note">胜率 66%（规则置信度估算）｜期望 +0.66R / 扣成本 +0.51%｜ATR 0.90%</div><div class="note">失效条件：1h 收盘突破止损 0.75120，或收复 EMA20（约 0.74946）</div></div>
+  <div class="plan"><div class="dir">做空(合约) · 仓位 22.5%</div><div class="kv"><span>入场</span><b>0.74320</b></div><div class="kv"><span>止损</span><b>0.75120</b></div><div class="kv"><span>止盈1</span><b>0.73120</b></div><div class="kv"><span>止盈2</span><b>0.72320</b></div><div class="kv"><span>盈亏比</span><b>1.5R</b></div><div class="note">胜率 67%（规则置信度估算）｜期望 +0.66R / 扣成本 +0.52%｜ATR 0.90%</div><div class="note">失效条件：1h 收盘突破止损 0.75120，或收复 EMA20（约 0.74946）</div></div>
   <div class="levels">支撑 0.7322 · 压力 0.763</div>
-  <details class="sm2" style="margin-top:6px"><summary>查看完整信号依据 / 风险 / 失效条件</summary><div style="margin-top:4px">为什么推：微观结构：盘口失衡 -0.68｜主动买盘 25%｜大单流 -0.51｜跨所基差 +0.000%；资金费率：资金费率中性；量能：缩量上涨；MACD：MACD 绿柱/零轴下，动能增强</div><div>风险因子：暂无极端风险因子</div><div>失效条件：1h 收盘突破止损 0.75120，或收复 EMA20（约 0.74946）</div><div>模型：规则分 39.1 → 综合分 39.1｜周期 4小时~2个交易日｜仓位缩放 ×1.00</div></details>
+  <details class="sm2" style="margin-top:6px"><summary>查看完整信号依据 / 风险 / 失效条件</summary><div style="margin-top:4px">为什么推：微观结构：盘口失衡 -0.81｜主动买盘 8%｜大单流 -0.88｜跨所基差 +0.013%；资金费率：资金费率中性；量能：缩量上涨；MACD：MACD 绿柱/零轴下，动能增强</div><div>风险因子：暂无极端风险因子</div><div>失效条件：1h 收盘突破止损 0.75120，或收复 EMA20（约 0.74946）</div><div>模型：规则分 39.1 → 综合分 39.1｜周期 4小时~2个交易日｜仓位缩放 ×1.00</div></details>
 </section>
 <section class="card" style="border-top:3px solid #ff9f6b">
   <div class="top"><div class="sym">DOGE/USDT</div>
     <div class="score" style="color:#ff9f6b">39.8<small>分</small></div></div>
   <div class="label" style="background:#ff9f6b22;color:#ff9f6b">看空</div>
   <div class="tags"><span class="tag" style="color:#58a6ff;border:1px solid #58a6ff">P2 预警/关注</span>
-    <span class="tag">置信度 69.1（中）</span><span class="tag">周期 4小时~2个交易日</span><span class="tag" style="color:#ea3943">拥挤度 75（多头拥挤）</span><span class="tag" style="color:#9aa4b2">微观：盘口 +0.18｜主买 47%｜基差 -0.022%</span></div>
+    <span class="tag">置信度 69.7（中）</span><span class="tag">周期 4小时~2个交易日</span><span class="tag" style="color:#ea3943">拥挤度 73（多头拥挤）</span><span class="tag" style="color:#9aa4b2">微观：盘口 -0.12｜主买 48%｜基差 +0.022%</span></div>
   <div class="price-row"><span class="price">0.04620</span><span style="color:#16c784">+0.48%</span></div>
-  <div class="tags"><span class="tag">RSI 37</span><span class="tag">费率 0.0041%</span><span class="tag">基差 -0.058%</span><span class="tag">持仓24h +5.6%</span><span class="tag">4h 38.6 / 1h 33.9 / 15m 50.8</span></div>
-  <div class="note" style="margin-top:7px">理由：微观结构：盘口失衡 +0.18｜主动买盘 47%｜大单流 -0.00｜跨所基差 -0.022%；资金费率：资金费率中性</div>
+  <div class="tags"><span class="tag">RSI 37</span><span class="tag">费率 0.0041%</span><span class="tag">基差 -0.069%</span><span class="tag">持仓24h +5.6%</span><span class="tag">4h 38.6 / 1h 33.9 / 15m 50.8</span></div>
+  <div class="note" style="margin-top:7px">理由：微观结构：盘口失衡 -0.12｜主动买盘 48%｜大单流 +0.02｜跨所基差 +0.022%；资金费率：资金费率中性</div>
   <div class="note" style="color:#ff9f6b">风险：组合风控：相关性组[alt]上限 40%；组合总仓位上限 30%；暂无极端风险因子</div>
-  <div class="plan"><div class="dir">做空(合约) · 仓位 7.5%</div><div class="kv"><span>入场</span><b>0.04620</b></div><div class="kv"><span>止损</span><b>0.04675</b></div><div class="kv"><span>止盈1</span><b>0.04537</b></div><div class="kv"><span>止盈2</span><b>0.04481</b></div><div class="kv"><span>盈亏比</span><b>1.5R</b></div><div class="note">胜率 66%（规则置信度估算）｜期望 +0.66R / 扣成本 +0.58%｜ATR 1.00%</div><div class="note">失效条件：1h 收盘突破止损 0.04675，或收复 EMA20（约 0.04686）</div></div>
+  <div class="plan"><div class="dir">做空(合约) · 仓位 7.5%</div><div class="kv"><span>入场</span><b>0.04620</b></div><div class="kv"><span>止损</span><b>0.04675</b></div><div class="kv"><span>止盈1</span><b>0.04537</b></div><div class="kv"><span>止盈2</span><b>0.04481</b></div><div class="kv"><span>盈亏比</span><b>1.5R</b></div><div class="note">胜率 66%（规则置信度估算）｜期望 +0.66R / 扣成本 +0.59%｜ATR 1.00%</div><div class="note">失效条件：1h 收盘突破止损 0.04675，或收复 EMA20（约 0.04686）</div></div>
   <div class="levels">支撑 0.04578 · 压力 0.04819</div>
-  <details class="sm2" style="margin-top:6px"><summary>查看完整信号依据 / 风险 / 失效条件</summary><div style="margin-top:4px">为什么推：微观结构：盘口失衡 +0.18｜主动买盘 47%｜大单流 -0.00｜跨所基差 -0.022%；资金费率：资金费率中性；量能：缩量上涨；MACD：MACD 绿柱/零轴下，动能增强</div><div>风险因子：组合风控：相关性组[alt]上限 40%；组合总仓位上限 30%；暂无极端风险因子</div><div>失效条件：1h 收盘突破止损 0.04675，或收复 EMA20（约 0.04686）</div><div>模型：规则分 39.8 → 综合分 39.8｜周期 4小时~2个交易日｜仓位缩放 ×0.33</div></details>
+  <details class="sm2" style="margin-top:6px"><summary>查看完整信号依据 / 风险 / 失效条件</summary><div style="margin-top:4px">为什么推：微观结构：盘口失衡 -0.12｜主动买盘 48%｜大单流 +0.02｜跨所基差 +0.022%；资金费率：资金费率中性；量能：缩量上涨；MACD：MACD 绿柱/零轴下，动能增强</div><div>风险因子：组合风控：相关性组[alt]上限 40%；组合总仓位上限 30%；暂无极端风险因子</div><div>失效条件：1h 收盘突破止损 0.04675，或收复 EMA20（约 0.04686）</div><div>模型：规则分 39.8 → 综合分 39.8｜周期 4小时~2个交易日｜仓位缩放 ×0.33</div></details>
 </section>
 </div>
 <div class="legend">评分区间：≥72 强烈看多 · 60~72 看多 · 40~60 中性 · 28~40 看空 · ≤28 强烈看空<br>参考位来自近 10 根 1h K 线；计划按账户 10000 USDT、单笔风险 1.0% 测算。<br>第二阶段：六因子权重按最新因子 IC 自适应融合；衍生品拥挤度（资金费率/基差/持仓量/多空比）修正置信度；风险面板给出仓位上限参考。</div>
