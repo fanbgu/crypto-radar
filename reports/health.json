@@ -2,26 +2,26 @@
   "cn": {
     "market": "cn",
     "status": "degraded",
-    "ts": "2026-12-31 13:08:50",
+    "ts": "2026-12-31 13:17:47",
     "count": 14,
     "failures": 0,
-    "consecutive_failures": 1,
+    "consecutive_failures": 2,
     "degraded": true,
-    "note": "板块使用缓存；个股榜使用新浪备用源；大盘资金流缺失",
+    "note": "个股榜使用新浪备用源",
     "latency_sec": 35.2,
     "last_ok_ts": "2026-12-31 13:01:31",
     "extra": {
       "sources": [
         "东方财富指数/板块",
         "sina",
-        "ETF降级",
+        "ETF",
         "融资"
       ],
-      "board_cache_ts": "2026-12-31 13:01:02",
+      "board_cache_ts": null,
       "guard_total_pct": 0.0
     }
   },
-  "updated_at": "2026-12-31 13:18:20",
+  "updated_at": "2026-12-31 13:17:47",
   "crypto": {
     "market": "crypto",
     "status": "ok",
