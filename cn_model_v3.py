@@ -78,6 +78,136 @@ def _metrics_for_pred(oos, pred_col, topn=10):
     }
 
 
+def _gate_review(oos, state_metrics, ev, topn, thresholds, good_folds, folds_total, ts):
+    """A股晋级门槛分层复核（仅诊断，不改变晋级判定）。
+
+    拆解 risk_on 日 TopN 组合的收益/回撤来源，并对比不同选股数量、仓位缩放与
+    回撤降仓规则下的样本外表现，回答“门槛拒绝是模型没 alpha，还是 Top10 集中持仓
+    的满仓日频换手回撤天然超限”这一问题。
+    """
+    out = {"ts": ts, "topn": topn, "thresholds": thresholds, "gate_check": {},
+           "regimes": {}, "topn_sweep": {}, "overlays": {}, "drawdown": {}}
+    sm = state_metrics or {}
+    checks = {
+        "top10_excess": (float(sm.get("top10_excess", 0) or 0), ">=", float(thresholds.get("min_top_excess", 0.10))),
+        "top10_net": (float(sm.get("top10_net", 0) or 0), ">", float(thresholds.get("min_top_net", 0.0))),
+        "top10_win": (float(sm.get("top10_win", 0) or 0), ">=", float(thresholds.get("min_top_win", 0.45))),
+        "max_dd": (float(sm.get("max_dd", 0) or 0), "<=", float(thresholds.get("max_top_dd", 12.0))),
+        "good_folds": (int(good_folds), ">=", int(thresholds.get("min_good_folds", 2))),
+    }
+    for k, (actual, op, thr) in checks.items():
+        ok = {"<=": actual <= thr, ">=": actual >= thr, ">": actual > thr}.get(op, False)
+        out["gate_check"][k] = {"actual": actual, "op": op, "threshold": thr, "pass": bool(ok)}
+    out["failed_criteria"] = [k for k, v in out["gate_check"].items() if not v["pass"]]
+
+    def _daily(sub, n):
+        rows = []
+        for d, g in sub.groupby("date"):
+            if len(g) < 3:
+                continue
+            g = g.sort_values("score_selected", ascending=False)
+            top = g.head(n)
+            tr = pd.to_numeric(top["r_net"], errors="coerce").dropna()
+            if not len(tr):
+                continue
+            ex = pd.to_numeric(top["r_ex"], errors="coerce").dropna()
+            score = pd.to_numeric(g["mkt_regime_score"], errors="coerce").mean() if "mkt_regime_score" in g.columns else np.nan
+            rows.append({"date": int(d), "net": float(tr.mean()),
+                         "excess": float(ex.mean()) if len(ex) else 0.0,
+                         "score": float(score) if pd.notna(score) else 0.0})
+        return pd.DataFrame(rows).sort_values("date").reset_index(drop=True)
+
+    def _dd_stats(rets, dates=None):
+        r = np.asarray(rets, dtype=float)
+        if not len(r):
+            return {}
+        eq = np.cumprod(1.0 + r / 100.0)
+        peak = np.maximum.accumulate(eq)
+        dd = 1.0 - eq / np.maximum(peak, 1e-12)
+        i = int(np.argmax(dd))
+        k = int(np.max(np.where(eq[:i + 1] >= peak[i] - 1e-9)[0])) if i > 0 else 0
+        res = {"max_dd_pct": round(float(dd[i] * 100.0), 3), "peak_idx": k, "trough_idx": i,
+               "episode_days": int(i - k + 1),
+               "recovered": bool((eq[i:] >= peak[i] - 1e-9).any()),
+               "total_return_pct": round(float((eq[-1] - 1.0) * 100.0), 3),
+               "mean_net_pct": round(float(r.mean()), 4)}
+        if dates is not None and len(dates):
+            res["peak_date"] = int(dates[k])
+            res["trough_date"] = int(dates[i])
+        return res
+
+    # 1) 分市场状态：TopN 表现
+    for rc, name in ((2, "risk_on"), (1, "neutral"), (0, "risk_off")):
+        sub = oos[oos["mkt_regime_code"] == rc]
+        if len(sub) == 0:
+            out["regimes"][name] = {"rows": 0}
+            continue
+        m = _metrics_for_pred(sub, "score_selected", topn)
+        out["regimes"][name] = {"rows": int(len(sub)), "days": int(m.get("oos_days", 0)),
+                                "top10_net": m.get("top10_net"), "top10_excess": m.get("top10_excess"),
+                                "top10_win": m.get("top10_win"), "max_dd": m.get("max_dd"),
+                                "rank_ic": m.get("rank_ic"), "base_net": m.get("base_net")}
+
+    risk_on = oos[oos["mkt_regime_code"] == 2]
+    if len(risk_on) == 0:
+        return out
+
+    # 2) TopN 数量敏感性（risk_on 日）
+    for n in (5, topn, 20):
+        m = _metrics_for_pred(risk_on, "score_selected", n)
+        out["topn_sweep"][f"top{n}"] = {"top10_net": m.get("top10_net"), "top10_excess": m.get("top10_excess"),
+                                        "top10_win": m.get("top10_win"), "max_dd": m.get("max_dd"),
+                                        "rank_ic": m.get("rank_ic"), "days": m.get("oos_days")}
+
+    # 3) risk_on 日 TopN 的日度收益与回撤拆解
+    daily = _daily(risk_on, topn)
+    if len(daily) == 0:
+        return out
+    rets = daily["net"].to_numpy(dtype=float)
+    dates = daily["date"].to_numpy()
+    dd = _dd_stats(rets, dates)
+    worst = daily.nsmallest(5, "net")[["date", "net", "score"]].to_dict("records")
+    best = daily.nlargest(5, "net")[["date", "net", "score"]].to_dict("records")
+    ep = None
+    if dd.get("peak_idx") is not None:
+        seg = daily.iloc[dd["peak_idx"]:dd["trough_idx"] + 1]
+        ep = {"start": int(seg["date"].iloc[0]), "end": int(seg["date"].iloc[-1]),
+              "days": int(len(seg)), "cum_net_pct": round(float((np.prod(1.0 + seg["net"].to_numpy() / 100.0) - 1.0) * 100.0), 3),
+              "worst_day_net": round(float(seg["net"].min()), 3),
+              "mean_score": round(float(seg["score"].mean()), 1)}
+    out["drawdown"] = {"risk_on_dd": dd, "episode": ep, "worst_days": worst, "best_days": best,
+                       "daily_stats": {"days": int(len(daily)), "mean_net": round(float(rets.mean()), 4),
+                                       "std_net": round(float(rets.std(ddof=1)), 4) if len(rets) > 1 else 0.0,
+                                       "win_days": round(float((rets > 0).mean()), 4),
+                                       "down_days_ge_3pct": int((rets <= -3.0).sum())}}
+
+    # 4) 仓位缩放与回撤降仓规则（只作用于 risk_on 日的 TopN 组合，其余日子空仓）
+    def _overlay(rule):
+        eq, peak, applied = 1.0, 1.0, []
+        for r in rets:
+            exp = float(rule((1.0 - eq / max(peak, 1e-12)) * 100.0))
+            rr = exp * float(r)
+            eq *= 1.0 + rr / 100.0
+            peak = max(peak, eq)
+            applied.append(rr)
+        arr = np.asarray(applied, dtype=float)
+        eqc = np.cumprod(1.0 + arr / 100.0)
+        pk = np.maximum.accumulate(eqc)
+        mdd = float(np.max(1.0 - eqc / np.maximum(pk, 1e-12)) * 100.0) if len(eqc) else 0.0
+        return {"mean_net_pct": round(float(arr.mean()), 4), "max_dd_pct": round(mdd, 3),
+                "total_return_pct": round(float((eqc[-1] - 1.0) * 100.0), 3) if len(eqc) else 0.0}
+
+    out["overlays"] = {
+        "risk_on_full": _overlay(lambda dd: 1.0),
+        "risk_on_half": _overlay(lambda dd: 0.5),
+        "dd_guard_3pct_half": _overlay(lambda dd: 0.5 if dd >= 3.0 else 1.0),
+        "dd_guard_3pct_half_6pct_quarter": _overlay(lambda dd: 0.25 if dd >= 6.0 else (0.5 if dd >= 3.0 else 1.0)),
+    }
+    out["all_days_selected"] = {k: (ev.get("selected") or {}).get(k) for k in
+                                ("top10_net", "top10_excess", "top10_win", "max_dd", "rank_ic", "oos_days")}
+    return out
+
+
 def _fit_pair(tr, feats, params, meta_params, rounds, meta_rounds, n_bag=1):
     import lightgbm as lgb
     from radar_ml import BagModel
@@ -496,6 +626,20 @@ def run_cn_ml(cfg, snapshot=None):
                 f["selected_scope"] = "risk_on" if use is on else "all"
         if efold["top10_excess"] > 0:
             good_folds += 1
+    # ---- 晋级门槛分层复核（诊断用，不改变门槛与晋级判定） ----
+    try:
+        gate_review = _gate_review(
+            oos, state_metrics, ev, topn,
+            {"min_top_excess": min_top_excess, "min_top_win": min_top_win, "min_top_net": min_top_net,
+             "max_top_dd": max_top_dd, "min_good_folds": min_good_folds},
+            good_folds, len(folds_report), ts)
+        (BASE / "reports" / "cn_gate_review.json").write_text(
+            json.dumps(gate_review, ensure_ascii=False, indent=2), encoding="utf-8")
+        print(f"[cn-ml] 门槛复核：未过项 {gate_review.get('failed_criteria')} "
+              f"risk_on满仓回撤 {((gate_review.get('overlays') or {}).get('risk_on_full') or {}).get('max_dd_pct')}% "
+              f"半仓 {((gate_review.get('overlays') or {}).get('risk_on_half') or {}).get('max_dd_pct')}%", file=sys.stderr)
+    except Exception as e:
+        print(f"[cn-ml] 门槛分层复核失败: {e}", file=sys.stderr)
     # 概率校准（元标签输出）+ P1 校准评估：Brier / ECE（校准前后）
     knots = radar_ml.fit_isotonic(oos["pred_meta_sel"].to_numpy(), oos["y_ex"].to_numpy())
     oos["prob_cal"] = radar_ml.apply_isotonic(oos["pred_meta_sel"].to_numpy(), knots)

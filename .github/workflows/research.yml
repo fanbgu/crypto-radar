@@ -43,6 +43,10 @@ jobs:
       - name: A股模型 v3 全市场滚动训练（三重障碍/元标签/状态专家）
         run: python cnradar.py --ml
 
+      - name: 加密微观因子消融实验（含/不含微观特征，仅诊断不晋级）
+        continue-on-error: true
+        run: python ablate_crypto_micro.py
+
       - name: 组合级回测（并发/仓位约束/成本敏感性）
         run: python radar_portfolio.py --market both
 
