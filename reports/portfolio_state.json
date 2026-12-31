@@ -20,7 +20,7 @@
       "streak_breach": false,
       "cooldown_hours": 24.0,
       "reasons": [],
-      "updated_at": "2026-12-31 14:58:09"
+      "updated_at": "2026-12-31 15:04:16"
     },
     "paused": false,
     "risk_scale": 1.0,
@@ -29,11 +29,11 @@
     "group_positions": {},
     "dropped": [],
     "capped": [],
-    "updated_at": "2026-12-31 14:58:09",
+    "updated_at": "2026-12-31 15:04:16",
     "sector_positions": {},
     "sector_counts": {}
   },
-  "updated_at": "2026-12-31 15:03:53",
+  "updated_at": "2026-12-31 15:04:16",
   "crypto": {
     "enabled": true,
     "market": "crypto",
