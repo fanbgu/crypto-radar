@@ -33,7 +33,7 @@
     "sector_positions": {},
     "sector_counts": {}
   },
-  "updated_at": "2026-12-31 23:57:49",
+  "updated_at": "2027-01-01 00:00:21",
   "crypto": {
     "enabled": true,
     "market": "crypto",
@@ -44,31 +44,40 @@
       "window": 10,
       "equity": 88.18,
       "max_drawdown_pct": -11.82,
-      "daily_pnl_pct": -11.27,
-      "daily_closed": 9,
-      "daily_loss_breach": true,
+      "daily_pnl_pct": 0.0,
+      "daily_closed": 0,
+      "daily_loss_breach": false,
       "max_daily_loss_pct": 3.0,
       "consecutive_losses": 10,
-      "paused": true,
-      "risk_scale": 0.0,
+      "paused": false,
+      "risk_scale": 0.5,
       "dd_breach": true,
       "streak_breach": true,
       "cooldown_hours": 12.0,
       "reasons": [
-        "当日已平仓累计 -11.27%，触及日内亏损上限 -3.0%，今日停止开新仓",
         "滚动回撤 -11.82% 触及阈值 -8.0%",
-        "连亏 10 笔达到上限"
+        "连亏 10 笔达到上限",
+        "风控冷却期已过，但风险状态未解除：仓位自动减半"
       ],
-      "updated_at": "2026-12-31 23:57:49"
+      "updated_at": "2027-01-01 00:00:21"
     },
-    "paused": true,
-    "risk_scale": 0.0,
+    "paused": false,
+    "risk_scale": 0.5,
     "max_total_position_pct": 60.0,
-    "total_position_pct": 0.0,
-    "group_positions": {},
+    "total_position_pct": 30.0,
+    "group_positions": {
+      "alt": 30.0
+    },
     "dropped": [],
-    "capped": [],
-    "updated_at": "2026-12-31 23:57:49",
+    "capped": [
+      {
+        "symbol": "DOGE/USDT",
+        "from": 22.5,
+        "to": 7.5,
+        "reason": "相关性组[alt]上限 40%；组合总仓位上限 30%"
+      }
+    ],
+    "updated_at": "2027-01-01 00:00:21",
     "correlation": {
       "window": 48,
       "avg_corr": 0.87,
@@ -137,6 +146,8 @@
       ],
       "updated_at": "2026-12-31 20:02:37",
       "source": "gate-spot-1h"
-    }
+    },
+    "sector_positions": {},
+    "sector_counts": {}
   }
 }
