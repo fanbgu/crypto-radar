@@ -1536,8 +1536,9 @@
         },
         "1d": {
           "hours": 24,
-          "ret": null,
-          "done": false
+          "ret": 4.43,
+          "done": true,
+          "evaluated_at": "2026-12-31T16:01:15.699595+08:00"
         }
       },
       "horizon": "4小时~2个交易日",
