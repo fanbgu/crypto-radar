@@ -492,7 +492,7 @@
       "regime": "震荡/分化",
       "sector": "crypto",
       "tags": [
-        "微观结构：盘口失衡 -0.80｜主动买盘 18%｜大单流 -0.64｜跨所基差 +0.000%",
+        "微观结构：盘口失衡 -0.78｜主动买盘 17%｜大单流 -0.67｜跨所基差 +0.000%",
         "资金费率：资金费率为负，空头略拥挤",
         "量能：缩量回调"
       ],
@@ -503,7 +503,7 @@
       "is_candidate": true,
       "status": "open",
       "first_ts": "2027-01-01 00:02:16",
-      "last_ts": "2027-01-01 01:36:32",
+      "last_ts": "2027-01-01 01:38:31",
       "first_price": 0.7436,
       "best_score": 37.3,
       "max_favorable_pct": 0.0,
@@ -521,21 +521,21 @@
       "symbol": "DOGE/USDT",
       "name": "DOGE/USDT",
       "direction": -1,
-      "price": 0.04596,
-      "entry": 0.04596,
-      "stop": 0.046579,
-      "tp1": 0.045031,
-      "tp2": 0.044411,
+      "price": 0.046,
+      "entry": 0.046,
+      "stop": 0.046619,
+      "tp1": 0.045071,
+      "tp2": 0.044451,
       "score": 38.7,
       "rule_score": 38.7,
-      "confidence": 75.4,
+      "confidence": 77.2,
       "ml_prob": null,
       "meta_prob": null,
       "level": "P2",
       "regime": "震荡/分化",
       "sector": "crypto",
       "tags": [
-        "微观结构：盘口失衡 +0.20｜主动买盘 68%｜大单流 +0.36｜跨所基差 +0.000%",
+        "微观结构：盘口失衡 -0.19｜主动买盘 42%｜大单流 -0.16｜跨所基差 -0.043%",
         "资金费率：资金费率中性",
         "量能：缩量回调"
       ],
@@ -546,7 +546,7 @@
       "is_candidate": true,
       "status": "open",
       "first_ts": "2027-01-01 00:07:18",
-      "last_ts": "2027-01-01 01:36:32",
+      "last_ts": "2027-01-01 01:38:31",
       "first_price": 0.0463,
       "best_score": 39.6,
       "max_favorable_pct": 0.0,
@@ -558,7 +558,7 @@
       "closed_at": null
     }
   ],
-  "updated_at": "2027-01-01 01:36:32",
+  "updated_at": "2027-01-01 01:38:31",
   "meta": {
     "source": "radar.cmd_notify"
   }
