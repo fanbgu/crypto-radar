@@ -353,6 +353,18 @@
           "news": 50.0
         }
       },
+      "600571": {
+        "name": "信雅达",
+        "price": 12.79,
+        "factors": {
+          "capital": 69.6,
+          "momentum": 99.7,
+          "volume": 50.0,
+          "sector": 0.0,
+          "technical": 80.0,
+          "news": 50.0
+        }
+      },
       "688435": {
         "name": "英方软件",
         "price": 45.6,
@@ -365,40 +377,40 @@
           "news": 50.0
         }
       },
-      "000888": {
-        "name": "峨眉山Ａ",
-        "price": 22.4,
+      "000020": {
+        "name": "深华发Ａ",
+        "price": 10.62,
         "factors": {
-          "capital": 73.5,
-          "momentum": 40.4,
+          "capital": 63.9,
+          "momentum": 100.0,
           "volume": 50.0,
           "sector": 0.0,
           "technical": 80.0,
           "news": 50.0
         }
       },
-      "000020": {
-        "name": "深华发Ａ",
-        "price": 10.48,
+      "002212": {
+        "name": "天融信",
+        "price": 11.14,
         "factors": {
-          "capital": 63.9,
-          "momentum": 86.0,
+          "capital": 99.2,
+          "momentum": 68.1,
           "volume": 50.0,
           "sector": 0.0,
-          "technical": 60.0,
+          "technical": 20.0,
           "news": 50.0
         }
       },
-      "603906": {
-        "name": "龙蟠科技",
-        "price": 17.37,
+      "000729": {
+        "name": "燕京啤酒",
+        "price": 13.66,
         "factors": {
-          "capital": 72.7,
-          "momentum": 18.8,
-          "volume": 50.0,
+          "capital": 62.9,
+          "momentum": 81.5,
+          "volume": 25.0,
           "sector": 0.0,
           "technical": 100.0,
-          "news": 66.0
+          "news": 74.0
         }
       },
       "603138": {
@@ -407,21 +419,57 @@
         "factors": {
           "capital": 44.7,
           "momentum": 99.8,
-          "volume": 25.0,
+          "volume": 50.0,
           "sector": 0.0,
           "technical": 100.0,
           "news": 50.0
         }
       },
-      "002212": {
-        "name": "天融信",
-        "price": 10.8,
+      "600241": {
+        "name": "时代万恒",
+        "price": 8.2,
         "factors": {
-          "capital": 99.2,
-          "momentum": 35.5,
+          "capital": 69.4,
+          "momentum": 74.7,
           "volume": 50.0,
           "sector": 0.0,
-          "technical": 20.0,
+          "technical": 80.0,
+          "news": 50.0
+        }
+      },
+      "000888": {
+        "name": "峨眉山Ａ",
+        "price": 22.51,
+        "factors": {
+          "capital": 73.5,
+          "momentum": 45.5,
+          "volume": 50.0,
+          "sector": 0.0,
+          "technical": 80.0,
+          "news": 50.0
+        }
+      },
+      "688031": {
+        "name": "星环科技",
+        "price": 63.79,
+        "factors": {
+          "capital": 66.1,
+          "momentum": 73.7,
+          "volume": 50.0,
+          "sector": 0.0,
+          "technical": 60.0,
+          "news": 50.0
+        }
+      },
+      "300768": {
+        "name": "迪普科技",
+        "price": 23.71,
+        "factors": {
+          "capital": 63.3,
+          "momentum": 66.1,
+          "volume": 50.0,
+          "sector": 0.0,
+          "technical": 60.0,
           "news": 50.0
         }
       },
@@ -437,30 +485,6 @@
           "news": 38.0
         }
       },
-      "600571": {
-        "name": "信雅达",
-        "price": 12.79,
-        "factors": {
-          "capital": 69.6,
-          "momentum": 99.7,
-          "volume": 25.0,
-          "sector": 0.0,
-          "technical": 20.0,
-          "news": 50.0
-        }
-      },
-      "000729": {
-        "name": "燕京啤酒",
-        "price": 13.79,
-        "factors": {
-          "capital": 62.9,
-          "momentum": 91.8,
-          "volume": 25.0,
-          "sector": 0.0,
-          "technical": 20.0,
-          "news": 74.0
-        }
-      },
       "000890": {
         "name": "法尔胜",
         "price": 3.84,
@@ -473,36 +497,12 @@
           "news": 50.0
         }
       },
-      "600241": {
-        "name": "时代万恒",
-        "price": 8.06,
-        "factors": {
-          "capital": 69.4,
-          "momentum": 56.4,
-          "volume": 50.0,
-          "sector": 0.0,
-          "technical": 20.0,
-          "news": 50.0
-        }
-      },
-      "605133": {
-        "name": "嵘泰股份",
-        "price": 24.28,
-        "factors": {
-          "capital": 62.9,
-          "momentum": 67.7,
-          "volume": 25.0,
-          "sector": 0.0,
-          "technical": 40.0,
-          "news": 58.0
-        }
-      },
       "000938": {
         "name": "紫光股份",
-        "price": 26.73,
+        "price": 27.0,
         "factors": {
           "capital": 73.1,
-          "momentum": 54.0,
+          "momentum": 64.7,
           "volume": 25.0,
           "sector": 0.0,
           "technical": 20.0,
