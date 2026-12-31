@@ -26,3 +26,4 @@
 {"ts": "2026-12-31 13:48:14", "symbol": "MARKET", "name": "盘中资金雷达", "decision": "进入推送队列", "reason": "资金摘要到期/触发，候选 0 只", "score": 70.5, "level": "强势（偏多）", "pushed": true}
 {"ts": "2026-12-31 14:16:04", "symbol": "MARKET", "name": "盘中资金雷达", "decision": "进入推送队列", "reason": "资金摘要到期/触发，候选 0 只", "score": 84.1, "level": "强势（偏多）", "pushed": true}
 {"ts": "2026-12-31 14:30:59", "symbol": "MARKET", "name": "盘中资金雷达", "decision": "进入推送队列", "reason": "资金摘要到期/触发，候选 0 只", "score": 75.5, "level": "强势（偏多）", "pushed": true}
+{"ts": "2026-12-31 14:55:15", "symbol": "MARKET", "name": "盘中资金雷达", "decision": "进入推送队列", "reason": "资金摘要到期/触发，候选 0 只", "score": 71.9, "level": "强势（偏多）", "pushed": true}
