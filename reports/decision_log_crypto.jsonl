@@ -39,3 +39,5 @@
 {"ts": "2026-12-31 16:10:26", "symbol": "ETH/USDT", "name": "ETH/USDT", "decision": "风控拦截", "reason": "组合风控/仓位限制", "score": 74.5, "level": "P3", "pushed": false}
 {"ts": "2026-12-31 16:10:26", "symbol": "SOL/USDT", "name": "SOL/USDT", "decision": "风控拦截", "reason": "组合风控/仓位限制", "score": 72.8, "level": "P3", "pushed": false}
 {"ts": "2026-12-31 16:10:26", "symbol": "BNB/USDT", "name": "BNB/USDT", "decision": "风控拦截", "reason": "组合风控/仓位限制", "score": 74.5, "level": "P3", "pushed": false}
+{"ts": "2026-12-31 21:10:27", "symbol": "XRP/USDT", "name": "XRP/USDT", "decision": "风控拦截", "reason": "组合风控/仓位限制", "score": 67.1, "level": "P3", "pushed": false}
+{"ts": "2026-12-31 21:10:27", "symbol": "DOGE/USDT", "name": "DOGE/USDT", "decision": "风控拦截", "reason": "组合风控/仓位限制", "score": 79.8, "level": "P3", "pushed": false}
