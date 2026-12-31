@@ -485,14 +485,14 @@
       "tp2": 0.719666,
       "score": 35.0,
       "rule_score": 35.0,
-      "confidence": 73.3,
+      "confidence": 73.4,
       "ml_prob": null,
       "meta_prob": null,
       "level": "P2",
       "regime": "震荡/分化",
       "sector": "crypto",
       "tags": [
-        "微观结构：盘口失衡 +0.67｜主动买盘 89%｜大单流 +0.80｜跨所基差 +0.000%",
+        "微观结构：盘口失衡 +0.64｜主动买盘 86%｜大单流 +0.80｜跨所基差 +0.013%",
         "资金费率：资金费率中性",
         "量能：缩量回调"
       ],
@@ -503,7 +503,7 @@
       "is_candidate": true,
       "status": "open",
       "first_ts": "2027-01-01 00:02:16",
-      "last_ts": "2027-01-01 00:23:22",
+      "last_ts": "2027-01-01 00:25:24",
       "first_price": 0.7436,
       "best_score": 35.2,
       "max_favorable_pct": 0.0,
@@ -521,23 +521,23 @@
       "symbol": "DOGE/USDT",
       "name": "DOGE/USDT",
       "direction": -1,
-      "price": 0.04636,
-      "entry": 0.04636,
-      "stop": 0.046974,
-      "tp1": 0.04544,
-      "tp2": 0.044826,
-      "score": 38.4,
-      "rule_score": 38.4,
-      "confidence": 75.5,
+      "price": 0.04631,
+      "entry": 0.04631,
+      "stop": 0.046924,
+      "tp1": 0.04539,
+      "tp2": 0.044776,
+      "score": 37.3,
+      "rule_score": 37.3,
+      "confidence": 76.1,
       "ml_prob": null,
       "meta_prob": null,
       "level": "P2",
       "regime": "震荡/分化",
       "sector": "crypto",
       "tags": [
-        "微观结构：盘口失衡 -0.17｜主动买盘 89%｜大单流 +0.80｜跨所基差 -0.022%",
+        "微观结构：盘口失衡 +0.21｜主动买盘 74%｜大单流 +0.51｜跨所基差 -0.022%",
         "资金费率：资金费率中性",
-        "量能：缩量回调"
+        "布林：触及下轨，超卖区"
       ],
       "cost_pct": 0.2,
       "max_hold_days": 2.0,
@@ -546,7 +546,7 @@
       "is_candidate": true,
       "status": "open",
       "first_ts": "2027-01-01 00:07:18",
-      "last_ts": "2027-01-01 00:23:22",
+      "last_ts": "2027-01-01 00:25:24",
       "first_price": 0.0463,
       "best_score": 39.6,
       "max_favorable_pct": 0.0,
@@ -558,7 +558,7 @@
       "closed_at": null
     }
   ],
-  "updated_at": "2027-01-01 00:23:22",
+  "updated_at": "2027-01-01 00:25:24",
   "meta": {
     "source": "radar.cmd_notify"
   }
