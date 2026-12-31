@@ -1,21 +1,21 @@
 {
   "BTC/USDT": {
-    "score": 74.5,
-    "label": "强烈看多",
-    "price": 50802.1,
-    "rsi": 62.364024839600624,
-    "breakout_up": false,
-    "breakout_down": false,
-    "ts": "2026-12-31T18:30:02.219992+08:00"
-  },
-  "ETH/USDT": {
     "score": 74.2,
     "label": "强烈看多",
-    "price": 1632.44,
-    "rsi": 62.79107506605237,
+    "price": 50813.0,
+    "rsi": 62.56516424677101,
     "breakout_up": false,
     "breakout_down": false,
-    "ts": "2026-12-31T18:30:02.219992+08:00"
+    "ts": "2026-12-31T18:32:01.501784+08:00"
+  },
+  "ETH/USDT": {
+    "score": 70.5,
+    "label": "看多",
+    "price": 1631.72,
+    "rsi": 62.33958553249777,
+    "breakout_up": false,
+    "breakout_down": false,
+    "ts": "2026-12-31T18:32:01.501784+08:00"
   },
   "SOL/USDT": {
     "score": 64.4,
@@ -24,34 +24,34 @@
     "rsi": 53.006445430988876,
     "breakout_up": false,
     "breakout_down": false,
-    "ts": "2026-12-31T18:30:02.219992+08:00"
+    "ts": "2026-12-31T18:32:01.501784+08:00"
   },
   "BNB/USDT": {
-    "score": 74.5,
+    "score": 72.9,
     "label": "强烈看多",
-    "price": 473.1,
-    "rsi": 61.93827299177028,
+    "price": 472.9,
+    "rsi": 61.42515497552923,
     "breakout_up": false,
     "breakout_down": false,
-    "ts": "2026-12-31T18:30:02.219992+08:00"
+    "ts": "2026-12-31T18:32:01.501784+08:00"
   },
   "XRP/USDT": {
     "score": 46.3,
     "label": "中性",
-    "price": 0.7575,
-    "rsi": 47.551870176266554,
+    "price": 0.7574,
+    "rsi": 47.42729873535391,
     "breakout_up": false,
     "breakout_down": false,
-    "ts": "2026-12-31T18:30:02.219992+08:00"
+    "ts": "2026-12-31T18:32:01.501784+08:00"
   },
   "DOGE/USDT": {
-    "score": 68.2,
+    "score": 66.8,
     "label": "看多",
-    "price": 0.04792,
-    "rsi": 61.7857391055348,
+    "price": 0.04787,
+    "rsi": 60.656145565828595,
     "breakout_up": false,
     "breakout_down": false,
-    "ts": "2026-12-31T18:30:02.219992+08:00"
+    "ts": "2026-12-31T18:32:01.501784+08:00"
   },
   "_cooldown": {
     "BTC/USDT:alert": "2026-12-30T17:03:10.742259+08:00",
