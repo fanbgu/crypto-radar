@@ -106,8 +106,9 @@ def restore_champion(market):
     man = _manifest(market)
     if not man or not cdir.exists():
         return None
-    # 先清理挑战者留下的多模型成员/清单文件，避免恢复后仍加载挑战者模型
-    for pat in ("crypto_*.txt.bag", "crypto_*.txt.m*", "cn_*.txt.bag", "cn_*.txt.m*"):
+    # 先清理挑战者留下的多模型成员/清单文件，避免恢复后仍加载挑战者模型（仅清理本市场文件！）
+    pats = ("crypto_*.txt.bag", "crypto_*.txt.m*") if market == "crypto" else ("cn_*.txt.bag", "cn_*.txt.m*")
+    for pat in pats:
         for f in REPORTS.glob(pat):
             try:
                 f.unlink()
