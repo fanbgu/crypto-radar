@@ -470,9 +470,52 @@
       "last_update_ts": "2026-12-31 05:30:55",
       "exit_price": 59.22,
       "push_notified": true
+    },
+    {
+      "id": "crypto:2027-01-01:XRP/USDT:-1",
+      "market": "crypto",
+      "date": "2027-01-01",
+      "symbol": "XRP/USDT",
+      "name": "XRP/USDT",
+      "direction": -1,
+      "price": 0.7436,
+      "entry": 0.7436,
+      "stop": 0.751711,
+      "tp1": 0.731434,
+      "tp2": 0.723323,
+      "score": 35.2,
+      "rule_score": 35.2,
+      "confidence": 75.0,
+      "ml_prob": null,
+      "meta_prob": null,
+      "level": "P2",
+      "regime": "震荡/分化",
+      "sector": "crypto",
+      "tags": [
+        "微观结构：盘口失衡 +0.60｜主动买盘 48%｜大单流 -0.03｜跨所基差 +0.040%",
+        "资金费率：资金费率为负，空头略拥挤",
+        "量能：缩量回调"
+      ],
+      "cost_pct": 0.2,
+      "max_hold_days": 2.0,
+      "horizon": "4小时~2个交易日",
+      "model_version": "rule",
+      "is_candidate": true,
+      "status": "open",
+      "first_ts": "2027-01-01 00:02:16",
+      "last_ts": "2027-01-01 00:02:16",
+      "first_price": 0.7436,
+      "best_score": 35.2,
+      "max_favorable_pct": 0.0,
+      "max_adverse_pct": 0.0,
+      "outcome_ret_pct": null,
+      "outcome_net_pct": null,
+      "win": null,
+      "exit_reason": null,
+      "closed_at": null
     }
   ],
-  "updated_at": "2026-12-31 23:58:59",
+  "updated_at": "2027-01-01 00:02:16",
   "meta": {
     "source": "radar.cmd_notify"
   }

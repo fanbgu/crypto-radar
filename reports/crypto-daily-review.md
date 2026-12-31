@@ -1,31 +1,23 @@
-# CryptoRadar 加密每日 AI 复盘 · 2026-12-31
+# CryptoRadar 加密每日 AI 复盘 · 2027-01-01
 
-- 生成时间：2026-12-31 00:03:37（北京时间）
+- 生成时间：2027-01-01 00:03:14（北京时间）
 - 来源：大模型
 
-**一、市场与信号**
-6 个币种中仅 BTC（68.1）、ETH（65.6）偏多，均为 P3 观察、策略观望；SOL（57.9）、BNB（52.0）、DOGE（46.1）中性、置信度 50，无方向优势。XRP 是唯一偏空（37.2），P2 预警、RSI39、合约做空，但 ML 偏涨 42%，信号内部矛盾，只宜小仓试探或等确认。表内无支撑阻力数据，关键位仅以现价（BTC 48857.6、ETH 1577.05、XRP 0.7491）为锚，不编造表外价位。纪律：P3 不追单；BTC/ETH 综合分与 ML（33%/30%）背离，仓位应低于常规。
+一、市场与信号：BTC 49654.5、ETH 1609.74、SOL 59.84、BNB 465.2 24h普涨，综合分49.5–57.0、P3中性、RSI 42–47，动能未确认，仍观望。XRP 0.7454（-0.23%）综合34.7、置信78.4、RSI37，是空头最强信号（合约）；DOGE 0.04659（+0.60%）综合39.0、置信74.6、RSI38，价格涨而信号偏空，属背离。关键位只以表内现价为基准；P2合约宜小仓、先设止损，不追多。
 
-**二、新闻摘要**
-- BTC 买盘聚焦 Coinbase/Binance、$50K 突破仍是主题（事实：标题）；推断：BTC 情绪偏暖，与综合分一致。
-- Bittensor 疑遭漏洞停止出块（事实）；推断：AI 板块情绪偏空，表内无 TAO，影响间接。
-- Coinbase 高管称另 10 亿美元 BTC 关联中本聪（事实：标题表述）；推断：叙事偏多，无资金面证据。
-- 欧盟 1 月 1 日税务截止（事实）；推断：欧洲用户或调仓，标题层面难量化。
+二、新闻（仅标题层面）：①BTC短时破51K、约3.5亿美元空头清算——推断影响BTC与合约波动，51K与表内49654.5不符，待核实。②BTC活跃地址一周降11%、2019年来最低——推断链上活跃转弱，情绪偏空。③BTC ETF年末倒数第二交易日净流入5300万——推断资金面温和偏多。④NSA点名AI风险加密算法、Bittensor攻击者钱包关联19起事件——推断仅扰动安全叙事。
 
-**三、风险与观察清单**
-1. BTC 能否站上 $50K 并放量，决定 68.1 分能否兑现。
-2. XRP RSI39 弱势是否延续、综合分是否跌破 37.2，决定空单去留。
-3. 综合分与 ML 背离（BTC 68.1 vs 33%）是否收敛，未收敛前不加仓。
+三、风险与观察：①核实BTC 51K与表内价差，不据标题判突破；②盯XRP 0.7454、DOGE 0.04659，放量下破则空头信号强化，DOGE背离待确认；③活跃地址走弱与ETF流入矛盾，短期或震荡。
 
-以上仅为模型信号与新闻标题解读，不构成投资建议。
+以上仅为模型信号与新闻标题解读，不构成投资建议
 
 ## 新闻标题
 
-- [Cointelegraph.com News] Zcash co-founder aims to make privacy proofs quantum-resistant within weeks
 - [Cointelegraph.com News] Here’s what happened in crypto today
-- [Cointelegraph.com News] Would Bitcoin survive a zombie apocalypse? Big Questions
-- [Cointelegraph.com News] Coinbase exec links another $1B in Bitcoin to Satoshi Nakamoto
-- [Cointelegraph.com News] Three ways crypto could deepen its ties with Wall Street in 2027
-- [Cointelegraph.com News] Bitcoin buyers on Coinbase, Binance in focus as $50K breakout stays play
-- [Cointelegraph.com News] Bittensor stops producing blocks amid suspected crypto exploit
-- [Cointelegraph.com News] What EU crypto users need to know about the Jan. 1 tax deadline
+- [Cointelegraph.com News] A serial hacker? Bittensor attacker’s wallets linked to 19 incidents
+- [Cointelegraph.com News] Latvia draws Polish firms seeking crypto licenses amid MiCA deadlock
+- [Cointelegraph.com News] Bitcoin active addresses fall 11% in a week to lowest since 2019
+- [Cointelegraph.com News] Bitcoin ETFs draw $53M in inflows on penultimate trading day of 2026
+- [Cointelegraph.com News] Bitcoin dev stands by Waystone compromise despite NSA warning
+- [Cointelegraph.com News] Bitcoin briefly tops $51K as $350M in BTC shorts liquidated
+- [Cointelegraph.com News] NSA names cryptographic algorithms at risk from AI advances
