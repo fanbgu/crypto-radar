@@ -1,17 +1,13 @@
 {
-  "ts": "2026-12-31 09:22:43",
+  "ts": "2026-12-31 09:34:26",
   "dates": [
     "2026-12-29",
     "2026-12-30",
     "2026-12-31"
   ],
-  "pairs": 1,
-  "samples": 13,
-  "factor_ic": {
-    "capital": -0.2327,
-    "momentum": 0.4945,
-    "news": -0.4945
-  },
+  "pairs": 0,
+  "samples": 0,
+  "factor_ic": {},
   "base_weights": {
     "capital": 27.0,
     "momentum": 15.0,
