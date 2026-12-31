@@ -52,3 +52,4 @@
 {"ts": "2027-01-01 04:52:18", "symbol": "BNB/USDT", "name": "BNB/USDT", "decision": "分级不足", "reason": "最终风险等级为 P3，按配置只观察不推送", "score": 46.5, "level": "P3", "pushed": false}
 {"ts": "2027-01-01 05:26:25", "symbol": "ETH/USDT", "name": "ETH/USDT", "decision": "风控拦截", "reason": "组合风控/仓位限制", "score": 60.2, "level": "P3", "pushed": false}
 {"ts": "2027-01-01 05:28:27", "symbol": "XRP/USDT", "name": "XRP/USDT", "decision": "风控拦截", "reason": "组合风控/仓位限制", "score": 39.1, "level": "P3", "pushed": false}
+{"ts": "2027-01-01 05:44:32", "symbol": "DOGE/USDT", "name": "DOGE/USDT", "decision": "风控拦截", "reason": "组合风控/仓位限制", "score": 39.8, "level": "P3", "pushed": false}
