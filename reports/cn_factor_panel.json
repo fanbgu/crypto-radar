@@ -347,33 +347,45 @@
         "factors": {
           "capital": 100.0,
           "momentum": 99.6,
-          "volume": 50.0,
-          "sector": 0.0,
+          "volume": 100.0,
+          "sector": 72.0,
           "technical": 100.0,
           "news": 50.0
         }
       },
-      "003029": {
-        "name": "吉大正元",
-        "price": 31.42,
+      "603138": {
+        "name": "海量数据",
+        "price": 17.41,
         "factors": {
-          "capital": 84.6,
-          "momentum": 100.0,
-          "volume": 50.0,
-          "sector": 0.0,
+          "capital": 70.4,
+          "momentum": 99.8,
+          "volume": 83.6,
+          "sector": 72.0,
           "technical": 100.0,
-          "news": 40.0
+          "news": 50.0
         }
       },
-      "600850": {
-        "name": "电科数字",
-        "price": 18.65,
+      "600571": {
+        "name": "信雅达",
+        "price": 12.79,
         "factors": {
-          "capital": 86.6,
-          "momentum": 100.0,
-          "volume": 50.0,
-          "sector": 0.0,
-          "technical": 100.0,
+          "capital": 76.1,
+          "momentum": 99.7,
+          "volume": 82.3,
+          "sector": 72.0,
+          "technical": 80.0,
+          "news": 50.0
+        }
+      },
+      "000158": {
+        "name": "常山北明",
+        "price": 16.1,
+        "factors": {
+          "capital": 100.0,
+          "momentum": 99.7,
+          "volume": 100.0,
+          "sector": 72.0,
+          "technical": 20.0,
           "news": 50.0
         }
       },
@@ -383,116 +395,80 @@
         "factors": {
           "capital": 100.0,
           "momentum": 100.0,
-          "volume": 50.0,
-          "sector": 0.0,
-          "technical": 80.0,
+          "volume": 100.0,
+          "sector": 72.0,
+          "technical": 20.0,
           "news": 40.0
         }
       },
-      "002048": {
-        "name": "宁波华翔",
-        "price": 22.86,
+      "600850": {
+        "name": "电科数字",
+        "price": 18.65,
         "factors": {
-          "capital": 72.4,
+          "capital": 45.1,
           "momentum": 100.0,
-          "volume": 50.0,
-          "sector": 0.0,
+          "volume": 100.0,
+          "sector": 72.0,
           "technical": 100.0,
           "news": 50.0
         }
       },
-      "688262": {
-        "name": "国芯科技",
-        "price": 37.32,
+      "600588": {
+        "name": "用友网络",
+        "price": 10.58,
         "factors": {
-          "capital": 95.7,
-          "momentum": 91.1,
-          "volume": 50.0,
-          "sector": 0.0,
-          "technical": 60.0,
-          "news": 58.0
-        }
-      },
-      "600571": {
-        "name": "信雅达",
-        "price": 12.79,
-        "factors": {
-          "capital": 77.2,
-          "momentum": 99.7,
-          "volume": 50.0,
-          "sector": 0.0,
-          "technical": 80.0,
-          "news": 50.0
-        }
-      },
-      "000547": {
-        "name": "航天发展",
-        "price": 10.66,
-        "factors": {
-          "capital": 100.0,
-          "momentum": 100.0,
-          "volume": 50.0,
-          "sector": 0.0,
-          "technical": 40.0,
-          "news": 50.0
-        }
-      },
-      "603626": {
-        "name": "科森科技",
-        "price": 32.89,
-        "factors": {
-          "capital": 80.2,
-          "momentum": 100.0,
-          "volume": 50.0,
-          "sector": 0.0,
-          "technical": 80.0,
+          "capital": 71.6,
+          "momentum": 81.8,
+          "volume": 75.0,
+          "sector": 72.0,
+          "technical": 100.0,
           "news": 30.0
         }
       },
       "688031": {
-        "name": "星环科技",
-        "price": 64.97,
+        "name": "星环科技-U",
+        "price": 66.2,
         "factors": {
-          "capital": 89.3,
-          "momentum": 84.3,
-          "volume": 50.0,
-          "sector": 0.0,
+          "capital": 59.5,
+          "momentum": 95.3,
+          "volume": 100.0,
+          "sector": 72.0,
           "technical": 60.0,
           "news": 50.0
         }
       },
-      "003040": {
-        "name": "楚天龙",
-        "price": 14.72,
+      "002987": {
+        "name": "京北方",
+        "price": 13.99,
         "factors": {
-          "capital": 84.6,
-          "momentum": 100.0,
-          "volume": 50.0,
-          "sector": 0.0,
-          "technical": 60.0,
-          "news": 30.0
+          "capital": 73.0,
+          "momentum": 99.8,
+          "volume": 38.4,
+          "sector": 72.0,
+          "technical": 80.0,
+          "news": 50.0
         }
       },
-      "000158": {
-        "name": "常山北明",
-        "price": 15.94,
+      "000948": {
+        "name": "南天信息",
+        "price": 16.83,
         "factors": {
-          "capital": 100.0,
-          "momentum": 88.8,
-          "volume": 50.0,
-          "sector": 0.0,
+          "capital": 71.8,
+          "momentum": 100.0,
+          "volume": 100.0,
+          "sector": 72.0,
           "technical": 20.0,
           "news": 50.0
         }
       },
-      "002212": {
-        "name": "天融信",
-        "price": 11.32,
+      "688435": {
+        "name": "英方软件",
+        "price": 45.6,
         "factors": {
-          "capital": 100.0,
-          "momentum": 85.3,
-          "volume": 25.0,
-          "sector": 0.0,
+          "capital": 66.8,
+          "momentum": 100.0,
+          "volume": 100.0,
+          "sector": 72.0,
           "technical": 20.0,
           "news": 50.0
         }
@@ -501,12 +477,36 @@
         "name": "证通电子",
         "price": 8.64,
         "factors": {
-          "capital": 79.7,
+          "capital": 80.6,
           "momentum": 100.0,
-          "volume": 50.0,
-          "sector": 0.0,
+          "volume": 71.1,
+          "sector": 72.0,
           "technical": 20.0,
           "news": 38.0
+        }
+      },
+      "000547": {
+        "name": "航天发展",
+        "price": 10.66,
+        "factors": {
+          "capital": 97.6,
+          "momentum": 100.0,
+          "volume": 100.0,
+          "sector": 0.0,
+          "technical": 40.0,
+          "news": 50.0
+        }
+      },
+      "603533": {
+        "name": "掌阅科技",
+        "price": 21.37,
+        "factors": {
+          "capital": 64.8,
+          "momentum": 47.0,
+          "volume": 100.0,
+          "sector": 72.0,
+          "technical": 20.0,
+          "news": 50.0
         }
       }
     }

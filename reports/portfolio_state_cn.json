@@ -19,7 +19,7 @@
     "streak_breach": false,
     "cooldown_hours": 24.0,
     "reasons": [],
-    "updated_at": "2026-12-31 10:03:21"
+    "updated_at": "2026-12-31 10:08:29"
   },
   "paused": false,
   "risk_scale": 1.0,
@@ -28,7 +28,7 @@
   "group_positions": {},
   "dropped": [],
   "capped": [],
-  "updated_at": "2026-12-31 10:03:21",
+  "updated_at": "2026-12-31 10:08:29",
   "sector_positions": {},
   "sector_counts": {}
 }
