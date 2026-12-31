@@ -377,11 +377,11 @@
           "news": 58.0
         }
       },
-      "600850": {
-        "name": "电科数字",
-        "price": 18.65,
+      "002048": {
+        "name": "宁波华翔",
+        "price": 22.86,
         "factors": {
-          "capital": 86.6,
+          "capital": 90.0,
           "momentum": 100.0,
           "volume": 50.0,
           "sector": 0.0,
@@ -389,11 +389,11 @@
           "news": 50.0
         }
       },
-      "002048": {
-        "name": "宁波华翔",
-        "price": 22.86,
+      "600850": {
+        "name": "电科数字",
+        "price": 18.65,
         "factors": {
-          "capital": 85.9,
+          "capital": 86.6,
           "momentum": 100.0,
           "volume": 50.0,
           "sector": 0.0,
@@ -435,6 +435,18 @@
           "sector": 0.0,
           "technical": 80.0,
           "news": 30.0
+        }
+      },
+      "688561": {
+        "name": "奇安信",
+        "price": 46.41,
+        "factors": {
+          "capital": 96.6,
+          "momentum": 86.9,
+          "volume": 50.0,
+          "sector": 0.0,
+          "technical": 80.0,
+          "news": 50.0
         }
       },
       "688031": {
@@ -479,18 +491,6 @@
         "factors": {
           "capital": 100.0,
           "momentum": 99.7,
-          "volume": 50.0,
-          "sector": 0.0,
-          "technical": 20.0,
-          "news": 50.0
-        }
-      },
-      "688561": {
-        "name": "奇安信",
-        "price": 46.1,
-        "factors": {
-          "capital": 89.3,
-          "momentum": 83.0,
           "volume": 50.0,
           "sector": 0.0,
           "technical": 20.0,
