@@ -1,10 +1,10 @@
 {
   "market": "cn",
   "status": "degraded",
-  "ts": "2026-12-31 09:48:25",
+  "ts": "2026-12-31 09:51:06",
   "count": 14,
   "failures": 0,
-  "consecutive_failures": 7,
+  "consecutive_failures": 8,
   "degraded": true,
   "note": "个股榜使用新浪备用源",
   "latency_sec": 35.2,
@@ -13,7 +13,7 @@
     "sources": [
       "东方财富指数/板块",
       "sina",
-      "ETF",
+      "ETF降级",
       "融资"
     ],
     "board_cache_ts": null,

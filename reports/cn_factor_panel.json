@@ -377,6 +377,30 @@
           "news": 40.0
         }
       },
+      "601360": {
+        "name": "三六零",
+        "price": 10.91,
+        "factors": {
+          "capital": 81.7,
+          "momentum": 86.6,
+          "volume": 50.0,
+          "sector": 0.0,
+          "technical": 100.0,
+          "news": 50.0
+        }
+      },
+      "002212": {
+        "name": "天融信",
+        "price": 11.17,
+        "factors": {
+          "capital": 100.0,
+          "momentum": 71.0,
+          "volume": 50.0,
+          "sector": 0.0,
+          "technical": 60.0,
+          "news": 50.0
+        }
+      },
       "000948": {
         "name": "南天信息",
         "price": 16.83,
@@ -389,24 +413,24 @@
           "news": 50.0
         }
       },
-      "002212": {
-        "name": "天融信",
-        "price": 11.08,
-        "factors": {
-          "capital": 100.0,
-          "momentum": 62.3,
-          "volume": 50.0,
-          "sector": 0.0,
-          "technical": 60.0,
-          "news": 50.0
-        }
-      },
       "600571": {
         "name": "信雅达",
         "price": 12.79,
         "factors": {
           "capital": 76.9,
           "momentum": 99.7,
+          "volume": 50.0,
+          "sector": 0.0,
+          "technical": 80.0,
+          "news": 50.0
+        }
+      },
+      "688435": {
+        "name": "英方软件",
+        "price": 45.6,
+        "factors": {
+          "capital": 70.9,
+          "momentum": 100.0,
           "volume": 50.0,
           "sector": 0.0,
           "technical": 80.0,
@@ -437,18 +461,6 @@
           "news": 50.0
         }
       },
-      "688031": {
-        "name": "星环科技",
-        "price": 64.28,
-        "factors": {
-          "capital": 85.7,
-          "momentum": 78.1,
-          "volume": 50.0,
-          "sector": 0.0,
-          "technical": 60.0,
-          "news": 50.0
-        }
-      },
       "605133": {
         "name": "嵘泰股份",
         "price": 25.01,
@@ -461,27 +473,27 @@
           "news": 58.0
         }
       },
-      "001208": {
-        "name": "华菱线缆",
-        "price": 11.77,
-        "factors": {
-          "capital": 63.7,
-          "momentum": 100.0,
-          "volume": 50.0,
-          "sector": 0.0,
-          "technical": 60.0,
-          "news": 59.6
-        }
-      },
       "000547": {
         "name": "航天发展",
         "price": 10.66,
         "factors": {
-          "capital": 75.0,
+          "capital": 74.3,
           "momentum": 100.0,
           "volume": 50.0,
           "sector": 0.0,
           "technical": 40.0,
+          "news": 50.0
+        }
+      },
+      "688031": {
+        "name": "星环科技",
+        "price": 65.75,
+        "factors": {
+          "capital": 84.7,
+          "momentum": 91.3,
+          "volume": 50.0,
+          "sector": 0.0,
+          "technical": 20.0,
           "news": 50.0
         }
       },
@@ -495,18 +507,6 @@
           "sector": 0.0,
           "technical": 20.0,
           "news": 38.0
-        }
-      },
-      "688435": {
-        "name": "英方软件",
-        "price": 45.6,
-        "factors": {
-          "capital": 70.9,
-          "momentum": 100.0,
-          "volume": 50.0,
-          "sector": 0.0,
-          "technical": 20.0,
-          "news": 50.0
         }
       }
     }
