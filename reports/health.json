@@ -2,10 +2,10 @@
   "cn": {
     "market": "cn",
     "status": "degraded",
-    "ts": "2026-12-31 09:42:46",
+    "ts": "2026-12-31 09:46:05",
     "count": 14,
     "failures": 0,
-    "consecutive_failures": 5,
+    "consecutive_failures": 6,
     "degraded": true,
     "note": "个股榜使用新浪备用源",
     "latency_sec": 35.2,
@@ -21,7 +21,7 @@
       "guard_total_pct": 0.0
     }
   },
-  "updated_at": "2026-12-31 09:44:26",
+  "updated_at": "2026-12-31 09:46:05",
   "crypto": {
     "market": "crypto",
     "status": "ok",

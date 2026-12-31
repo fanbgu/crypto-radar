@@ -115,8 +115,9 @@
       "checks": {
         "1d": {
           "hours": 24,
-          "ret": null,
-          "done": false
+          "ret": 1.17,
+          "done": true,
+          "evaluated_at": "2026-12-31T09:44:59.485924+08:00"
         },
         "3d": {
           "hours": 72,
@@ -159,8 +160,9 @@
       "checks": {
         "1d": {
           "hours": 24,
-          "ret": null,
-          "done": false
+          "ret": -0.81,
+          "done": true,
+          "evaluated_at": "2026-12-31T09:44:59.485924+08:00"
         },
         "3d": {
           "hours": 72,
@@ -205,8 +207,9 @@
       "checks": {
         "1d": {
           "hours": 24,
-          "ret": null,
-          "done": false
+          "ret": -1.27,
+          "done": true,
+          "evaluated_at": "2026-12-31T09:44:59.485924+08:00"
         },
         "3d": {
           "hours": 72,
@@ -250,8 +253,9 @@
       "checks": {
         "1d": {
           "hours": 24,
-          "ret": null,
-          "done": false
+          "ret": -0.88,
+          "done": true,
+          "evaluated_at": "2026-12-31T09:44:59.485924+08:00"
         },
         "3d": {
           "hours": 72,
@@ -294,8 +298,9 @@
       "checks": {
         "1d": {
           "hours": 24,
-          "ret": null,
-          "done": false
+          "ret": -1.76,
+          "done": true,
+          "evaluated_at": "2026-12-31T09:44:59.485924+08:00"
         },
         "3d": {
           "hours": 72,
@@ -337,8 +342,9 @@
       "checks": {
         "1d": {
           "hours": 24,
-          "ret": null,
-          "done": false
+          "ret": 13.07,
+          "done": true,
+          "evaluated_at": "2026-12-31T09:44:59.485924+08:00"
         },
         "3d": {
           "hours": 72,
