@@ -347,9 +347,9 @@
         "factors": {
           "capital": 100.0,
           "momentum": 99.6,
-          "volume": 100.0,
+          "volume": 93.6,
           "sector": 100.0,
-          "technical": 20.0,
+          "technical": 100.0,
           "news": 50.0
         }
       },
@@ -357,11 +357,11 @@
         "name": "用友网络",
         "price": 10.76,
         "factors": {
-          "capital": 96.7,
+          "capital": 97.4,
           "momentum": 100.0,
           "volume": 100.0,
           "sector": 100.0,
-          "technical": 20.0,
+          "technical": 80.0,
           "news": 30.0
         }
       },
@@ -373,8 +373,128 @@
           "momentum": 100.0,
           "volume": 100.0,
           "sector": 72.0,
-          "technical": 20.0,
+          "technical": 80.0,
           "news": 40.0
+        }
+      },
+      "000948": {
+        "name": "南天信息",
+        "price": 16.83,
+        "factors": {
+          "capital": 73.3,
+          "momentum": 100.0,
+          "volume": 84.5,
+          "sector": 100.0,
+          "technical": 100.0,
+          "news": 50.0
+        }
+      },
+      "603232": {
+        "name": "格尔软件",
+        "price": 28.18,
+        "factors": {
+          "capital": 84.7,
+          "momentum": 99.9,
+          "volume": 80.2,
+          "sector": 100.0,
+          "technical": 80.0,
+          "news": 50.0
+        }
+      },
+      "603138": {
+        "name": "海量数据",
+        "price": 17.41,
+        "factors": {
+          "capital": 71.6,
+          "momentum": 99.8,
+          "volume": 54.5,
+          "sector": 100.0,
+          "technical": 100.0,
+          "news": 50.0
+        }
+      },
+      "002380": {
+        "name": "科远智慧",
+        "price": 28.31,
+        "factors": {
+          "capital": 65.9,
+          "momentum": 99.8,
+          "volume": 100.0,
+          "sector": 72.0,
+          "technical": 100.0,
+          "news": 50.0
+        }
+      },
+      "688031": {
+        "name": "星环科技-U",
+        "price": 66.72,
+        "factors": {
+          "capital": 65.3,
+          "momentum": 100.0,
+          "volume": 100.0,
+          "sector": 100.0,
+          "technical": 60.0,
+          "news": 50.0
+        }
+      },
+      "600571": {
+        "name": "信雅达",
+        "price": 12.79,
+        "factors": {
+          "capital": 77.6,
+          "momentum": 99.7,
+          "volume": 54.3,
+          "sector": 100.0,
+          "technical": 80.0,
+          "news": 50.0
+        }
+      },
+      "688435": {
+        "name": "英方软件",
+        "price": 45.6,
+        "factors": {
+          "capital": 67.0,
+          "momentum": 100.0,
+          "volume": 71.1,
+          "sector": 100.0,
+          "technical": 80.0,
+          "news": 50.0
+        }
+      },
+      "002178": {
+        "name": "延华智能",
+        "price": 4.27,
+        "factors": {
+          "capital": 64.8,
+          "momentum": 100.0,
+          "volume": 100.0,
+          "sector": 100.0,
+          "technical": 40.0,
+          "news": 58.0
+        }
+      },
+      "688561": {
+        "name": "奇安信-U",
+        "price": 47.45,
+        "factors": {
+          "capital": 37.1,
+          "momentum": 100.0,
+          "volume": 100.0,
+          "sector": 100.0,
+          "technical": 80.0,
+          "news": 50.0
+        }
+      },
+      "301208": {
+        "name": "中亦科技",
+        "price": 32.01,
+        "factors": {
+          "capital": 68.5,
+          "momentum": 82.0,
+          "volume": 100.0,
+          "sector": 72.0,
+          "technical": 80.0,
+          "news": 50.0
         }
       },
       "000158": {
@@ -383,128 +503,8 @@
         "factors": {
           "capital": 100.0,
           "momentum": 99.7,
-          "volume": 85.5,
+          "volume": 80.2,
           "sector": 72.0,
-          "technical": 20.0,
-          "news": 50.0
-        }
-      },
-      "000948": {
-        "name": "南天信息",
-        "price": 16.83,
-        "factors": {
-          "capital": 73.1,
-          "momentum": 100.0,
-          "volume": 90.0,
-          "sector": 100.0,
-          "technical": 20.0,
-          "news": 50.0
-        }
-      },
-      "002178": {
-        "name": "延华智能",
-        "price": 4.27,
-        "factors": {
-          "capital": 63.7,
-          "momentum": 100.0,
-          "volume": 100.0,
-          "sector": 100.0,
-          "technical": 20.0,
-          "news": 58.0
-        }
-      },
-      "688031": {
-        "name": "星环科技-U",
-        "price": 66.72,
-        "factors": {
-          "capital": 65.0,
-          "momentum": 100.0,
-          "volume": 100.0,
-          "sector": 100.0,
-          "technical": 20.0,
-          "news": 50.0
-        }
-      },
-      "300302": {
-        "name": "同有科技",
-        "price": 24.02,
-        "factors": {
-          "capital": 84.3,
-          "momentum": 99.9,
-          "volume": 100.0,
-          "sector": 72.0,
-          "technical": 20.0,
-          "news": 40.0
-        }
-      },
-      "688435": {
-        "name": "英方软件",
-        "price": 45.6,
-        "factors": {
-          "capital": 66.9,
-          "momentum": 100.0,
-          "volume": 76.1,
-          "sector": 100.0,
-          "technical": 20.0,
-          "news": 50.0
-        }
-      },
-      "600571": {
-        "name": "信雅达",
-        "price": 12.79,
-        "factors": {
-          "capital": 77.4,
-          "momentum": 99.7,
-          "volume": 56.6,
-          "sector": 100.0,
-          "technical": 20.0,
-          "news": 50.0
-        }
-      },
-      "603138": {
-        "name": "海量数据",
-        "price": 17.41,
-        "factors": {
-          "capital": 71.5,
-          "momentum": 99.8,
-          "volume": 57.0,
-          "sector": 100.0,
-          "technical": 20.0,
-          "news": 50.0
-        }
-      },
-      "002380": {
-        "name": "科远智慧",
-        "price": 28.31,
-        "factors": {
-          "capital": 65.7,
-          "momentum": 99.8,
-          "volume": 100.0,
-          "sector": 72.0,
-          "technical": 20.0,
-          "news": 50.0
-        }
-      },
-      "301208": {
-        "name": "中亦科技",
-        "price": 32.41,
-        "factors": {
-          "capital": 68.7,
-          "momentum": 89.2,
-          "volume": 100.0,
-          "sector": 72.0,
-          "technical": 20.0,
-          "news": 50.0
-        }
-      },
-      "300454": {
-        "name": "深信服",
-        "price": 198.62,
-        "factors": {
-          "capital": 61.6,
-          "momentum": 57.6,
-          "volume": 98.0,
-          "sector": 100.0,
           "technical": 20.0,
           "news": 50.0
         }
