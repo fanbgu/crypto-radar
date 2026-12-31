@@ -20,3 +20,4 @@
 {"ts": "2026-12-31 10:28:20", "symbol": "600570", "name": "恒生电子", "decision": "摘要冷却", "reason": "进入资金雷达机会池；未到摘要推送间隔或缺少触发变化", "score": 78.2, "level": "P3", "pushed": false}
 {"ts": "2026-12-31 10:46:32", "symbol": "MARKET", "name": "盘中资金雷达", "decision": "进入推送队列", "reason": "资金摘要到期/触发，候选 0 只", "score": 61.4, "level": "震荡偏强", "pushed": true}
 {"ts": "2026-12-31 10:57:27", "symbol": "MARKET", "name": "盘中资金雷达", "decision": "进入推送队列", "reason": "资金摘要到期/触发，候选 0 只", "score": 69.0, "level": "震荡偏强", "pushed": true}
+{"ts": "2026-12-31 11:39:28", "symbol": "MARKET", "name": "盘中资金雷达", "decision": "进入推送队列", "reason": "资金摘要到期/触发，候选 0 只", "score": 69.6, "level": "震荡偏强", "pushed": true}
