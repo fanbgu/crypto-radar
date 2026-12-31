@@ -21,18 +21,18 @@
       "guard_total_pct": 0.0
     }
   },
-  "updated_at": "2026-12-31 11:21:37",
+  "updated_at": "2026-12-31 11:23:31",
   "crypto": {
     "market": "crypto",
     "status": "ok",
-    "ts": "2026-12-31 11:21:37",
+    "ts": "2026-12-31 11:23:31",
     "count": 6,
     "failures": 0,
     "consecutive_failures": 0,
     "degraded": false,
     "note": "",
-    "latency_sec": 36.0,
-    "last_ok_ts": "2026-12-31 11:21:37",
+    "latency_sec": 23.6,
+    "last_ok_ts": "2026-12-31 11:23:31",
     "extra": {
       "sources": [
         "gate-rest",
