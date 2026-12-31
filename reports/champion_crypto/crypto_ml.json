@@ -1,5 +1,5 @@
 {
-  "ts": "2026-12-30 16:58:57",
+  "ts": "2026-12-30 17:36:32",
   "active": true,
   "reason": "样本外验证通过（3周期集成·方向收益/元标签与成本模型·衍生品特征·状态专家·已校准）",
   "blend": 0.25,
@@ -68,12 +68,12 @@
   },
   "predictions": {},
   "latest_pred": {
-    "BTC/USDT": 0.3751,
-    "ETH/USDT": 0.3933,
-    "SOL/USDT": 0.3038,
-    "BNB/USDT": 0.3174,
-    "XRP/USDT": 0.3123,
-    "DOGE/USDT": 0.3038
+    "BTC/USDT": 0.3935,
+    "ETH/USDT": 0.404,
+    "SOL/USDT": 0.3113,
+    "BNB/USDT": 0.3036,
+    "XRP/USDT": 0.3257,
+    "DOGE/USDT": 0.2861
   },
   "regime_selected_by_h": {
     "24": {
@@ -100,48 +100,48 @@
       "metrics": {
         "oos_rows": 15414,
         "oos_dates": 2569,
-        "auc": 0.5599,
-        "rank_ic": 0.0935,
-        "top_decile_precision": 0.5717,
-        "base_precision": 0.4213,
-        "top_lift": 0.1504,
-        "top_mean_net": 0.2739,
-        "base_mean_net": -0.626,
-        "top10_precision": 0.5717,
-        "top10_mean_ret": 0.2739,
-        "all_mean_ret": -0.626,
-        "accuracy": 0.5339,
-        "brier": 0.293
+        "auc": 0.5587,
+        "rank_ic": 0.0917,
+        "top_decile_precision": 0.5626,
+        "base_precision": 0.421,
+        "top_lift": 0.1416,
+        "top_mean_net": 0.1721,
+        "base_mean_net": -0.6265,
+        "top10_precision": 0.5626,
+        "top10_mean_ret": 0.1721,
+        "all_mean_ret": -0.6265,
+        "accuracy": 0.5332,
+        "brier": 0.2935
       },
       "pooled_metrics": {
         "oos_rows": 15414,
         "oos_dates": 2569,
-        "auc": 0.5574,
-        "rank_ic": 0.0848,
-        "top_decile_precision": 0.5133,
-        "base_precision": 0.4213,
-        "top_lift": 0.092,
-        "top_mean_net": -0.1002,
-        "base_mean_net": -0.626,
-        "top10_precision": 0.5133,
-        "top10_mean_ret": -0.1002,
-        "all_mean_ret": -0.626,
-        "accuracy": 0.5399,
-        "brier": 0.2935
+        "auc": 0.5526,
+        "rank_ic": 0.0768,
+        "top_decile_precision": 0.5075,
+        "base_precision": 0.421,
+        "top_lift": 0.0864,
+        "top_mean_net": -0.2102,
+        "base_mean_net": -0.6265,
+        "top10_precision": 0.5075,
+        "top10_mean_ret": -0.2102,
+        "all_mean_ret": -0.6265,
+        "accuracy": 0.5336,
+        "brier": 0.2956
       },
       "expert_metrics": {
         "oos_rows": 15414,
         "oos_dates": 2569,
-        "auc": 0.5629,
-        "rank_ic": 0.0985,
-        "top_decile_precision": 0.5406,
-        "base_precision": 0.4213,
-        "top_lift": 0.1193,
-        "top_mean_net": 0.004,
-        "base_mean_net": -0.626,
-        "top10_precision": 0.5406,
-        "top10_mean_ret": 0.004,
-        "all_mean_ret": -0.626,
+        "auc": 0.563,
+        "rank_ic": 0.0988,
+        "top_decile_precision": 0.5256,
+        "base_precision": 0.421,
+        "top_lift": 0.1046,
+        "top_mean_net": -0.0411,
+        "base_mean_net": -0.6265,
+        "top10_precision": 0.5256,
+        "top10_mean_ret": -0.0411,
+        "all_mean_ret": -0.6265,
         "accuracy": 0.5363,
         "brier": 0.2921
       },
@@ -151,28 +151,28 @@
         "2": "expert"
       },
       "feature_importance": {
-        "ema50_dist": 48741.3489,
-        "lsr_account": 38852.6647,
-        "top_lsr_account": 29026.1792,
-        "oi_change_24h": 27679.4814,
-        "ret24": 22215.5136,
-        "macd_hist_bp": 21852.0122,
-        "rsi": 10288.9914,
-        "basis_pct": 10095.7469,
-        "funding_pct": 8644.4449,
-        "ema_slope": 6151.2593,
-        "liq_imbalance": 6043.1426,
-        "ema20_dist": 4565.3438,
-        "bb_pct": 3844.6311,
-        "macd_delta_bp": 2928.684,
-        "ret4": 2838.1996,
-        "vol_ratio": 1579.7644,
-        "f_macd": 1000.697,
-        "f_rsi": 906.292,
-        "ret1": 310.7756,
-        "f_boll": 251.9421,
-        "f_volume": 74.5338,
-        "f_trend": 49.1792
+        "ema50_dist": 47716.3704,
+        "lsr_account": 38724.9864,
+        "oi_change_24h": 27973.309,
+        "top_lsr_account": 27136.3118,
+        "macd_hist_bp": 22585.6169,
+        "ret24": 22306.0249,
+        "rsi": 11151.8464,
+        "funding_pct": 10996.6542,
+        "basis_pct": 10184.2795,
+        "liq_imbalance": 5994.4257,
+        "ema20_dist": 5396.5046,
+        "ema_slope": 5195.9444,
+        "bb_pct": 3235.5441,
+        "ret4": 3210.2054,
+        "macd_delta_bp": 3200.0223,
+        "vol_ratio": 1922.1924,
+        "f_macd": 1432.6598,
+        "f_rsi": 1144.963,
+        "ret1": 544.8207,
+        "f_boll": 354.158,
+        "f_trend": 49.1776,
+        "f_volume": 19.3588
       }
     },
     {
@@ -182,50 +182,50 @@
       "metrics": {
         "oos_rows": 15366,
         "oos_dates": 2561,
-        "auc": 0.5595,
-        "rank_ic": 0.1163,
-        "top_decile_precision": 0.5443,
-        "base_precision": 0.4073,
-        "top_lift": 0.1369,
-        "top_mean_net": 0.3996,
-        "base_mean_net": -0.8414,
-        "top10_precision": 0.5443,
-        "top10_mean_ret": 0.3996,
-        "all_mean_ret": -0.8414,
-        "accuracy": 0.531,
-        "brier": 0.2945
+        "auc": 0.5586,
+        "rank_ic": 0.1144,
+        "top_decile_precision": 0.541,
+        "base_precision": 0.4072,
+        "top_lift": 0.1338,
+        "top_mean_net": 0.4028,
+        "base_mean_net": -0.8418,
+        "top10_precision": 0.541,
+        "top10_mean_ret": 0.4028,
+        "all_mean_ret": -0.8418,
+        "accuracy": 0.5306,
+        "brier": 0.2948
       },
       "pooled_metrics": {
         "oos_rows": 15366,
         "oos_dates": 2561,
-        "auc": 0.5589,
-        "rank_ic": 0.1014,
+        "auc": 0.5587,
+        "rank_ic": 0.1019,
         "top_decile_precision": 0.5065,
-        "base_precision": 0.4073,
-        "top_lift": 0.0992,
-        "top_mean_net": 0.0001,
-        "base_mean_net": -0.8414,
+        "base_precision": 0.4072,
+        "top_lift": 0.0993,
+        "top_mean_net": 0.0542,
+        "base_mean_net": -0.8418,
         "top10_precision": 0.5065,
-        "top10_mean_ret": 0.0001,
-        "all_mean_ret": -0.8414,
-        "accuracy": 0.5334,
+        "top10_mean_ret": 0.0542,
+        "all_mean_ret": -0.8418,
+        "accuracy": 0.5325,
         "brier": 0.295
       },
       "expert_metrics": {
         "oos_rows": 15366,
         "oos_dates": 2561,
-        "auc": 0.5669,
-        "rank_ic": 0.1198,
-        "top_decile_precision": 0.5586,
-        "base_precision": 0.4073,
-        "top_lift": 0.1513,
-        "top_mean_net": 0.3777,
-        "base_mean_net": -0.8414,
-        "top10_precision": 0.5586,
-        "top10_mean_ret": 0.3777,
-        "all_mean_ret": -0.8414,
-        "accuracy": 0.5426,
-        "brier": 0.2916
+        "auc": 0.5659,
+        "rank_ic": 0.1183,
+        "top_decile_precision": 0.5488,
+        "base_precision": 0.4072,
+        "top_lift": 0.1416,
+        "top_mean_net": 0.3778,
+        "base_mean_net": -0.8418,
+        "top10_precision": 0.5488,
+        "top10_mean_ret": 0.3778,
+        "all_mean_ret": -0.8418,
+        "accuracy": 0.5402,
+        "brier": 0.292
       },
       "regime_selected": {
         "0": "pool",
@@ -233,28 +233,28 @@
         "2": "expert"
       },
       "feature_importance": {
-        "ema50_dist": 67880.3174,
-        "lsr_account": 64139.852,
-        "top_lsr_account": 51597.5134,
-        "oi_change_24h": 49284.864,
-        "ret24": 47158.2647,
-        "rsi": 23669.2086,
-        "macd_hist_bp": 21721.96,
-        "funding_pct": 12733.9113,
-        "basis_pct": 11067.8157,
-        "ema_slope": 9327.6725,
-        "macd_delta_bp": 7326.8158,
-        "ema20_dist": 6378.2582,
-        "liq_imbalance": 5803.22,
-        "bb_pct": 4555.2308,
-        "ret4": 3734.9795,
-        "f_trend": 2380.6991,
-        "vol_ratio": 1528.3644,
-        "f_rsi": 891.093,
-        "ret1": 596.2516,
-        "f_boll": 191.172,
-        "f_macd": 152.168,
-        "f_volume": 133.681
+        "ema50_dist": 68897.2608,
+        "lsr_account": 65370.8501,
+        "oi_change_24h": 49087.3445,
+        "top_lsr_account": 48648.5365,
+        "ret24": 47704.9369,
+        "rsi": 22765.3686,
+        "macd_hist_bp": 21266.1231,
+        "funding_pct": 15242.2503,
+        "basis_pct": 12308.7447,
+        "ema_slope": 9229.1825,
+        "ema20_dist": 7323.8622,
+        "liq_imbalance": 6239.7355,
+        "macd_delta_bp": 6158.1676,
+        "bb_pct": 3838.1784,
+        "ret4": 3597.3898,
+        "f_trend": 2467.9488,
+        "vol_ratio": 1507.4547,
+        "f_rsi": 1061.06,
+        "ret1": 664.5036,
+        "f_macd": 273.972,
+        "f_volume": 133.562,
+        "f_boll": 0.0
       }
     },
     {
@@ -264,50 +264,50 @@
       "metrics": {
         "oos_rows": 15324,
         "oos_dates": 2554,
-        "auc": 0.5574,
-        "rank_ic": 0.124,
-        "top_decile_precision": 0.5085,
-        "base_precision": 0.3895,
-        "top_lift": 0.119,
-        "top_mean_net": 0.1492,
-        "base_mean_net": -1.0662,
-        "top10_precision": 0.5085,
-        "top10_mean_ret": 0.1492,
-        "all_mean_ret": -1.0662,
-        "accuracy": 0.5398,
-        "brier": 0.2956
+        "auc": 0.5562,
+        "rank_ic": 0.1224,
+        "top_decile_precision": 0.5157,
+        "base_precision": 0.3896,
+        "top_lift": 0.1261,
+        "top_mean_net": 0.2001,
+        "base_mean_net": -1.0661,
+        "top10_precision": 0.5157,
+        "top10_mean_ret": 0.2001,
+        "all_mean_ret": -1.0661,
+        "accuracy": 0.5343,
+        "brier": 0.2963
       },
       "pooled_metrics": {
         "oos_rows": 15324,
         "oos_dates": 2554,
-        "auc": 0.5619,
-        "rank_ic": 0.1076,
-        "top_decile_precision": 0.5261,
-        "base_precision": 0.3895,
-        "top_lift": 0.1366,
-        "top_mean_net": 0.0163,
-        "base_mean_net": -1.0662,
-        "top10_precision": 0.5261,
-        "top10_mean_ret": 0.0163,
-        "all_mean_ret": -1.0662,
-        "accuracy": 0.5395,
-        "brier": 0.2926
+        "auc": 0.5605,
+        "rank_ic": 0.1056,
+        "top_decile_precision": 0.5222,
+        "base_precision": 0.3896,
+        "top_lift": 0.1326,
+        "top_mean_net": 0.0161,
+        "base_mean_net": -1.0661,
+        "top10_precision": 0.5222,
+        "top10_mean_ret": 0.0161,
+        "all_mean_ret": -1.0661,
+        "accuracy": 0.5388,
+        "brier": 0.2936
       },
       "expert_metrics": {
         "oos_rows": 15324,
         "oos_dates": 2554,
-        "auc": 0.5695,
-        "rank_ic": 0.1213,
-        "top_decile_precision": 0.5542,
-        "base_precision": 0.3895,
-        "top_lift": 0.1647,
-        "top_mean_net": 0.3225,
-        "base_mean_net": -1.0662,
-        "top10_precision": 0.5542,
-        "top10_mean_ret": 0.3225,
-        "all_mean_ret": -1.0662,
-        "accuracy": 0.5427,
-        "brier": 0.2905
+        "auc": 0.5664,
+        "rank_ic": 0.1159,
+        "top_decile_precision": 0.5483,
+        "base_precision": 0.3896,
+        "top_lift": 0.1587,
+        "top_mean_net": 0.2563,
+        "base_mean_net": -1.0661,
+        "top10_precision": 0.5483,
+        "top10_mean_ret": 0.2563,
+        "all_mean_ret": -1.0661,
+        "accuracy": 0.542,
+        "brier": 0.2919
       },
       "regime_selected": {
         "0": "pool",
@@ -315,27 +315,27 @@
         "2": "pool"
       },
       "feature_importance": {
-        "lsr_account": 92397.686,
-        "ema50_dist": 86466.8782,
-        "oi_change_24h": 75904.5158,
-        "top_lsr_account": 53761.2017,
-        "ret24": 35253.4395,
-        "rsi": 31440.0178,
-        "macd_hist_bp": 30392.2662,
-        "funding_pct": 25554.0817,
-        "basis_pct": 15169.0015,
-        "ema_slope": 14866.064,
-        "liq_imbalance": 9901.5766,
-        "macd_delta_bp": 9608.1553,
-        "ema20_dist": 7913.4251,
-        "f_trend": 5394.043,
-        "ret4": 2863.0772,
-        "vol_ratio": 2441.183,
-        "bb_pct": 2224.9661,
-        "f_rsi": 1423.581,
-        "ret1": 566.2139,
-        "f_macd": 482.449,
-        "f_boll": 428.822,
+        "lsr_account": 93829.4124,
+        "ema50_dist": 86524.4058,
+        "oi_change_24h": 76893.2846,
+        "top_lsr_account": 53025.5135,
+        "ret24": 34549.7073,
+        "rsi": 33123.9887,
+        "macd_hist_bp": 30725.3738,
+        "funding_pct": 23680.1749,
+        "basis_pct": 14440.5762,
+        "ema_slope": 12858.1775,
+        "liq_imbalance": 10778.7404,
+        "macd_delta_bp": 10051.8703,
+        "ema20_dist": 8234.121,
+        "f_trend": 5328.2111,
+        "bb_pct": 3527.5251,
+        "ret4": 2922.5646,
+        "vol_ratio": 2596.6356,
+        "f_rsi": 885.14,
+        "f_macd": 489.616,
+        "f_boll": 412.486,
+        "ret1": 341.9606,
         "f_volume": 0.0
       }
     }
@@ -344,119 +344,119 @@
     {
       "fold": 1,
       "val_range": [
-        1789286400000,
-        1791594000000
+        1789290000000,
+        1791597600000
       ],
       "train_rows": 8154,
       "val_rows": 3852,
-      "pooled_auc": 0.6131,
-      "pooled_ic": 0.1582,
-      "pooled_top_lift": 0.2436,
-      "expert_auc": 0.6083,
-      "expert_ic": 0.1598,
-      "expert_top_lift": 0.1683,
+      "pooled_auc": 0.6116,
+      "pooled_ic": 0.1599,
+      "pooled_top_lift": 0.2262,
+      "expert_auc": 0.6135,
+      "expert_ic": 0.1688,
+      "expert_top_lift": 0.1717,
       "experts_trained": [
         0,
         1,
         2
       ],
-      "selected_auc": 0.6154,
-      "selected_ic": 0.1595,
-      "selected_top_lift": 0.2306
+      "selected_auc": 0.6193,
+      "selected_ic": 0.1682,
+      "selected_top_lift": 0.2236
     },
     {
       "fold": 2,
       "val_range": [
-        1791597600000,
-        1793905200000
+        1791601200000,
+        1793908800000
       ],
       "train_rows": 12006,
       "val_rows": 3852,
-      "pooled_auc": 0.5049,
-      "pooled_ic": 0.031,
-      "pooled_top_lift": -0.0078,
-      "expert_auc": 0.5155,
-      "expert_ic": 0.0566,
-      "expert_top_lift": 0.0805,
+      "pooled_auc": 0.4982,
+      "pooled_ic": 0.0162,
+      "pooled_top_lift": -0.0177,
+      "expert_auc": 0.5151,
+      "expert_ic": 0.0588,
+      "expert_top_lift": 0.042,
       "experts_trained": [
         0,
         1,
         2
       ],
-      "selected_auc": 0.5176,
-      "selected_ic": 0.0621,
-      "selected_top_lift": 0.0415
+      "selected_auc": 0.519,
+      "selected_ic": 0.0688,
+      "selected_top_lift": 0.0342
     },
     {
       "fold": 3,
       "val_range": [
-        1793908800000,
-        1796216400000
+        1793912400000,
+        1796220000000
       ],
       "train_rows": 15858,
       "val_rows": 3852,
-      "pooled_auc": 0.5442,
-      "pooled_ic": 0.0422,
-      "pooled_top_lift": 0.1503,
-      "expert_auc": 0.5531,
-      "expert_ic": 0.0615,
-      "expert_top_lift": 0.1737,
+      "pooled_auc": 0.5453,
+      "pooled_ic": 0.0437,
+      "pooled_top_lift": 0.1506,
+      "expert_auc": 0.5557,
+      "expert_ic": 0.0624,
+      "expert_top_lift": 0.1662,
       "experts_trained": [
         0,
         1,
         2
       ],
-      "selected_auc": 0.5394,
-      "selected_ic": 0.0322,
-      "selected_top_lift": 0.1451
+      "selected_auc": 0.5435,
+      "selected_ic": 0.0368,
+      "selected_top_lift": 0.148
     },
     {
       "fold": 4,
       "val_range": [
-        1796220000000,
-        1798531200000
+        1796223600000,
+        1798534800000
       ],
       "train_rows": 19710,
       "val_rows": 3858,
-      "pooled_auc": 0.5683,
-      "pooled_ic": 0.0985,
-      "pooled_top_lift": 0.043,
-      "expert_auc": 0.5744,
-      "expert_ic": 0.1028,
-      "expert_top_lift": 0.0611,
+      "pooled_auc": 0.5555,
+      "pooled_ic": 0.0775,
+      "pooled_top_lift": 0.0269,
+      "expert_auc": 0.5674,
+      "expert_ic": 0.0943,
+      "expert_top_lift": 0.058,
       "experts_trained": [
         0,
         1,
         2
       ],
-      "selected_auc": 0.5708,
-      "selected_ic": 0.0984,
-      "selected_top_lift": 0.0715
+      "selected_auc": 0.5585,
+      "selected_ic": 0.0813,
+      "selected_top_lift": 0.0658
     }
   ],
   "feature_importance": {
-    "ema50_dist": 48741.3489,
-    "lsr_account": 38852.6647,
-    "top_lsr_account": 29026.1792,
-    "oi_change_24h": 27679.4814,
-    "ret24": 22215.5136,
-    "macd_hist_bp": 21852.0122,
-    "rsi": 10288.9914,
-    "basis_pct": 10095.7469,
-    "funding_pct": 8644.4449,
-    "ema_slope": 6151.2593,
-    "liq_imbalance": 6043.1426,
-    "ema20_dist": 4565.3438,
-    "bb_pct": 3844.6311,
-    "macd_delta_bp": 2928.684,
-    "ret4": 2838.1996,
-    "vol_ratio": 1579.7644,
-    "f_macd": 1000.697,
-    "f_rsi": 906.292,
-    "ret1": 310.7756,
-    "f_boll": 251.9421,
-    "f_volume": 74.5338,
-    "f_trend": 49.1792
+    "ema50_dist": 47716.3704,
+    "lsr_account": 38724.9864,
+    "oi_change_24h": 27973.309,
+    "top_lsr_account": 27136.3118,
+    "macd_hist_bp": 22585.6169,
+    "ret24": 22306.0249,
+    "rsi": 11151.8464,
+    "funding_pct": 10996.6542,
+    "basis_pct": 10184.2795,
+    "liq_imbalance": 5994.4257,
+    "ema20_dist": 5396.5046,
+    "ema_slope": 5195.9444,
+    "bb_pct": 3235.5441,
+    "ret4": 3210.2054,
+    "macd_delta_bp": 3200.0223,
+    "vol_ratio": 1922.1924,
+    "f_macd": 1432.6598,
+    "f_rsi": 1144.963,
+    "ret1": 544.8207,
+    "f_boll": 354.158,
+    "f_trend": 49.1776,
+    "f_volume": 19.3588
   },
   "regime_selected": {
     "0": "pool",
@@ -465,67 +465,71 @@
   },
   "calibration": [
     [
-      0.26208,
-      0.24284
+      0.23285,
+      0.24399
     ],
     [
-      0.33409,
-      0.30379
+      0.28952,
+      0.27306
     ],
     [
-      0.37784,
-      0.30379
+      0.32187,
+      0.28096
     ],
     [
-      0.40554,
-      0.31608
+      0.35844,
+      0.29613
     ],
     [
-      0.42339,
-      0.31919
+      0.38913,
+      0.2976
     ],
     [
-      0.44163,
-      0.32163
+      0.41621,
+      0.31827
     ],
     [
-      0.45889,
-      0.33026
+      0.45075,
+      0.34164
     ],
     [
-      0.47643,
-      0.35055
+      0.47739,
+      0.36347
     ],
     [
-      0.51923,
-      0.38916
+      0.49473,
+      0.38632
     ],
     [
-      0.55604,
-      0.41697
+      0.52445,
+      0.3893
     ],
     [
-      0.6189,
-      0.41995
+      0.55586,
+      0.40296
     ],
     [
-      0.69541,
-      0.50554
+      0.61734,
+      0.41723
     ],
     [
-      0.78727,
-      0.68819
+      0.69392,
+      0.49262
+    ],
+    [
+      0.78828,
+      0.69188
     ]
   ],
   "metrics": {
-    "oos_rows": 10831,
-    "auc": 0.6047,
-    "rank_ic": 0.175,
-    "top10_precision": 0.5969,
+    "oos_rows": 10833,
+    "auc": 0.6029,
+    "rank_ic": 0.172,
+    "top10_precision": 0.5923,
     "base_precision": 0.3688,
-    "brier_raw": 0.2384,
-    "brier_cal": 0.2232,
-    "top_lift": 0.2281
+    "brier_raw": 0.2388,
+    "brier_cal": 0.2234,
+    "top_lift": 0.2235
   },
   "active_horizons": [
     24,
@@ -534,21 +538,21 @@
   ],
   "drift": {
     "features": {
-      "ret1": 0.1419,
-      "ret4": 0.1775,
-      "ret24": 0.1685,
+      "ret1": 0.141,
+      "ret4": 0.1777,
+      "ret24": 0.1678,
       "ema20_dist": 0.2246,
       "ema50_dist": 0.1527,
       "ema_slope": 0.232,
-      "macd_hist_bp": 0.2286,
-      "macd_delta_bp": 0.1378,
-      "rsi": 0.0157,
-      "bb_pct": 0.0194,
-      "vol_ratio": 0.0236,
-      "f_trend": 0.0175,
-      "f_macd": 0.0159,
-      "f_rsi": 0.0037,
-      "f_boll": 0.014,
+      "macd_hist_bp": 0.2282,
+      "macd_delta_bp": 0.1387,
+      "rsi": 0.0162,
+      "bb_pct": 0.0197,
+      "vol_ratio": 0.0235,
+      "f_trend": 0.0178,
+      "f_macd": 0.0161,
+      "f_rsi": 0.0034,
+      "f_boll": 0.0142,
       "f_volume": 0.0044
     },
     "max_psi": 0.232,
@@ -562,7 +566,7 @@
       ],
       [
         "macd_hist_bp",
-        0.2286
+        0.2282
       ],
       [
         "ema20_dist",
@@ -570,11 +574,11 @@
       ],
       [
         "ret4",
-        0.1775
+        0.1777
       ],
       [
         "ret24",
-        0.1685
+        0.1678
       ],
       [
         "ema50_dist",
@@ -683,5 +687,11 @@
     "top_lsr_account": 1.0,
     "liq_imbalance": 0.0,
     "basis_pct": 0.0
-  }
+  },
+  "calibration_updated_at": "2026-12-30 17:36:32",
+  "known_limitations": [
+    "衍生品历史仅约166天且为4h采样前向对齐；订单簿/主动买卖/跨所基差等微观结构特征在实时打分使用，未进入长历史训练",
+    "状态模型为单币种趋势/波动代理，非全市场宽度模型",
+    "回测按下一根开盘入场/第h根收盘退出估算成本，未完全模拟极端插针滑点与强平"
+  ]
 }

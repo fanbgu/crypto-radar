@@ -1,5 +1,5 @@
 {
-  "backed_up_at": "2026-12-30 17:36:32",
+  "backed_up_at": "2026-12-31 10:01:38",
   "files": [
     "crypto_ml.json",
     "crypto-ml-latest.md",
@@ -23,14 +23,14 @@
     "crypto_meta_on_h48.txt"
   ],
   "metrics": {
-    "oos_rows": 10831,
-    "auc": 0.6047,
-    "rank_ic": 0.175,
-    "top10_precision": 0.5969,
+    "oos_rows": 10833,
+    "auc": 0.6029,
+    "rank_ic": 0.172,
+    "top10_precision": 0.5923,
     "base_precision": 0.3688,
-    "brier_raw": 0.2384,
-    "brier_cal": 0.2232,
-    "top_lift": 0.2281
+    "brier_raw": 0.2388,
+    "brier_cal": 0.2234,
+    "top_lift": 0.2235
   },
-  "ts": "2026-12-30 16:58:57"
+  "ts": "2026-12-30 17:36:32"
 }
