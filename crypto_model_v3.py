@@ -17,45 +17,89 @@ import pandas as pd
 BASE = Path(__file__).resolve().parent
 
 
-def fetch_deriv_history(symbol, limit=1000):
-    """Gate 合约统计历史（4h，最多 1000 条≈166 天）→ 与 1h K 线对齐的衍生品特征表。"""
+def _deriv_rows_to_frame(rows):
+    """Gate contract_stats 原始行 → 标准化 4h 衍生品特征表。"""
+    import radar
+    if not isinstance(rows, list) or not rows:
+        return pd.DataFrame()
+    d = pd.DataFrame(rows)
+    t = pd.to_numeric(d.get("time"), errors="coerce")
+    if t.isna().all():
+        return pd.DataFrame()
+    # Gate 时间戳有秒/毫秒两种口径，统一成毫秒
+    t_ms = np.where(t > 1e11, t, t * 1000.0)
+    d["ts_ms"] = t_ms.astype("int64")
+    d = d.sort_values("ts_ms").drop_duplicates("ts_ms").reset_index(drop=True)
+    out = pd.DataFrame({"ts_ms": d["ts_ms"]})
+    fr = pd.to_numeric(d.get("last_funding_rate"), errors="coerce")
+    out["funding_pct"] = fr * 100.0
+    oi = pd.to_numeric(d.get("open_interest_usd"), errors="coerce")
+    out["oi_change_24h"] = (oi / oi.shift(6) - 1.0) * 100.0
+    out["lsr_account"] = pd.to_numeric(d.get("lsr_account"), errors="coerce")
+    out["top_lsr_account"] = pd.to_numeric(d.get("top_lsr_account"), errors="coerce")
+    lq = pd.to_numeric(d.get("long_liq_usd"), errors="coerce").fillna(0.0)
+    sq = pd.to_numeric(d.get("short_liq_usd"), errors="coerce").fillna(0.0)
+    denom = (lq + sq).replace(0, np.nan)
+    out["liq_imbalance"] = ((lq - sq) / denom).fillna(0.0)
+    out["mark_price"] = pd.to_numeric(d.get("mark_price"), errors="coerce")
+    for c in ("funding_pct", "oi_change_24h", "lsr_account", "top_lsr_account", "liq_imbalance"):
+        out[c] = out[c].ffill().fillna(radar._crypto_ml_deriv_defaults().get(c, 0.0))
+    return out[["ts_ms", "funding_pct", "oi_change_24h", "lsr_account", "top_lsr_account",
+                "liq_imbalance", "mark_price"]]
+
+
+def fetch_deriv_history(symbol, limit=1000, days=180):
+    """Gate 合约统计历史（4h 采样），按 from 向前分页拉满 Gate 允许的最长 180 天（≈1080 条）。
+    Gate 对 from 有 180 天上限（更早返回 INVALID_PARAM_VALUE），因此衍生品历史最长约 180 天；
+    单次请求约 15–25s，按 4h 分页只需 2 页/币种。失败时降级为旧口径（最新 limit 条）。"""
+    import time as _time
     import requests
     import radar
     contract = symbol.replace("/", "_").upper()
+    url = "https://api.gateio.ws/api/v4/futures/usdt/contract_stats"
     try:
-        r = requests.get(
-            "https://api.gateio.ws/api/v4/futures/usdt/contract_stats",
-            params={"contract": contract, "interval": "4h", "limit": int(limit)},
-            timeout=40, verify=radar._ssl_verify(),
-        )
+        now_ms = int(_time.time() * 1000)
+        cursor = now_ms - int(float(days) * 0.997 * 86400 * 1000)
+        got = {}
+        for _page in range(6):
+            r = requests.get(url, params={"contract": contract, "interval": "4h", "limit": 1000,
+                                          "from": cursor},
+                             timeout=(15, 60), verify=radar._ssl_verify())
+            if r.status_code != 200:
+                break
+            arr = r.json()
+            if not isinstance(arr, list) or not arr:
+                break
+            added = 0
+            for it in arr:
+                try:
+                    ts = int(it.get("time"))
+                    ts = ts * 1000 if ts < 1e11 else ts
+                except Exception:
+                    continue
+                if ts not in got:
+                    got[ts] = it
+                    added += 1
+            if added == 0 or len(arr) < 1000:
+                break
+            mx = max(got.keys())
+            cursor = int(mx) + 1
+            if now_ms - int(mx) < 2 * 4 * 3600 * 1000:
+                break
+            _time.sleep(0.15)
+        if got:
+            rows = [got[k] for k in sorted(got.keys())]
+            out = _deriv_rows_to_frame(rows)
+            try:
+                print(f"[crypto-v3] {symbol} 衍生品历史 {len(out)} 条(4h)", file=sys.stderr)
+            except Exception:
+                pass
+            return out
+        # 兜底：旧口径只拉最新 limit 条
+        r = requests.get(url, params={"contract": contract, "interval": "4h", "limit": int(limit)},
+                         timeout=(15, 45), verify=radar._ssl_verify())
         r.raise_for_status()
-        rows = r.json()
-        if not isinstance(rows, list) or not rows:
-            return pd.DataFrame()
-        d = pd.DataFrame(rows)
-        t = pd.to_numeric(d.get("time"), errors="coerce")
-        if t.isna().all():
-            return pd.DataFrame()
-        # Gate 时间戳有秒/毫秒两种口径，统一成毫秒
-        t_ms = np.where(t > 1e11, t, t * 1000.0)
-        d["ts_ms"] = t_ms.astype("int64")
-        d = d.sort_values("ts_ms").drop_duplicates("ts_ms").reset_index(drop=True)
-        out = pd.DataFrame({"ts_ms": d["ts_ms"]})
-        fr = pd.to_numeric(d.get("last_funding_rate"), errors="coerce")
-        out["funding_pct"] = fr * 100.0
-        oi = pd.to_numeric(d.get("open_interest_usd"), errors="coerce")
-        out["oi_change_24h"] = (oi / oi.shift(6) - 1.0) * 100.0
-        out["lsr_account"] = pd.to_numeric(d.get("lsr_account"), errors="coerce")
-        out["top_lsr_account"] = pd.to_numeric(d.get("top_lsr_account"), errors="coerce")
-        lq = pd.to_numeric(d.get("long_liq_usd"), errors="coerce").fillna(0.0)
-        sq = pd.to_numeric(d.get("short_liq_usd"), errors="coerce").fillna(0.0)
-        denom = (lq + sq).replace(0, np.nan)
-        out["liq_imbalance"] = ((lq - sq) / denom).fillna(0.0)
-        out["mark_price"] = pd.to_numeric(d.get("mark_price"), errors="coerce")
-        for c in ("funding_pct", "oi_change_24h", "lsr_account", "top_lsr_account", "liq_imbalance"):
-            out[c] = out[c].ffill().fillna(radar._crypto_ml_deriv_defaults().get(c, 0.0))
-        return out[["ts_ms", "funding_pct", "oi_change_24h", "lsr_account", "top_lsr_account",
-                    "liq_imbalance", "mark_price"]]
+        return _deriv_rows_to_frame(r.json())
     except Exception as e:
         print(f"[crypto-v3] {symbol} 衍生品历史获取失败: {e}", file=sys.stderr)
         return pd.DataFrame()
@@ -102,6 +146,118 @@ def _align_deriv(df, deriv_hist):
     return df
 
 
+# 模型外回撤风控（回撤软/硬阈值仓位：满仓→半仓→空仓，修复后恢复；仅用上一期净值，无未来函数）
+DD_GUARD_SOFT = 10.0
+DD_GUARD_HARD = 20.0
+
+
+def _dd_guard_series(daily_pct, soft=None, hard=None):
+    """对逐期收益序列（%）施加回撤风控：回撤≥soft 半仓、≥hard 空仓。返回 (风控后净值末值, 最大回撤%, 统计)。"""
+    soft = DD_GUARD_SOFT if soft is None else float(soft)
+    hard = DD_GUARD_HARD if hard is None else float(hard)
+    eq, peak, mdd = 1.0, 1.0, 0.0
+    full = half = flat = 0
+    for r in daily_pct:
+        dd = (1.0 - eq / max(peak, 1e-12)) * 100.0
+        if dd >= hard:
+            w, flat = 0.0, flat + 1
+        elif dd >= soft:
+            w, half = 0.5, half + 1
+        else:
+            w, full = 1.0, full + 1
+        eq *= (1.0 + w * float(r) / 100.0)
+        peak = max(peak, eq)
+        mdd = max(mdd, max(0.0, 1.0 - eq / max(peak, 1e-12)) * 100.0)
+    return eq, mdd, {"periods_full": full, "periods_half": half, "periods_flat": flat}
+
+
+def _dd_guard_summary(daily_pct, base_eq_end=None, base_mdd=None, soft=None, hard=None):
+    soft = DD_GUARD_SOFT if soft is None else float(soft)
+    hard = DD_GUARD_HARD if hard is None else float(hard)
+    if not daily_pct:
+        return None
+    eq_g, mdd_g, cnt = _dd_guard_series(daily_pct, soft, hard)
+    arr = np.asarray(daily_pct, dtype=float)
+    eq_b = float(np.prod(1.0 + arr / 100.0))
+    out = {"soft_pct": round(soft, 2), "hard_pct": round(hard, 2),
+           "base_total_ret_pct": round((eq_b - 1.0) * 100.0, 3),
+           "guarded_total_ret_pct": round((eq_g - 1.0) * 100.0, 3),
+           "guarded_max_dd_pct": round(mdd_g, 3)}
+    if base_eq_end is not None:
+        out["base_total_ret_pct"] = round((float(base_eq_end) - 1.0) * 100.0, 3)
+    if base_mdd is not None:
+        out["base_max_dd_pct"] = round(float(base_mdd), 3)
+    out.update(cnt)
+    return out
+
+
+def _funding_cost_pct(funding_pct, h):
+    """持仓 h 小时的资金费率成本（%）：1h 对齐的资金费率序列每 h/8 次结算，近似 Σ(funding_pct)/8。
+    旧数据缺失衍生品时为 0（无额外成本）。"""
+    fp = pd.to_numeric(pd.Series(funding_pct), errors="coerce").fillna(0.0).astype(float).to_numpy()
+    if len(fp) == 0:
+        return np.zeros(0)
+    c = pd.Series(fp).rolling(int(h), min_periods=1).sum().shift(-int(h)).fillna(0.0).clip(-5.0, 5.0).to_numpy() / 8.0
+    return c
+
+
+def _attach_market_features(feats_cache, raw):
+    """全市场宽度 + BTC 上下文特征按时间戳横截面写回各币特征表（训练与实时 radar.crypto_market_context 同口径）。
+    mkt_* 为当前训练币种集合的横截面聚合；btc_* 取 BTC/USDT 同时刻行（缺失时用横截面代理）。"""
+    import radar
+    cols = list(radar.CRYPTO_MKT_FEATURES)
+    defaults = radar.CRYPTO_MKT_DEFAULTS
+    frames = {}
+    for sym, fd in feats_cache.items():
+        if fd is None or len(fd) == 0 or sym not in raw:
+            continue
+        ts_ms = _to_ms(raw[sym]["ts"])
+        n = min(len(fd), len(ts_ms))
+        if n <= 0:
+            continue
+        frames[sym] = pd.DataFrame({
+            "ts_ms": ts_ms[:n],
+            "ret24": pd.to_numeric(fd["ret24"], errors="coerce").to_numpy(dtype=float)[:n],
+            "ema20_dist": pd.to_numeric(fd["ema20_dist"], errors="coerce").to_numpy(dtype=float)[:n],
+            "vol20": pd.to_numeric(fd["vol20"], errors="coerce").to_numpy(dtype=float)[:n],
+        })
+    if not frames:
+        return feats_cache
+    allx = pd.concat(frames.values(), ignore_index=True)
+    allx["up"] = (allx["ret24"] > 0).astype(float)
+    grp = allx.groupby("ts_ms").agg(mkt_breadth=("up", "mean"), mkt_ret24=("ret24", "mean"),
+                                    mkt_vol20=("vol20", "mean"))
+    btc = frames.get("BTC/USDT")
+    if btc is not None:
+        bx = btc.drop_duplicates("ts_ms").set_index("ts_ms")[["ret24", "ema20_dist", "vol20"]].rename(
+            columns={"ret24": "btc_ret24", "ema20_dist": "btc_ema20_dist", "vol20": "btc_vol20"})
+        ctx = grp.join(bx, how="left")
+    else:
+        ctx = grp.copy()
+    if "btc_ret24" not in ctx.columns:
+        ctx["btc_ret24"] = ctx["mkt_ret24"]
+    if "btc_ema20_dist" not in ctx.columns:
+        ctx["btc_ema20_dist"] = 0.0
+    if "btc_vol20" not in ctx.columns:
+        ctx["btc_vol20"] = ctx["mkt_vol20"]
+    for c in cols:
+        ctx[c] = pd.to_numeric(ctx.get(c, defaults[c]), errors="coerce").fillna(defaults[c])
+    ctx = ctx.reset_index()
+    for sym, fd in feats_cache.items():
+        fr = frames.get(sym)
+        if fr is None:
+            continue
+        left = pd.DataFrame({"ts_ms": fr["ts_ms"], "_pos": np.arange(len(fr))})
+        m = left.merge(ctx[["ts_ms"] + cols], on="ts_ms", how="left").sort_values("_pos")
+        n = len(fd)
+        for c in cols:
+            vals = pd.to_numeric(m[c], errors="coerce").fillna(defaults[c]).to_numpy(dtype=float).copy()
+            if len(vals) < n:
+                vals = np.concatenate([vals, np.full(n - len(vals), float(defaults[c]))])
+            fd[c] = vals[:n]
+    return feats_cache
+
+
 def _add_regime(df):
     """向量化计算趋势/波动状态（与 radar._crypto_regime_from_features 同口径）。"""
     ret24 = pd.to_numeric(df.get("ret24"), errors="coerce").fillna(0.0)
@@ -127,7 +283,7 @@ def _metrics(oos, score_col, top_frac=0.1, prob_col=None, stride_ms=None):
         return {"oos_rows": 0, "auc": None, "rank_ic": 0.0, "top_decile_precision": 0.0,
                 "base_precision": 0.0, "top_lift": 0.0, "top_mean_net": 0.0, "base_mean_net": 0.0,
                 "accuracy": 0.0, "brier": 0.0, "ece": 0.0, "max_dd": 0.0, "top_win_rate": 0.0,
-                "oos_dates": 0}
+                "oos_dates": 0, "dd_guard": None}
     y = oos["y_meta"].astype(float).to_numpy()
     pred = oos[score_col].astype(float).to_numpy()
     y_reg = oos["y_reg"].astype(float).to_numpy()
@@ -153,6 +309,7 @@ def _metrics(oos, score_col, top_frac=0.1, prob_col=None, stride_ms=None):
     ece = float(prob_ece(y, p))
     # 头部十分位策略的等权逐日净值最大回撤（%）：每个入场日取当日打分前10%的标的平均净收益
     max_dd = 0.0
+    dd_guard = None
     try:
         if "date" in oos.columns and len(oos) > 10:
             tmp = oos[["date", score_col, "r_net"]].dropna().copy()
@@ -178,6 +335,10 @@ def _metrics(oos, score_col, top_frac=0.1, prob_col=None, stride_ms=None):
                 eq = np.cumprod(1.0 + np.asarray(daily, dtype=float) / 100.0)
                 peak = np.maximum.accumulate(eq)
                 max_dd = float(np.max(np.maximum(0.0, 1.0 - eq / np.maximum(peak, 1e-12))) * 100.0)
+                # 模型外回撤风控（dd_guard）：同一净值序列上按软/硬阈值降仓，给出回撤与收益对比
+                dd_guard = _dd_guard_summary(daily, base_eq_end=float(eq[-1]), base_mdd=max_dd)
+                if dd_guard is not None:
+                    dd_guard["base_total_ret_pct"] = round((float(eq[-1]) - 1.0) * 100.0, 3)
     except Exception:
         max_dd = 0.0
     return {
@@ -191,6 +352,7 @@ def _metrics(oos, score_col, top_frac=0.1, prob_col=None, stride_ms=None):
         "top10_precision": round(top_prec, 4),
         "top10_mean_ret": round(top_net, 4), "all_mean_ret": round(base_net, 4),
         "accuracy": round(acc, 4), "brier": round(brier, 4), "ece": round(ece, 4),
+        "dd_guard": dd_guard,
     }
 
 
@@ -252,7 +414,11 @@ def run_crypto_ml(md, cfg, symbols):
         radar_registry.backup_champion("crypto")
     except Exception:
         pass
+    global DD_GUARD_SOFT, DD_GUARD_HARD
     mlcfg = cfg.get("ml", {}) if isinstance(cfg.get("ml"), dict) else {}
+    # 训练币种：config.ml.symbols 可大于实时盯盘的 config.symbols（训练扩币不拖慢每 2 分钟一轮的 monitor）
+    _ml_syms = [str(x).strip().upper() for x in (mlcfg.get("symbols") or []) if str(x).strip()]
+    symbols = list(dict.fromkeys(_ml_syms + [str(x).strip().upper() for x in (symbols or []) if str(x).strip()]))
     horizons = mlcfg.get("horizons") or [24, 36, 48]
     horizons = [int(x) for x in horizons if int(x) > 0] or [24]
     primary_h = int(mlcfg.get("horizon_bars", horizons[0]))
@@ -284,19 +450,43 @@ def run_crypto_ml(md, cfg, symbols):
     # 标签口径：triple_barrier（P1 新增：ATR 三重障碍）或 ret（原前瞻净收益）；实测 1h ATR 障碍对加密过紧会掉样本外区分度，
     # 因此保留两种口径，由 config ml.label_mode 决定，实验对比后再定默认。
     label_mode = str(mlcfg.get("label_mode", "triple_barrier")).lower()
+    voladj = label_mode in ("voladj", "vol_adj", "vol")
+    funding_cost_on = str(mlcfg.get("funding_cost", True)).strip().lower() not in ("0", "false", "no", "off")
+    _mg = mlcfg.get("micro_enable", "auto")
+    micro_gate_policy = ("on" if _mg else "off") if isinstance(_mg, bool) else str(_mg or "auto").lower()
+    DD_GUARD_SOFT = float(mlcfg.get("dd_guard_soft", 10.0))
+    DD_GUARD_HARD = float(mlcfg.get("dd_guard_hard", 20.0))
     feats = list(radar.CRYPTO_ML_FEATURES)
     micro_cov = {"rows": 0, "days": 0, "symbols": 0, "enabled": False, "sources": {}}
+    micro_in_model = False
+    ablation_verdict, ablation_ts = None, None
+    try:
+        _abp = radar.BASE / "reports" / "crypto_micro_ablation.json"
+        if _abp.exists():
+            _ab = json.loads(_abp.read_text(encoding="utf-8"))
+            ablation_verdict = _ab.get("verdict")
+            ablation_ts = _ab.get("ts")
+    except Exception:
+        pass
     try:
         import radar_micro_features as _micro
         micro_cov = _micro.coverage()
         if micro_cov.get("enabled"):
-            feats = feats + list(_micro.FEATURE_COLS)
+            # 净化后门控：仅当同窗口消融 verdict=micro_helps（或配置显式强制 on）才把 3 个真实微观特征入模
+            allow = (micro_gate_policy in ("on", "true", "1", "force")) or \
+                    (micro_gate_policy == "auto" and ablation_verdict == "micro_helps")
+            if allow:
+                feats = feats + list(_micro.FEATURE_COLS)
+                micro_in_model = True
+            micro_phrase = (
+                f"微观结构已入模({micro_cov.get('days')}天/{micro_cov.get('rows')}小时, 同窗口消融={ablation_verdict})"
+                if allow else
+                f"微观未入模(覆盖达标但同窗口消融={ablation_verdict}未证实增益, 仅保留实时诊断打分)"
+            )
+        else:
+            micro_phrase = "微观样本未达覆盖门槛暂未入模"
     except Exception:
-        pass
-    micro_phrase = (
-        f"微观结构已入模({micro_cov.get('days')}天/{micro_cov.get('rows')}小时)"
-        if micro_cov.get("enabled") else "微观样本未达覆盖门槛暂未入模"
-    )
+        micro_phrase = "微观特征模块不可用"
     ts = radar.now_cn().strftime("%Y-%m-%d %H:%M:%S")
 
     raw, latest_features = {}, {}
@@ -304,7 +494,7 @@ def run_crypto_ml(md, cfg, symbols):
     deriv_map = {}
     try:
         with ThreadPoolExecutor(max_workers=min(6, max(2, len(symbols)))) as ex:
-            futs = {ex.submit(fetch_deriv_history, sym, 1000): sym for sym in symbols}
+            futs = {ex.submit(fetch_deriv_history, sym): sym for sym in symbols}
             for fut in as_completed(futs):
                 sym = futs[fut]
                 try:
@@ -313,33 +503,66 @@ def run_crypto_ml(md, cfg, symbols):
                     deriv_map[sym] = pd.DataFrame()
     except Exception:
         deriv_map = {}
+    def _fetch_raw(sym):
+        if hasattr(md, "ohlcv_history"):
+            return md.ohlcv_history(sym, "1h", limit=bars)
+        d, _ = md.ohlcv(sym, "1h", limit=min(bars, 1000))
+        return d
+
+    # 扩币种+扩历史后每个币种要翻 9 页 1h K 线：按币种并行拉取（4 线程），特征/标签仍串行构造
+    raw_frames = {}
+    try:
+        with ThreadPoolExecutor(max_workers=min(4, max(2, len(symbols)))) as ex:
+            futs = {ex.submit(_fetch_raw, sym): sym for sym in symbols}
+            for fut in as_completed(futs):
+                sym = futs[fut]
+                try:
+                    raw_frames[sym] = fut.result()
+                except Exception as e:
+                    print(f"[crypto-v3] {sym} 行情失败: {e}", file=sys.stderr)
+    except Exception as e:
+        print(f"[crypto-v3] 行情并行获取失败: {e}", file=sys.stderr)
     for sym in symbols:
         try:
-            if hasattr(md, "ohlcv_history"):
-                df = md.ohlcv_history(sym, "1h", limit=bars)
-            else:
-                df, _ = md.ohlcv(sym, "1h", limit=min(bars, 1000))
+            df = raw_frames.get(sym)
+            if df is None or len(df) == 0:
+                df = _fetch_raw(sym)
             df = radar.add_indicators(df).reset_index(drop=True)
             deriv_hist = deriv_map.get(sym)
             if deriv_hist is None or len(deriv_hist) == 0:
-                deriv_hist = fetch_deriv_history(sym, limit=1000)
+                deriv_hist = fetch_deriv_history(sym)
             df = _align_deriv(df, deriv_hist)
             raw[sym] = df
             feats_df = radar._crypto_ml_feature_frame(df, symbol=sym)
             feats_df = _add_regime(feats_df)
             feats_cache[sym] = feats_df.copy()
-            # 保存最新特征（带时间）
+        except Exception as e:
+            print(f"[crypto-v3] {sym} 行情失败: {e}", file=sys.stderr)
+    # 全市场宽度/BTC 上下文特征：按时间戳横截面回填（训练与实时推理同口径）
+    try:
+        _attach_market_features(feats_cache, raw)
+    except Exception as e:
+        print(f"[crypto-v3] 市场上下文特征计算失败: {e}", file=sys.stderr)
+    for sym in raw:
+        try:
+            df = raw[sym]
+            feats_df = feats_cache[sym].copy()
             ts_ms = _to_ms(df["ts"])
             feats_df["ts_ms"] = ts_ms
             feats_df["symbol"] = sym
             latest_features[sym] = feats_df.iloc[[-1]].copy()
         except Exception as e:
-            print(f"[crypto-v3] {sym} 行情失败: {e}", file=sys.stderr)
+            print(f"[crypto-v3] {sym} 最新特征构造失败: {e}", file=sys.stderr)
     report = {
         "ts": ts, "active": False, "reason": "无数据", "blend": float(mlcfg.get("blend", 0.25)),
         "model_type": "crypto_tb_meta_regime_expert_v3",
         "horizon_bars": primary_h, "horizons": horizons, "feature_cols": feats,
         "micro_features": micro_cov, "bag_seeds": bag_seeds,
+        "micro_gate": {"policy": micro_gate_policy, "ablation_verdict": ablation_verdict,
+                       "ablation_ts": ablation_ts, "coverage_enabled": bool(micro_cov.get("enabled")),
+                       "in_model": bool(micro_in_model),
+                       "note": "仅当覆盖达标且同窗口净化消融 verdict=micro_helps（或 micro_enable=on）才入模"},
+        "trained_symbols": symbols, "ml_symbols": symbols,
         "thresholds": {"min_auc": min_auc, "min_ic": min_ic, "min_top_lift": min_top_lift,
                        "min_top_net": min_top_net, "max_dd": max_top_dd, "min_good_folds": min_good_folds},
         "model_file": f"crypto_reg_h{primary_h}.txt",
@@ -347,11 +570,20 @@ def run_crypto_ml(md, cfg, symbols):
                    f"时间退出第h根收盘（h=24/36/48小时），净收益已扣双边成本{cost_pct:.2f}%；净收益>0为元标签；"
                    f"回归目标为净收益%") if label_mode in ("triple_barrier", "tb") else
                   (f"前瞻净收益标签：1h K线，下一根开盘入场、第h根收盘退出（h=24/36/48小时），"
-                   f"净收益已扣双边成本{cost_pct:.2f}%后>0为元标签；回归目标为净收益%")),
+                   f"净收益已扣双边成本{cost_pct:.2f}%"
+                   + (f"与持仓期资金费率成本(Σ funding_pct/8)" if funding_cost_on else "")
+                   + f"后>0为元标签；回归目标为{'波动率归一化净收益(r_net/vol20)' if voladj else '净收益%'}")),
         "label_mode": label_mode,
-        "cost_model": {"roundtrip_pct": cost_pct, "note": "现货/合约手续费+滑点估算，双边约0.20%/次"},
+        "cost_model": {"roundtrip_pct": cost_pct, "funding_cost": bool(funding_cost_on),
+                       "funding_formula": "持仓 h 小时资金费 = Σ(未来 h 根 1h 对齐 funding_pct)/8；缺失衍生品的早期样本按 0 处理" if funding_cost_on else "",
+                       "note": (f"现货/合约手续费+滑点估算，双边约{cost_pct:.2f}%/次；"
+                                + ("已计入持仓期资金费率成本" if funding_cost_on else "未计资金费率成本"))},
+        "risk_overlay": {"dd_guard_soft_pct": DD_GUARD_SOFT, "dd_guard_hard_pct": DD_GUARD_HARD,
+                         "note": "模型外回撤风控：组合回撤≥软阈值转半仓、≥硬阈值空仓，回撤修复后恢复满仓；仅用上一期净值，无未来函数"},
         "universe": {"symbols": list(raw.keys()), "bars": bars, "features": len(feats),
                      "deriv_features": ["funding_pct", "oi_change_24h", "lsr_account", "top_lsr_account", "liq_imbalance", "basis_pct"],
+                     "market_features": list(radar.CRYPTO_MKT_FEATURES),
+                     "micro_features_in_model": list(_micro.FEATURE_COLS) if micro_in_model else [],
                      "regime_features": ["ret24", "ema_slope", "ema20_dist", "vol20"]},
         "predictions": {}, "latest_pred": {},
     }
@@ -378,7 +610,8 @@ def run_crypto_ml(md, cfg, symbols):
                 tb_by_h = {}
         for h in horizons:
             tb = tb_by_h.get(h)
-            if tb is not None and len(tb) == len(df):
+            used_tb = tb is not None and len(tb) == len(df)
+            if used_tb:
                 tb = tb.reset_index(drop=True)
                 r_net = pd.to_numeric(tb["tb_ret"], errors="coerce").astype(float)
                 hit = pd.to_numeric(tb["tb_hit"], errors="coerce").fillna(0.0)
@@ -389,6 +622,13 @@ def run_crypto_ml(md, cfg, symbols):
                     nxt_open = pd.to_numeric(df["open"], errors="coerce").astype(float).shift(-1)
                 exit_close = close.shift(-int(h))
                 r_net = (exit_close / nxt_open - 1.0) * 100.0 - cost_pct
+                if funding_cost_on:
+                    fsrc = feats_df["funding_pct"] if "funding_pct" in feats_df.columns else df.get("funding_pct")
+                    if fsrc is not None:
+                        try:
+                            r_net = r_net - pd.Series(_funding_cost_pct(fsrc, h), index=r_net.index)
+                        except Exception:
+                            pass
                 hit = np.sign(r_net).fillna(0.0)
                 bars = pd.Series(float(h), index=df.index)
             part = feats_df.copy()
@@ -399,7 +639,11 @@ def run_crypto_ml(md, cfg, symbols):
             part.loc[part["r_net"].isna(), "y_meta"] = np.nan
             part["tb_hit"] = hit.to_numpy()
             part["tb_bars"] = bars.to_numpy()
-            part["y_reg"] = part["r_net"].clip(-30, 30)
+            if voladj:
+                _v = pd.to_numeric(part["vol20"], errors="coerce").clip(lower=0.5).fillna(2.0)
+                part["y_reg"] = (pd.to_numeric(part["r_net"], errors="coerce") / _v).clip(-30, 30)
+            else:
+                part["y_reg"] = part["r_net"].clip(-30, 30)
             part = part.dropna(subset=feats + ["r_net", "y_meta", "y_reg"])
             panels_by_h[h].append(part)
 
@@ -575,6 +819,9 @@ def run_crypto_ml(md, cfg, symbols):
                 key=lambda kv: -kv[1])},
         }
         h_reports[h] = h_rep
+        if h == primary_h:
+            report["risk_overlay_detail"] = {"soft_pct": DD_GUARD_SOFT, "hard_pct": DD_GUARD_HARD,
+                                             "primary": ev_sel.get("dd_guard")}
         report["regime_selected_by_h"][str(h)] = regime_selected
         report["by_horizon"].append({k: v for k, v in h_rep.items() if k not in ("by_regime", "folds")})
         if h == primary_h:
@@ -641,7 +888,10 @@ def run_crypto_ml(md, cfg, symbols):
                 if daily:
                     eq = np.cumprod(1.0 + np.asarray(daily, dtype=float) / 100.0)
                     peak = np.maximum.accumulate(eq)
-                    ens_metrics["max_dd"] = round(float(np.max(np.maximum(0.0, 1.0 - eq / np.maximum(peak, 1e-12))) * 100.0), 3)
+                    mdd_e = float(np.max(np.maximum(0.0, 1.0 - eq / np.maximum(peak, 1e-12))) * 100.0)
+                    ens_metrics["max_dd"] = round(mdd_e, 3)
+                    ens_metrics["dd_guard"] = _dd_guard_summary(daily, base_eq_end=float(eq[-1]), base_mdd=mdd_e)
+                    report.setdefault("risk_overlay_detail", {})["ensemble"] = ens_metrics["dd_guard"]
             except Exception:
                 pass
         report["calibration"] = knots
@@ -708,7 +958,7 @@ def run_crypto_ml(md, cfg, symbols):
         )
     report["model_files"] = model_files
     report["models_by_horizon"] = models_by_horizon
-    report["fill_values"] = radar._crypto_ml_deriv_defaults()
+    report["fill_values"] = {**radar._crypto_ml_deriv_defaults(), **radar.CRYPTO_MKT_DEFAULTS}
 
     # 最新推理（用最新特征 + 默认/最新衍生品历史特征；实时预测再覆盖实时 deriv）
     if report["active"]:
@@ -748,9 +998,11 @@ def run_crypto_ml(md, cfg, symbols):
 
     report["calibration_updated_at"] = ts
     report["known_limitations"] = [
-        "衍生品历史仅约166天且为4h采样前向对齐；微观结构由 Binance 历史 aggTrades/bookDepth 小时聚合与 Gate 实时采样共同提供，仅使用小时结束后数据，覆盖达标(≥5天且≥300小时)后进入训练；Binance 与 Gate 口径差异需通过重叠期相关性和样本外消融监控",
-        "状态模型为单币种趋势/波动代理，非全市场宽度模型",
-        "回测按下一根开盘入场、三重障碍/第h根收盘退出估算成本，未完全模拟极端插针滑点与强平",
+        "衍生品历史受 Gate contract_stats 180天窗口限制（4h 分页拉满约 1075 条）；扩历史到约 375 天后，超过 180 天的早期样本衍生品/资金费率为中性默认值（0），训练与实时同源但早期样本不含衍生品信息",
+        "全市场特征为训练币种集合（12 币）横截面宽度 + BTC 上下文代理，并非全市场全币种宽度；实时盯盘仍只扫 config.symbols 6 币，实时 mkt_* 用这 6 币聚合，与训练 12 币口径存在覆盖差异",
+        "微观结构已剔除以可用性哑变量 micro_avail 与无真实来源的 micro_spread，只保留 3 个真实微观特征；仅在同窗口消融 verdict=micro_helps 时才入模，否则仅保留实时诊断打分；Binance 回填与 Gate 实时采样时间窗不重叠，跨源口径一致性暂无法验证",
+        "资金费率成本仅计入 ret/voladj 前瞻收益标签（tb 三重障碍未计）；voladj 标签为 r_net/vol20，量纲与净收益%不同但排序等价性以样本外 IC/命中为准",
+        "回测按下一根开盘入场、第h根收盘退出估算成本，未完全模拟极端插针滑点与强平；dd_guard 为净值序列层面的因果降仓规则（软阈值半仓/硬阈值空仓），非逐笔止损",
     ]
     reports = radar.BASE / "reports"
     reports.mkdir(exist_ok=True)
@@ -779,9 +1031,10 @@ def run_crypto_ml(md, cfg, symbols):
         f"# CryptoRadar 加密模型 v3 训练报告 · {ts}（北京时间）", "",
         f"- 状态：{'启用' if report['active'] else '未启用（规则兜底）'} — {report['reason']}",
         f"- 标的：{', '.join(raw.keys())}；1h K 线，多周期集成 {horizons} 小时",
-        f"- 特征：{len(feats)} 个（基础量价/趋势/波动 + 6 个衍生品特征：资金费率、OI 24h变化、账户多空比、大户多空比、强平失衡、基差 + 微观结构 5 个：订单簿失衡/主动买入占比/大单失衡/价差/可用标记，当前覆盖率 enabled={micro_cov.get('enabled')} 行数={micro_cov.get('rows')} 天数={micro_cov.get('days')} 来源={micro_cov.get('sources')}）",
+        f"- 特征：{len(feats)} 个（基础量价/趋势/波动 16 + 衍生品 6：资金费率、OI 24h变化、账户多空比、大户多空比、强平失衡、基差 + 市场宽度/BTC 上下文 6：{', '.join(radar.CRYPTO_MKT_FEATURES)} + 微观结构入模 {len(feats) - len(radar.CRYPTO_ML_FEATURES)} 个；微观覆盖 enabled={micro_cov.get('enabled')} 行数={micro_cov.get('rows')} 天数={micro_cov.get('days')} 入模={micro_in_model} 同窗口消融verdict={ablation_verdict}）",
         f"- 标签：{report['label']}",
-        f"- 成本模型：{report['cost_model']['note']}（双边 {cost_pct:.2f}%/次）",
+        f"- 成本模型：{report['cost_model']['note']}（双边 {cost_pct:.2f}%/次；资金费率成本={'计入' if funding_cost_on else '未计'}）",
+        f"- 回撤风控（模型外）：回撤≥{DD_GUARD_SOFT:.0f}% 转半仓、≥{DD_GUARD_HARD:.0f}% 空仓（因果执行）；主周期对比 {json.dumps((report.get('risk_overlay_detail') or {}).get('primary') or {}, ensure_ascii=False)}",
         f"- 状态模型：趋势/波动状态（趋势偏多/震荡分化/趋势偏空），分状态训练专家模型并择优",
         f"- 多模型混合：池化/专家模型均为 {bag_seeds} 个不同随机种子的 LightGBM 平均（BagModel）",
         f"- 分状态选模（主周期）：{json.dumps(report.get('regime_selected') or {}, ensure_ascii=False)}",
@@ -812,9 +1065,11 @@ def run_crypto_ml(md, cfg, symbols):
     if fi:
         lines += ["", "## 特征重要性 Top15", ""] + [f"- {k}: {v:.3f}" for k, v in list(fi.items())[:15]]
     lines += ["", "## 风险与局限", "",
-              "- 衍生品历史来自 Gate contract_stats 4h 采样（约166天），按时间前向对齐到1h；更早K线用中性值填充；实盘预测用实时快照覆盖最新一行。",
-              "- 状态模型为单币种趋势/波动代理，并非全市场BTC/ETH宽度模型；样本外 alpha 取决于震荡/趋势行情的切换，回撤期会自动回退规则模型。",
-              "- 回测按下一根开盘入场、第h根收盘退出、双边成本0.20%估算；策略卡另给ATR止损，未模拟极端插针滑点。"]
+              "- 衍生品历史来自 Gate contract_stats 4h 分页（最多约180天≈1075条），按时间前向对齐到1h；超过180天的早期K线衍生品用中性值填充；实盘预测用实时快照覆盖最新一行。",
+              "- 市场宽度/BTC 上下文特征：训练为 12 个训练币种横截面 + BTC/USDT，实时为 config.symbols 6 币横截面 + BTC/USDT（同口径近似，覆盖范围略有差异）。",
+              "- 微观结构只保留 3 个真实特征（不含 micro_avail/micro_spread 诊断列），默认仅在净化后同窗口消融 verdict=micro_helps 时入模。",
+              "- 标签已计双边成本+持仓期资金费率成本；dd_guard 回撤风控为净值序列层面因果降仓规则，实盘与账户级回撤门槛（radar_risk）协同。",
+              "- 回测按下一根开盘入场、第h根收盘退出估算；策略卡另给ATR止损，未模拟极端插针滑点。"]
     (reports / "crypto-ml-latest.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"[crypto-v3] active={report['active']} auc={em.get('auc')} ic={em.get('rank_ic')} "
           f"lift={em.get('top_lift')} drift={drift.get('level')} preds={report.get('latest_pred')}", file=sys.stderr)

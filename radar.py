@@ -1511,7 +1511,11 @@ def analyze_symbol(md, symbol, cfg):
     combined = round(combined, 1)
     res["rule_score"] = combined
     # 第三阶段：LightGBM 因子组合（滚动训练，样本外通过才启用，按概率融合进综合分）
-    ml_info = predict_crypto_ml(res["timeframes"]["main"]["df"], deriv=deriv, symbol=symbol)
+    try:
+        mkt_ctx = crypto_market_context(md, cfg)
+    except Exception:
+        mkt_ctx = None
+    ml_info = predict_crypto_ml(res["timeframes"]["main"]["df"], deriv=deriv, symbol=symbol, market=mkt_ctx)
     if ml_info.get("active"):
         b = max(0.0, min(0.6, float(ml_info.get("blend", 0.25))))
         combined = round(combined * (1.0 - b) + float(ml_info["prob"]) * 100.0 * b, 1)
@@ -2407,12 +2411,19 @@ def _crypto_df_factor_columns(df):
     }
 
 
+# 全市场宽度 + BTC 上下文特征（2026-12-31 新增）：训练与实时推理同口径
+#   btc_ret24 / btc_ema20_dist / btc_vol20：BTC/USDT 同时刻 24h 收益、EMA20 偏离、20h 波动率
+#   mkt_breadth：全训练币种 24h 上涨占比；mkt_ret24 / mkt_vol20：横截面 24h 收益与波动率均值
+CRYPTO_MKT_FEATURES = ["btc_ret24", "btc_ema20_dist", "btc_vol20", "mkt_breadth", "mkt_ret24", "mkt_vol20"]
+CRYPTO_MKT_DEFAULTS = {"btc_ret24": 0.0, "btc_ema20_dist": 0.0, "btc_vol20": 2.0,
+                       "mkt_breadth": 0.5, "mkt_ret24": 0.0, "mkt_vol20": 2.0}
+
 CRYPTO_ML_FEATURES = [
     "ret1", "ret4", "ret24", "ema20_dist", "ema50_dist", "ema_slope",
     "macd_hist_bp", "macd_delta_bp", "rsi", "bb_pct", "vol_ratio",
     "f_trend", "f_macd", "f_rsi", "f_boll", "f_volume",
     "funding_pct", "oi_change_24h", "lsr_account", "top_lsr_account", "liq_imbalance", "basis_pct",
-]
+] + CRYPTO_MKT_FEATURES
 
 
 def _crypto_ml_deriv_defaults():
@@ -2476,10 +2487,11 @@ def _crypto_ml_model_file():
     return BASE / "reports" / "crypto_lgbm.txt"
 
 
-def _crypto_ml_feature_frame(df, deriv=None, symbol=None):
+def _crypto_ml_feature_frame(df, deriv=None, symbol=None, market=None):
     """从带指标的 K 线构造与 LightGBM 对齐的特征矩阵（向量化，可用于历史与实时）。
     deriv: 实时衍生品快照 dict（可选）；若给出则用最新值覆盖最后一行衍生品特征。
-    symbol: 标的（可选）；给出时附加从微观结构样本档对齐的历史微观特征列。"""
+    symbol: 标的（可选）；给出时附加从微观结构样本档对齐的历史微观特征列。
+    market: 实时市场上下文 dict（crypto_market_context 输出，可选）；给出时覆盖最后一行市场宽度/BTC 特征。"""
     if "rsi" not in df.columns:
         df = add_indicators(df)
     c = df["close"]
@@ -2514,6 +2526,18 @@ def _crypto_ml_feature_frame(df, deriv=None, symbol=None):
         dd = _crypto_deriv_features_from_dict(deriv)
         for k, v in dd.items():
             f.iloc[-1, f.columns.get_loc(k)] = v
+    # 全市场宽度 + BTC 上下文：默认中性值（训练侧由 crypto_model_v3._attach_market_features 按时间戳横截面回填；
+    # 实时推理侧由 crypto_market_context 提供最新值覆盖最后一行）
+    for k, dv in CRYPTO_MKT_DEFAULTS.items():
+        f[k] = dv
+    if isinstance(market, dict) and len(f):
+        for k in CRYPTO_MKT_FEATURES:
+            try:
+                v = float(market.get(k, CRYPTO_MKT_DEFAULTS[k]))
+                if np.isfinite(v):
+                    f.iloc[-1, f.columns.get_loc(k)] = v
+            except Exception:
+                pass
     # 微观结构历史特征（P0）：来自 microstructure_samples.jsonl 的小时聚合，无样本时中性默认值
     try:
         import radar_micro_features as _mf
@@ -2522,6 +2546,70 @@ def _crypto_ml_feature_frame(df, deriv=None, symbol=None):
     except Exception:
         pass
     return f.replace([np.inf, -np.inf], np.nan)
+
+
+_CRYPTO_MKT_CTX = {"key": None, "ts": 0.0, "ctx": None}
+
+
+def crypto_market_context(md, cfg, max_age_sec=600, force=False):
+    """全市场宽度 + BTC 上下文实时快照（config.symbols 各币 1h K 线并行拉取，进程内缓存 10 分钟）。
+    口径与训练 crypto_model_v3._attach_market_features 对齐：mkt_* 为横截面聚合，btc_* 取 BTC/USDT。"""
+    import time
+    from concurrent.futures import ThreadPoolExecutor
+
+    syms = list(dict.fromkeys(list(cfg.get("symbols") or []) + ["BTC/USDT"]))
+    key = tuple(syms)
+    now_t = time.time()
+    if not force and _CRYPTO_MKT_CTX.get("ctx") and _CRYPTO_MKT_CTX.get("key") == key \
+            and now_t - float(_CRYPTO_MKT_CTX.get("ts") or 0.0) < max_age_sec:
+        return dict(_CRYPTO_MKT_CTX["ctx"])
+
+    def _one(sym):
+        df = None
+        try:
+            if hasattr(md, "_rest_ohlcv"):
+                df = md._rest_ohlcv(sym, "1h", 120)
+        except Exception:
+            df = None
+        if df is None or len(df) < 30:
+            try:
+                df, _ = md.ohlcv(sym, "1h", 120)
+            except Exception:
+                return sym, None
+        try:
+            df = add_indicators(df)
+            c = pd.to_numeric(df["close"], errors="coerce").astype(float)
+            ret24 = (float(c.iloc[-1]) / float(c.iloc[-25]) - 1.0) * 100.0 if len(c) > 25 else 0.0
+            ema20 = float(df["ema20"].iloc[-1]) if "ema20" in df.columns else float(c.iloc[-1])
+            ema20_dist = (float(c.iloc[-1]) / ema20 - 1.0) * 100.0 if ema20 else 0.0
+            v = float(c.pct_change().rolling(20).std().iloc[-1] * 100.0)
+            return sym, {"ret24": ret24 if np.isfinite(ret24) else 0.0,
+                         "ema20_dist": ema20_dist if np.isfinite(ema20_dist) else 0.0,
+                         "vol20": v if np.isfinite(v) else 2.0}
+        except Exception:
+            return sym, None
+
+    rows = {}
+    try:
+        with ThreadPoolExecutor(max_workers=min(6, max(2, len(syms)))) as ex:
+            for sym, val in ex.map(_one, syms):
+                if val is not None:
+                    rows[sym] = val
+    except Exception:
+        rows = {}
+    ctx = dict(CRYPTO_MKT_DEFAULTS)
+    if rows:
+        rets = [v["ret24"] for v in rows.values()]
+        vols = [v["vol20"] for v in rows.values()]
+        ctx["mkt_breadth"] = float(sum(1 for x in rets if x > 0)) / max(1, len(rets))
+        ctx["mkt_ret24"] = float(np.mean(rets))
+        ctx["mkt_vol20"] = float(np.mean(vols)) if vols else 2.0
+        b = rows.get("BTC/USDT") or {}
+        ctx["btc_ret24"] = float(b.get("ret24", ctx["mkt_ret24"]))
+        ctx["btc_ema20_dist"] = float(b.get("ema20_dist", 0.0))
+        ctx["btc_vol20"] = float(b.get("vol20", ctx["mkt_vol20"]))
+        _CRYPTO_MKT_CTX.update(key=key, ts=now_t, ctx=dict(ctx))
+    return ctx
 
 
 _CRYPTO_ML_CACHE = {"ts": None, "meta": None, "models": None}
@@ -2566,7 +2654,7 @@ def load_crypto_ml(max_age_hours=168):
         return None
 
 
-def predict_crypto_ml(df, deriv=None, symbol=None):
+def predict_crypto_ml(df, deriv=None, symbol=None, market=None):
     """加密 v3 实时推理：多周期回归预期净收益 + 校准成功概率 + 状态专家选择。"""
     loaded = load_crypto_ml()
     if not loaded:
@@ -2575,7 +2663,7 @@ def predict_crypto_ml(df, deriv=None, symbol=None):
     try:
         import radar_ml
         cols = meta.get("feature_cols") or CRYPTO_ML_FEATURES
-        feats = _crypto_ml_feature_frame(df, deriv=deriv, symbol=symbol)
+        feats = _crypto_ml_feature_frame(df, deriv=deriv, symbol=symbol, market=market)
         if len(feats) == 0:
             return {"active": False, "reason": "实时特征为空"}
         if any(c not in feats.columns for c in cols):
@@ -2633,6 +2721,7 @@ def predict_crypto_ml(df, deriv=None, symbol=None):
             "horizons_detail": details,
             "ts": meta.get("ts"),
             "metrics": meta.get("metrics") or {},
+            "risk_overlay": meta.get("risk_overlay_detail"),
             "model_type": meta.get("model_type"),
         }
     except Exception as e:

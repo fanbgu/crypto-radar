@@ -16,7 +16,7 @@ concurrency:
 jobs:
   research:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 90
     steps:
       - name: 拉取代码
         uses: actions/checkout@v4
@@ -37,15 +37,15 @@ jobs:
       - name: A股指数择时回测 + 因子 IC
         run: python cnradar.py --backtest
 
-      - name: 加密模型 v3 滚动训练（方向收益/元标签/衍生品/状态专家）
+      - name: 加密微观因子同窗口消融实验（净化后含/不含微观，仅诊断不晋级；先跑供主模型门控读取）
+        continue-on-error: true
+        run: python ablate_crypto_micro.py
+
+      - name: 加密模型 v3 滚动训练（方向收益/元标签/衍生品/状态专家/市场宽度）
         run: python radar.py --ml
 
       - name: A股模型 v3 全市场滚动训练（三重障碍/元标签/状态专家）
         run: python cnradar.py --ml
-
-      - name: 加密微观因子消融实验（含/不含微观特征，仅诊断不晋级）
-        continue-on-error: true
-        run: python ablate_crypto_micro.py
 
       - name: 组合级回测（并发/仓位约束/成本敏感性）
         run: python radar_portfolio.py --market both

@@ -2,6 +2,9 @@
 对比「含微观结构特征（Binance 60 天历史 + Gate 实时采样）」与「不含微观结构特征」两套特征集的样本外表现。
 
 - 只训练池化模型（pooled 回归 + 元标签，多 seed bagging），不训练分状态专家；
+- 同窗口：净化后两个变体只在 micro_avail>0 的同一批样本行上训练/验证（同一时间窗、同一折、同一标签），
+  剔除 micro_avail/micro_spread 诊断列后仅剩 3 个真实微观特征（订单簿失衡/主动买入偏移/大单失衡）；
+- 附带 Binance 回填 vs Gate 实时采样的重叠小时数与相关性（overlap_stats）校验字段；
 - 不写线上模型/校准/冠军文件，不修改 reports/crypto_ml.json 与 model_registry.json；
 - 结果写入 reports/crypto_micro_ablation.json 与 reports/crypto-micro-ablation.md。
 
@@ -31,11 +34,12 @@ OUT_JSON = BASE / "reports" / "crypto_micro_ablation.json"
 OUT_MD = BASE / "reports" / "crypto-micro-ablation.md"
 
 
-def _build_panels(md, cfg, symbols, bars, horizons, label_mode, cost_pct, up_atr, dn_atr, feats_all):
+def _build_panels(md, cfg, symbols, bars, horizons, label_mode, cost_pct, up_atr, dn_atr, feats_all,
+                  funding_cost_on=True):
     deriv_map = {}
     try:
         with ThreadPoolExecutor(max_workers=min(6, max(2, len(symbols)))) as ex:
-            futs = {ex.submit(cm.fetch_deriv_history, sym, 1000): sym for sym in symbols}
+            futs = {ex.submit(cm.fetch_deriv_history, sym): sym for sym in symbols}
             for fut in as_completed(futs):
                 sym = futs[fut]
                 try:
@@ -59,7 +63,7 @@ def _build_panels(md, cfg, symbols, bars, horizons, label_mode, cost_pct, up_atr
         try:
             dh = deriv_map.get(sym)
             if dh is None or len(dh) == 0:
-                dh = cm.fetch_deriv_history(sym, limit=1000)
+                dh = cm.fetch_deriv_history(sym)
             df = cm._align_deriv(df, dh)
         except Exception as e:
             print(f"[ablate] {sym} 衍生品对齐失败: {e}", file=sys.stderr)
@@ -79,9 +83,11 @@ def _build_panels(md, cfg, symbols, bars, horizons, label_mode, cost_pct, up_atr
                         df, h, up_mult=up_atr, dn_mult=dn_atr, cost_pct=cost_pct)
             except Exception:
                 tb_by_h = {}
+        voladj = str(label_mode).lower() in ("voladj", "vol_adj", "vol")
         for h in horizons:
             tb = tb_by_h.get(h)
-            if tb is not None and len(tb) == len(df):
+            used_tb = tb is not None and len(tb) == len(df)
+            if used_tb:
                 tb = tb.reset_index(drop=True)
                 r_net = pd.to_numeric(tb["tb_ret"], errors="coerce").astype(float)
             else:
@@ -89,13 +95,27 @@ def _build_panels(md, cfg, symbols, bars, horizons, label_mode, cost_pct, up_atr
                             if "open" in df.columns else close.shift(-1))
                 exit_close = close.shift(-int(h))
                 r_net = (exit_close / nxt_open - 1.0) * 100.0 - cost_pct
+                if funding_cost_on:
+                    fsrc = feats_df["funding_pct"] if "funding_pct" in feats_df.columns else df.get("funding_pct")
+                    if fsrc is not None:
+                        try:
+                            r_net = r_net - pd.Series(cm._funding_cost_pct(fsrc, h), index=r_net.index)
+                        except Exception:
+                            pass
             part = feats_df.copy()
             part["date"] = ts_ms
             part["symbol"] = sym
             part["r_net"] = r_net.astype(float)
             part["y_meta"] = (part["r_net"] > 0).astype(float)
             part.loc[part["r_net"].isna(), "y_meta"] = np.nan
-            part["y_reg"] = part["r_net"].clip(-30, 30)
+            if voladj:
+                _v = pd.to_numeric(part["vol20"], errors="coerce").clip(lower=0.5).fillna(2.0)
+                part["y_reg"] = (pd.to_numeric(part["r_net"], errors="coerce") / _v).clip(-30, 30)
+            else:
+                part["y_reg"] = part["r_net"].clip(-30, 30)
+            if "micro_avail" in part.columns:
+                # 同窗口：只有真有微观样本的小时行进入消融（含/不含微观两变体共用同一批行）
+                part = part[pd.to_numeric(part["micro_avail"], errors="coerce").fillna(0.0) > 0]
             part = part.dropna(subset=feats_all + ["r_net", "y_meta", "y_reg"])
             panels[h].append(part)
         print(f"[ablate] {sym} bars={len(df)} cost={round(time.time() - t0, 1)}s", file=sys.stderr)
@@ -198,8 +218,11 @@ def _run_variant(panels, feats, horizons, folds, min_train_frac, min_train_rows,
 def main():
     cfg = radar.load_cfg()
     mlcfg = cfg.get("ml", {}) if isinstance(cfg.get("ml"), dict) else {}
-    symbols = [s.strip().upper() for s in os.environ.get("ABLATE_SYMBOLS", "").split(",") if s.strip()] or list(cfg.get("symbols") or [])
-    bars = int(os.environ.get("ABLATE_BARS") or mlcfg.get("bars", 4000))
+    cov_syms = radar_micro_features.covered_symbols()
+    symbols = [s.strip().upper() for s in os.environ.get("ABLATE_SYMBOLS", "").split(",") if s.strip()] \
+        or cov_syms or list(cfg.get("symbols") or [])
+    # 同窗口消融只需要覆盖微观样本的时间窗（默认 61 天）+ 指标预热，不按主模型 9000 根拉全历史
+    bars = int(os.environ.get("ABLATE_BARS") or mlcfg.get("micro_ablation_bars", 2200))
     folds = int(os.environ.get("ABLATE_FOLDS") or mlcfg.get("folds", 4))
     horizons = [int(x) for x in (mlcfg.get("horizons") or [24, 36, 48])]
     primary_h = int(mlcfg.get("horizon_bars", horizons[0]))
@@ -215,16 +238,19 @@ def main():
     cost_pct = float(mlcfg.get("cost_pct", 0.20))
     up_atr = float(mlcfg.get("up_atr", 1.2))
     dn_atr = float(mlcfg.get("dn_atr", 1.0))
+    funding_cost_on = str(mlcfg.get("funding_cost", True)).strip().lower() not in ("0", "false", "no", "off")
 
     feats_base = list(radar.CRYPTO_ML_FEATURES)
     micro_cols = list(radar_micro_features.FEATURE_COLS)
+    overlap = radar_micro_features.overlap_stats()
     feats_all = feats_base + micro_cols
     cov = radar_micro_features.coverage()
     ts = radar.now_cn().strftime("%Y-%m-%d %H:%M:%S")
     print(f"[ablate] start symbols={symbols} bars={bars} folds={folds} micro={cov}", file=sys.stderr)
 
     md = radar.MarketData(cfg)
-    panels = _build_panels(md, cfg, symbols, bars, horizons, label_mode, cost_pct, up_atr, dn_atr, feats_all)
+    panels = _build_panels(md, cfg, symbols, bars, horizons, label_mode, cost_pct, up_atr, dn_atr, feats_all,
+                           funding_cost_on=funding_cost_on)
     if not any(len(v) for v in panels.values()):
         print("[ablate] 无可用数据", file=sys.stderr)
         return 1
@@ -275,11 +301,17 @@ def main():
     else:
         verdict = "inconclusive"
 
+    panel_rows = {str(h): int(len(v)) for h, v in panels.items()}
     out = {
         "ts": ts, "symbols": symbols, "bars": bars, "folds": folds, "horizons": horizons,
         "label_mode": label_mode, "cost_pct": cost_pct, "bag_seeds": bag_seeds,
+        "funding_cost": bool(funding_cost_on),
         "micro_coverage": cov, "micro_cols": micro_cols,
-        "note": "仅池化模型（pooled 回归+元标签）；不改变线上模型与冠军登记。",
+        "micro_diag_cols": list(radar_micro_features.DIAG_COLS),
+        "same_window": {"enabled": True, "mask": "micro_avail>0（含/不含微观两变体样本行完全一致）",
+                        "panel_rows_by_h": panel_rows},
+        "overlap": overlap,
+        "note": "仅池化模型（pooled 回归+元标签）；同窗口消融；不改变线上模型与冠军登记。",
         "variants": variants, "delta": delta,
         "mean_horizon_auc_delta": round(mean_auc_delta, 4),
         "verdict": verdict,
@@ -289,8 +321,10 @@ def main():
 
     lines = [
         f"# 加密微观因子消融实验 · {ts}（北京时间）", "",
-        f"- 口径：同一数据窗口（{bars} 根 1h K 线）、同滚动 {folds} 折、同标签（{label_mode}）、同随机种子 ×{bag_seeds}；仅池化模型。",
+        f"- 口径：同一数据窗口（{bars} 根 1h K 线）、同滚动 {folds} 折、同标签（{label_mode}，资金费率成本={'计入' if funding_cost_on else '未计'}）、同随机种子 ×{bag_seeds}；仅池化模型。",
+        f"- 同窗口：仅 micro_avail>0 的样本行参与（两变体完全相同的训练/验证行数：{panel_rows}），微观特征只保留 {micro_cols}；micro_avail/micro_spread 仅作诊断列。",
         f"- 微观覆盖：{cov}",
+        f"- 跨源重叠校验：overlap_hours={overlap.get('overlap_hours')}（status={overlap.get('status')}）— {overlap.get('note')}",
         f"- 结论：**{ {'micro_helps': '微观特征有增益', 'micro_hurts': '微观特征拖累', 'inconclusive': '差异不显著/不确定'}.get(verdict, verdict) }**"
         f"（各周期 AUC 差值均值 {mean_auc_delta:+.4f}，融合 AUC 差值 {ens_delta:+.4f}）", "",
         "| 周期 | 不含微观 AUC | 含微观 AUC | ΔAUC | ΔIC | ΔTopLift | Δ头部净收益% |",
@@ -311,7 +345,7 @@ def main():
     for k, v in top_imp.items():
         lines.append(f"- {k}: {v:.3f}")
     share = (variants["with_micro"]["horizons"].get(str(primary_h)) or {}).get("micro_gain_share")
-    lines.append(f"- 微观 5 个特征合计 gain 占比（h={primary_h}）：{share}")
+    lines.append(f"- 微观 {len(micro_cols)} 个特征合计 gain 占比（h={primary_h}）：{share}")
     OUT_MD.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"[ablate] verdict={verdict} mean_auc_delta={mean_auc_delta:+.4f} ens_auc_delta={ens_delta:+.4f}", file=sys.stderr)
     return 0

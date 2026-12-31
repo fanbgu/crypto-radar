@@ -4,8 +4,13 @@
 防泄漏：样本所属小时 H 的特征，只有在 H 结束（H+1h）后才可用于决策，
 因此特征时间戳 = 小时桶起点 + 1h，再按 candle 开盘时间做 backward asof 对齐。
 
-样本积累不足时（< MIN_COVERAGE_HOURS 或 < MIN_DAYS 天）训练不会把微观特征纳入模型，
-避免常量/噪声特征干扰；attach 仍会补齐中性默认值列。
+净化口径（2026-12-31）：
+- 只有 3 个真实微观特征入模：micro_ob_imb / micro_taker_buy / micro_large_imb；
+- micro_avail（是否有样本的可用性哑变量）降级为诊断列 DIAG_COLS，不再作为模型特征——
+  它编码的是「哪段时期有微观数据」，会把样本区间差异当成信号；
+- micro_spread 仅 Gate 实时采样有值、Binance 回填无真实 spread（历史恒 0），也降级为诊断列；
+- 样本积累不足时（< MIN_COVERAGE_HOURS 或 < MIN_DAYS 天）训练不会把微观特征纳入模型；
+  attach 仍会补齐中性默认值列。
 """
 from __future__ import annotations
 
@@ -21,8 +26,10 @@ ARCHIVE = BASE / "reports" / "microstructure_samples.jsonl"
 BINANCE_DIR = BASE / "reports" / "micro_binance"
 CN_TZ = timezone(timedelta(hours=8))
 
-FEATURE_COLS = ["micro_ob_imb", "micro_taker_buy", "micro_large_imb", "micro_spread", "micro_avail"]
-DEFAULTS = {c: 0.0 for c in FEATURE_COLS}
+FEATURE_COLS = ["micro_ob_imb", "micro_taker_buy", "micro_large_imb"]
+DIAG_COLS = ["micro_avail", "micro_spread"]
+ALL_COLS = FEATURE_COLS + ["micro_avail", "micro_spread"]
+DEFAULTS = {c: 0.0 for c in ALL_COLS}
 MIN_COVERAGE_HOURS = 300
 MIN_DAYS = 5
 
@@ -146,6 +153,14 @@ def _load_hourly():
     return df
 
 
+def covered_symbols():
+    """有微观小时样本的币种列表（同窗口消融只在这些币种上做）。"""
+    df = _load_hourly()
+    if df is None or len(df) == 0 or "symbol" not in df.columns:
+        return []
+    return sorted(str(x) for x in df["symbol"].dropna().unique().tolist())
+
+
 def coverage():
     """统计样本覆盖度，供训练报告与是否启用微观特征的判断。"""
     df = _load_hourly()
@@ -154,16 +169,73 @@ def coverage():
     hrs = df.groupby(["symbol", "hour_ms"]).ngroups
     days = len({int(t) // 86400000 for t in df["hour_ms"].unique()})
     sources = df.groupby("source")["hour_ms"].nunique().to_dict() if "source" in df.columns else {}
+    t0, t1 = int(df["hour_ms"].min()), int(df["hour_ms"].max())
     cov = {"rows": int(hrs), "days": int(days), "symbols": int(df["symbol"].nunique()),
            "enabled": bool(hrs >= MIN_COVERAGE_HOURS and days >= MIN_DAYS),
-           "sources": {str(k): int(v) for k, v in sources.items()}}
+           "sources": {str(k): int(v) for k, v in sources.items()},
+           "covered_symbols": covered_symbols(),
+           "start_ms": t0, "end_ms": t1,
+           "first": datetime.fromtimestamp(t0 / 1000.0, timezone.utc).strftime("%Y-%m-%d %H:%M"),
+           "last": datetime.fromtimestamp(t1 / 1000.0, timezone.utc).strftime("%Y-%m-%d %H:%M")}
     return cov
 
 
+def overlap_stats():
+    """跨源一致性校验：Binance 回填与 Gate 线上采样在同一 (symbol, hour) 桶的重叠小时数与相关系数。
+    目前两者的时间窗基本不重叠（overlap_hours≈0），无法做逐小时口径比对，报告里如实标注。"""
+    df = _load_hourly()
+    out = {"binance_hours": 0, "gate_hours": 0, "overlap_hours": 0, "corr": {},
+           "status": "no_data", "note": ""}
+    if df is None or len(df) == 0 or "source" not in df.columns:
+        out["note"] = "无微观样本"
+        return out
+    d = df.copy()
+    d["source"] = d["source"].astype(str)
+    b = d[d["source"] == "binance"]
+    g = d[d["source"] == "gate"]
+    try:
+        out["binance_hours"] = int(b.groupby(["symbol", "hour_ms"]).ngroups)
+        out["gate_hours"] = int(g.groupby(["symbol", "hour_ms"]).ngroups)
+    except Exception:
+        pass
+    if len(b) == 0 or len(g) == 0:
+        out["status"] = "single_source"
+        out["note"] = "仅单一数据源，无跨源比对样本"
+        return out
+    keys_b = set(zip(b["symbol"], b["hour_ms"].astype("int64")))
+    keys_g = set(zip(g["symbol"], g["hour_ms"].astype("int64")))
+    keys = keys_b & keys_g
+    out["overlap_hours"] = int(len(keys))
+    if len(keys) >= 5:
+        bb = b.groupby(["symbol", "hour_ms"]).agg(ob_imb=("ob_imb", "mean"), taker=("taker", "mean"),
+                                                  large_imb=("large_imb", "mean")).reset_index()
+        gg = g.groupby(["symbol", "hour_ms"]).agg(ob_imb=("ob_imb", "mean"), taker=("taker", "mean"),
+                                                  large_imb=("large_imb", "mean")).reset_index()
+        m = bb.merge(gg, on=["symbol", "hour_ms"], suffixes=("_b", "_g"))
+        if len(m) >= 5:
+            for k in ("ob_imb", "taker", "large_imb"):
+                try:
+                    c = float(pd.Series(m[f"{k}_b"]).corr(pd.Series(m[f"{k}_g"])))
+                    out["corr"][k] = round(c, 4) if np.isfinite(c) else None
+                except Exception:
+                    out["corr"][k] = None
+            out["status"] = "compared"
+            out["note"] = f"重叠 {len(m)} 个小时桶，已做相关系数校验"
+        else:
+            out["status"] = "no_pair"
+            out["note"] = "重叠小时存在但缺少可配对特征"
+    else:
+        out["status"] = "no_overlap"
+        out["note"] = ("Binance 回填与 Gate 实时采样的时间窗不重叠（overlap_hours=%d），"
+                       "跨源口径一致性暂无法逐小时验证" % len(keys))
+    return out
+
+
 def attach(feats, ts_ms, symbol):
-    """把微观小时特征对齐到 1h K 线特征表（backward asof，仅用已完成小时的数据）。"""
+    """把微观小时特征对齐到 1h K 线特征表（backward asof，仅用已完成小时的数据）。
+    FEATURE_COLS 为入模特征；micro_avail/micro_spread 仅作诊断列（不进入模型特征列表）。"""
     n = len(feats)
-    for c in FEATURE_COLS:
+    for c in ALL_COLS:
         feats[c] = DEFAULTS[c]
     if not symbol or ts_ms is None or n == 0:
         return feats
