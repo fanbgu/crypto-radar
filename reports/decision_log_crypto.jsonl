@@ -35,3 +35,7 @@
 {"ts": "2026-12-31 14:27:30", "symbol": "XRP/USDT", "name": "XRP/USDT", "decision": "ML否决", "reason": "ML胜率低于否决阈值；组合风控/仓位限制", "score": 64.6, "level": "P3", "pushed": false}
 {"ts": "2026-12-31 15:09:21", "symbol": "XRP/USDT", "name": "XRP/USDT", "decision": "风控拦截", "reason": "组合风控/仓位限制", "score": 55.4, "level": "P3", "pushed": false}
 {"ts": "2026-12-31 15:09:21", "symbol": "DOGE/USDT", "name": "DOGE/USDT", "decision": "风控拦截", "reason": "组合风控/仓位限制", "score": 58.8, "level": "P3", "pushed": false}
+{"ts": "2026-12-31 16:10:26", "symbol": "BTC/USDT", "name": "BTC/USDT", "decision": "风控拦截", "reason": "组合风控/仓位限制", "score": 77.3, "level": "P3", "pushed": false}
+{"ts": "2026-12-31 16:10:26", "symbol": "ETH/USDT", "name": "ETH/USDT", "decision": "风控拦截", "reason": "组合风控/仓位限制", "score": 74.5, "level": "P3", "pushed": false}
+{"ts": "2026-12-31 16:10:26", "symbol": "SOL/USDT", "name": "SOL/USDT", "decision": "风控拦截", "reason": "组合风控/仓位限制", "score": 72.8, "level": "P3", "pushed": false}
+{"ts": "2026-12-31 16:10:26", "symbol": "BNB/USDT", "name": "BNB/USDT", "decision": "风控拦截", "reason": "组合风控/仓位限制", "score": 74.5, "level": "P3", "pushed": false}
