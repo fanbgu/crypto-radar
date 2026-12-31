@@ -33,7 +33,7 @@
     "sector_positions": {},
     "sector_counts": {}
   },
-  "updated_at": "2027-01-01 06:03:03",
+  "updated_at": "2027-01-01 06:05:08",
   "crypto": {
     "enabled": true,
     "market": "crypto",
@@ -59,31 +59,30 @@
         "连亏 10 笔达到上限",
         "风控冷却期已过，但风险状态未解除：仓位自动减半"
       ],
-      "updated_at": "2027-01-01 06:03:03"
+      "updated_at": "2027-01-01 06:05:08"
     },
     "paused": false,
     "risk_scale": 0.5,
     "max_total_position_pct": 60.0,
     "total_position_pct": 30.0,
     "group_positions": {
-      "alt": 22.5,
-      "major": 7.5
+      "alt": 30.0
     },
     "dropped": [
       {
-        "symbol": "XRP/USDT",
-        "reason": "相关性组[alt]上限 40%；组合总仓位上限 30%"
+        "symbol": "ETH/USDT",
+        "reason": "组合总仓位上限 30%"
       }
     ],
     "capped": [
       {
-        "symbol": "ETH/USDT",
+        "symbol": "DOGE/USDT",
         "from": 22.5,
         "to": 7.5,
-        "reason": "组合总仓位上限 30%"
+        "reason": "相关性组[alt]上限 40%；组合总仓位上限 30%"
       }
     ],
-    "updated_at": "2027-01-01 06:03:03",
+    "updated_at": "2027-01-01 06:05:08",
     "correlation": {
       "window": 48,
       "avg_corr": 0.87,
