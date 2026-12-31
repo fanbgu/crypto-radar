@@ -341,28 +341,28 @@
       }
     },
     "2026-12-31": {
-      "601360": {
-        "name": "三六零",
-        "price": 11.04,
+      "601168": {
+        "name": "西部矿业",
+        "price": 28.18,
         "factors": {
           "capital": 100.0,
-          "momentum": 99.6,
+          "momentum": 99.9,
           "volume": 50.0,
           "sector": 0.0,
           "technical": 100.0,
           "news": 50.0
         }
       },
-      "688561": {
-        "name": "奇安信",
-        "price": 47.45,
+      "300017": {
+        "name": "网宿科技",
+        "price": 23.41,
         "factors": {
           "capital": 100.0,
-          "momentum": 100.0,
+          "momentum": 99.9,
           "volume": 50.0,
           "sector": 0.0,
           "technical": 80.0,
-          "news": 50.0
+          "news": 82.0
         }
       },
       "002292": {
@@ -389,6 +389,30 @@
           "news": 58.0
         }
       },
+      "000700": {
+        "name": "模塑科技",
+        "price": 20.35,
+        "factors": {
+          "capital": 100.0,
+          "momentum": 100.0,
+          "volume": 50.0,
+          "sector": 0.0,
+          "technical": 80.0,
+          "news": 38.0
+        }
+      },
+      "603626": {
+        "name": "科森科技",
+        "price": 32.89,
+        "factors": {
+          "capital": 100.0,
+          "momentum": 100.0,
+          "volume": 50.0,
+          "sector": 0.0,
+          "technical": 80.0,
+          "news": 30.0
+        }
+      },
       "600588": {
         "name": "用友网络",
         "price": 10.76,
@@ -399,30 +423,6 @@
           "sector": 0.0,
           "technical": 80.0,
           "news": 30.0
-        }
-      },
-      "688158": {
-        "name": "优刻得",
-        "price": 29.59,
-        "factors": {
-          "capital": 100.0,
-          "momentum": 100.0,
-          "volume": 50.0,
-          "sector": 0.0,
-          "technical": 80.0,
-          "news": 30.0
-        }
-      },
-      "688031": {
-        "name": "星环科技",
-        "price": 66.72,
-        "factors": {
-          "capital": 100.0,
-          "momentum": 100.0,
-          "volume": 50.0,
-          "sector": 0.0,
-          "technical": 60.0,
-          "news": 50.0
         }
       },
       "300768": {
@@ -449,21 +449,21 @@
           "news": 40.0
         }
       },
-      "601168": {
-        "name": "西部矿业",
-        "price": 28.18,
-        "factors": {
-          "capital": 100.0,
-          "momentum": 99.9,
-          "volume": 50.0,
-          "sector": 0.0,
-          "technical": 20.0,
-          "news": 50.0
-        }
-      },
       "000547": {
         "name": "航天发展",
         "price": 10.66,
+        "factors": {
+          "capital": 100.0,
+          "momentum": 100.0,
+          "volume": 50.0,
+          "sector": 0.0,
+          "technical": 40.0,
+          "news": 50.0
+        }
+      },
+      "688561": {
+        "name": "奇安信",
+        "price": 47.45,
         "factors": {
           "capital": 100.0,
           "momentum": 100.0,
@@ -473,12 +473,12 @@
           "news": 50.0
         }
       },
-      "000158": {
-        "name": "常山北明",
-        "price": 16.1,
+      "688031": {
+        "name": "星环科技",
+        "price": 66.72,
         "factors": {
           "capital": 100.0,
-          "momentum": 99.7,
+          "momentum": 100.0,
           "volume": 50.0,
           "sector": 0.0,
           "technical": 20.0,
@@ -497,9 +497,9 @@
           "news": 40.0
         }
       },
-      "603626": {
-        "name": "科森科技",
-        "price": 32.89,
+      "688158": {
+        "name": "优刻得",
+        "price": 29.59,
         "factors": {
           "capital": 100.0,
           "momentum": 100.0,
