@@ -341,90 +341,6 @@
       }
     },
     "2026-12-31": {
-      "601360": {
-        "name": "三六零",
-        "price": 11.04,
-        "factors": {
-          "capital": 100.0,
-          "momentum": 99.6,
-          "volume": 50.0,
-          "sector": 0.0,
-          "technical": 100.0,
-          "news": 50.0
-        }
-      },
-      "002292": {
-        "name": "奥飞娱乐",
-        "price": 8.91,
-        "factors": {
-          "capital": 100.0,
-          "momentum": 100.0,
-          "volume": 50.0,
-          "sector": 0.0,
-          "technical": 80.0,
-          "news": 58.0
-        }
-      },
-      "600588": {
-        "name": "用友网络",
-        "price": 10.76,
-        "factors": {
-          "capital": 100.0,
-          "momentum": 100.0,
-          "volume": 50.0,
-          "sector": 0.0,
-          "technical": 80.0,
-          "news": 30.0
-        }
-      },
-      "600362": {
-        "name": "江西铜业",
-        "price": 31.05,
-        "factors": {
-          "capital": 100.0,
-          "momentum": 87.6,
-          "volume": 50.0,
-          "sector": 0.0,
-          "technical": 80.0,
-          "news": 50.0
-        }
-      },
-      "002164": {
-        "name": "宁波东力",
-        "price": 28.58,
-        "factors": {
-          "capital": 97.7,
-          "momentum": 100.0,
-          "volume": 50.0,
-          "sector": 0.0,
-          "technical": 60.0,
-          "news": 66.0
-        }
-      },
-      "688031": {
-        "name": "星环科技",
-        "price": 66.72,
-        "factors": {
-          "capital": 100.0,
-          "momentum": 100.0,
-          "volume": 50.0,
-          "sector": 0.0,
-          "technical": 60.0,
-          "news": 50.0
-        }
-      },
-      "300302": {
-        "name": "同有科技",
-        "price": 24.02,
-        "factors": {
-          "capital": 100.0,
-          "momentum": 99.9,
-          "volume": 50.0,
-          "sector": 0.0,
-          "technical": 60.0,
-          "news": 40.0
-        }
-      },
       "688561": {
         "name": "奇安信",
         "price": 47.45,
@@ -437,6 +353,30 @@
           "news": 50.0
         }
       },
+      "002164": {
+        "name": "宁波东力",
+        "price": 28.58,
+        "factors": {
+          "capital": 98.3,
+          "momentum": 100.0,
+          "volume": 50.0,
+          "sector": 0.0,
+          "technical": 20.0,
+          "news": 66.0
+        }
+      },
+      "002292": {
+        "name": "奥飞娱乐",
+        "price": 8.91,
+        "factors": {
+          "capital": 100.0,
+          "momentum": 100.0,
+          "volume": 50.0,
+          "sector": 0.0,
+          "technical": 20.0,
+          "news": 58.0
+        }
+      },
       "688262": {
         "name": "国芯科技",
         "price": 37.88,
@@ -447,6 +387,18 @@
           "sector": 0.0,
           "technical": 20.0,
           "news": 58.0
+        }
+      },
+      "300017": {
+        "name": "网宿科技",
+        "price": 22.88,
+        "factors": {
+          "capital": 100.0,
+          "momentum": 86.4,
+          "volume": 50.0,
+          "sector": 0.0,
+          "technical": 20.0,
+          "news": 82.0
         }
       },
       "601168": {
@@ -473,12 +425,36 @@
           "news": 50.0
         }
       },
+      "688031": {
+        "name": "星环科技",
+        "price": 66.72,
+        "factors": {
+          "capital": 100.0,
+          "momentum": 100.0,
+          "volume": 50.0,
+          "sector": 0.0,
+          "technical": 20.0,
+          "news": 50.0
+        }
+      },
       "000158": {
         "name": "常山北明",
         "price": 16.1,
         "factors": {
           "capital": 100.0,
           "momentum": 99.7,
+          "volume": 50.0,
+          "sector": 0.0,
+          "technical": 20.0,
+          "news": 50.0
+        }
+      },
+      "601360": {
+        "name": "三六零",
+        "price": 11.04,
+        "factors": {
+          "capital": 100.0,
+          "momentum": 99.6,
           "volume": 50.0,
           "sector": 0.0,
           "technical": 20.0,
@@ -497,9 +473,33 @@
           "news": 40.0
         }
       },
+      "300302": {
+        "name": "同有科技",
+        "price": 24.02,
+        "factors": {
+          "capital": 100.0,
+          "momentum": 99.9,
+          "volume": 50.0,
+          "sector": 0.0,
+          "technical": 20.0,
+          "news": 40.0
+        }
+      },
       "603626": {
         "name": "科森科技",
         "price": 32.89,
+        "factors": {
+          "capital": 100.0,
+          "momentum": 100.0,
+          "volume": 50.0,
+          "sector": 0.0,
+          "technical": 20.0,
+          "news": 30.0
+        }
+      },
+      "600588": {
+        "name": "用友网络",
+        "price": 10.76,
         "factors": {
           "capital": 100.0,
           "momentum": 100.0,
