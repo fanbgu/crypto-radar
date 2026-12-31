@@ -478,21 +478,21 @@
       "symbol": "XRP/USDT",
       "name": "XRP/USDT",
       "direction": -1,
-      "price": 0.7407,
-      "entry": 0.7407,
-      "stop": 0.748604,
-      "tp1": 0.728843,
-      "tp2": 0.720939,
+      "price": 0.7405,
+      "entry": 0.7405,
+      "stop": 0.748516,
+      "tp1": 0.728476,
+      "tp2": 0.720461,
       "score": 38.0,
       "rule_score": 38.0,
-      "confidence": 70.2,
+      "confidence": 68.1,
       "ml_prob": null,
       "meta_prob": null,
       "level": "P2",
       "regime": "震荡/分化",
       "sector": "crypto",
       "tags": [
-        "微观结构：盘口失衡 -0.65｜主动买盘 24%｜大单流 -0.55｜跨所基差 +0.013%",
+        "微观结构：盘口失衡 -0.26｜主动买盘 54%｜大单流 +0.09｜跨所基差 +0.000%",
         "资金费率：资金费率为负，空头略拥挤",
         "量能：缩量回调"
       ],
@@ -503,18 +503,16 @@
       "is_candidate": true,
       "status": "open",
       "first_ts": "2027-01-01 00:02:16",
-      "last_ts": "2027-01-01 04:00:26",
+      "last_ts": "2027-01-01 04:06:34",
       "first_price": 0.7436,
       "best_score": 40.0,
       "max_favorable_pct": 0.0,
-      "max_adverse_pct": -0.14,
+      "max_adverse_pct": 0.0,
       "outcome_ret_pct": null,
       "outcome_net_pct": null,
       "win": null,
       "exit_reason": null,
-      "closed_at": null,
-      "last_price": 0.7417,
-      "last_update_ts": "2027-01-01 04:03:54"
+      "closed_at": null
     },
     {
       "id": "crypto:2027-01-01:DOGE/USDT:-1",
@@ -551,16 +549,18 @@
       "last_ts": "2027-01-01 04:04:22",
       "first_price": 0.0463,
       "best_score": 39.8,
-      "max_favorable_pct": 0.0,
+      "max_favorable_pct": 0.26,
       "max_adverse_pct": 0.0,
       "outcome_ret_pct": null,
       "outcome_net_pct": null,
       "win": null,
       "exit_reason": null,
-      "closed_at": null
+      "closed_at": null,
+      "last_price": 0.04595,
+      "last_update_ts": "2027-01-01 04:05:58"
     }
   ],
-  "updated_at": "2027-01-01 04:04:22",
+  "updated_at": "2027-01-01 04:06:34",
   "meta": {
     "source": "radar.cmd_notify"
   }
