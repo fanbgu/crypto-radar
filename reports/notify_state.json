@@ -1,57 +1,57 @@
 {
   "BTC/USDT": {
-    "score": 74.8,
+    "score": 76.6,
     "label": "强烈看多",
-    "price": 50969.3,
-    "rsi": 64.90889919265098,
+    "price": 51035.9,
+    "rsi": 65.58845983621526,
     "breakout_up": false,
     "breakout_down": false,
-    "ts": "2026-12-31T18:39:54.209904+08:00"
+    "ts": "2026-12-31T18:41:56.603082+08:00"
   },
   "ETH/USDT": {
-    "score": 73.8,
-    "label": "强烈看多",
-    "price": 1635.28,
-    "rsi": 64.51137901340186,
-    "breakout_up": false,
-    "breakout_down": false,
-    "ts": "2026-12-31T18:39:54.209904+08:00"
-  },
-  "SOL/USDT": {
     "score": 74.8,
     "label": "强烈看多",
-    "price": 60.84,
-    "rsi": 55.436946467749465,
+    "price": 1635.92,
+    "rsi": 64.74301316707763,
     "breakout_up": false,
     "breakout_down": false,
-    "ts": "2026-12-31T18:39:54.209904+08:00"
+    "ts": "2026-12-31T18:41:56.603082+08:00"
+  },
+  "SOL/USDT": {
+    "score": 76.6,
+    "label": "强烈看多",
+    "price": 60.89,
+    "rsi": 55.99521242270849,
+    "breakout_up": false,
+    "breakout_down": false,
+    "ts": "2026-12-31T18:41:56.603082+08:00"
   },
   "BNB/USDT": {
-    "score": 77.6,
+    "score": 78.3,
     "label": "强烈看多",
-    "price": 474.6,
-    "rsi": 64.88434802350841,
+    "price": 475.2,
+    "rsi": 65.73248658767423,
     "breakout_up": false,
     "breakout_down": false,
-    "ts": "2026-12-31T18:39:54.209904+08:00"
+    "ts": "2026-12-31T18:41:56.603082+08:00"
   },
   "XRP/USDT": {
-    "score": 51.3,
+    "score": 50.0,
     "label": "中性",
-    "price": 0.7586,
-    "rsi": 48.96663094261733,
+    "price": 0.7585,
+    "rsi": 48.83454704246185,
     "breakout_up": false,
     "breakout_down": false,
-    "ts": "2026-12-31T18:39:54.209904+08:00"
+    "ts": "2026-12-31T18:41:56.603082+08:00"
   },
   "DOGE/USDT": {
-    "score": 70.6,
+    "score": 71.6,
     "label": "看多",
-    "price": 0.04804,
-    "rsi": 64.12571222366454,
+    "price": 0.04805,
+    "rsi": 64.25982842947997,
     "breakout_up": false,
     "breakout_down": false,
-    "ts": "2026-12-31T18:39:54.209904+08:00"
+    "ts": "2026-12-31T18:41:56.603082+08:00"
   },
   "_cooldown": {
     "BTC/USDT:alert": "2026-12-30T17:03:10.742259+08:00",
