@@ -23,7 +23,7 @@
       "滚动回撤 -11.82% 触及阈值 -8.0%",
       "连亏 10 笔达到上限"
     ],
-    "updated_at": "2026-12-31 14:35:44"
+    "updated_at": "2026-12-31 14:38:10"
   },
   "paused": true,
   "risk_scale": 0.0,
@@ -32,7 +32,7 @@
   "group_positions": {},
   "dropped": [],
   "capped": [],
-  "updated_at": "2026-12-31 14:35:44",
+  "updated_at": "2026-12-31 14:38:10",
   "correlation": {
     "window": 48,
     "avg_corr": 0.89,
