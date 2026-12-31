@@ -513,8 +513,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 0.7385,
-      "last_update_ts": "2027-01-01 02:39:50"
+      "last_price": 0.738,
+      "last_update_ts": "2027-01-01 02:42:08"
     },
     {
       "id": "crypto:2027-01-01:DOGE/USDT:-1",
@@ -523,21 +523,21 @@
       "symbol": "DOGE/USDT",
       "name": "DOGE/USDT",
       "direction": -1,
-      "price": 0.04611,
-      "entry": 0.04611,
-      "stop": 0.046709,
-      "tp1": 0.045211,
-      "tp2": 0.044612,
+      "price": 0.04607,
+      "entry": 0.04607,
+      "stop": 0.046669,
+      "tp1": 0.045171,
+      "tp2": 0.044572,
       "score": 38.4,
       "rule_score": 38.4,
-      "confidence": 77.8,
+      "confidence": 77.1,
       "ml_prob": null,
       "meta_prob": null,
       "level": "P2",
       "regime": "震荡/分化",
       "sector": "crypto",
       "tags": [
-        "微观结构：盘口失衡 +0.05｜主动买盘 21%｜大单流 -0.61｜跨所基差 -0.022%",
+        "微观结构：盘口失衡 +0.26｜主动买盘 27%｜大单流 -0.45｜跨所基差 -0.022%",
         "资金费率：资金费率中性",
         "布林：触及下轨，超卖区"
       ],
@@ -548,7 +548,7 @@
       "is_candidate": true,
       "status": "open",
       "first_ts": "2027-01-01 00:07:18",
-      "last_ts": "2027-01-01 02:40:21",
+      "last_ts": "2027-01-01 02:42:33",
       "first_price": 0.0463,
       "best_score": 39.6,
       "max_favorable_pct": 0.0,
@@ -560,7 +560,7 @@
       "closed_at": null
     }
   ],
-  "updated_at": "2027-01-01 02:40:21",
+  "updated_at": "2027-01-01 02:42:33",
   "meta": {
     "source": "radar.cmd_notify"
   }
