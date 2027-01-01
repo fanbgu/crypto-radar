@@ -33,33 +33,33 @@
     "sector_positions": {},
     "sector_counts": {}
   },
-  "updated_at": "2027-01-01 22:34:58",
+  "updated_at": "2027-01-01 22:37:00",
   "crypto": {
     "enabled": true,
     "market": "crypto",
     "account": {
       "market": "crypto",
       "enabled": true,
-      "closed_samples": 13,
-      "window": 13,
-      "equity": 84.68,
-      "max_drawdown_pct": -15.32,
-      "daily_pnl_pct": -4.03,
-      "daily_closed": 3,
+      "closed_samples": 14,
+      "window": 14,
+      "equity": 83.8,
+      "max_drawdown_pct": -16.2,
+      "daily_pnl_pct": -5.06,
+      "daily_closed": 4,
       "daily_loss_breach": true,
       "max_daily_loss_pct": 3.0,
-      "consecutive_losses": 13,
+      "consecutive_losses": 14,
       "paused": true,
       "risk_scale": 0.0,
       "dd_breach": true,
       "streak_breach": true,
       "cooldown_hours": 12.0,
       "reasons": [
-        "当日已平仓累计 -4.03%，触及日内亏损上限 -3.0%，今日停止开新仓",
-        "滚动回撤 -15.32% 触及阈值 -8.0%",
-        "连亏 13 笔达到上限"
+        "当日已平仓累计 -5.06%，触及日内亏损上限 -3.0%，今日停止开新仓",
+        "滚动回撤 -16.20% 触及阈值 -8.0%",
+        "连亏 14 笔达到上限"
       ],
-      "updated_at": "2027-01-01 22:34:58"
+      "updated_at": "2027-01-01 22:37:00"
     },
     "paused": true,
     "risk_scale": 0.0,
@@ -68,7 +68,7 @@
     "group_positions": {},
     "dropped": [],
     "capped": [],
-    "updated_at": "2027-01-01 22:34:58",
+    "updated_at": "2027-01-01 22:37:00",
     "correlation": {
       "window": 48,
       "avg_corr": 0.85,
