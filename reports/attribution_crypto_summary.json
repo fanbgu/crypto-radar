@@ -1,6 +1,6 @@
 {
   "market": "crypto",
-  "updated_at": "2027-01-01 09:07:27",
+  "updated_at": "2027-01-01 09:09:18",
   "total": 16,
   "closed": 10,
   "open": 6,
@@ -660,21 +660,21 @@
       "symbol": "XRP/USDT",
       "name": "XRP/USDT",
       "direction": -1,
-      "price": 0.7402,
-      "entry": 0.7402,
-      "stop": 0.747049,
-      "tp1": 0.729926,
-      "tp2": 0.723077,
+      "price": 0.7405,
+      "entry": 0.7405,
+      "stop": 0.747358,
+      "tp1": 0.730213,
+      "tp2": 0.723356,
       "score": 37.1,
       "rule_score": 37.1,
-      "confidence": 74.3,
+      "confidence": 75.9,
       "ml_prob": null,
       "meta_prob": null,
       "level": "P2",
       "regime": "震荡/分化",
       "sector": "crypto",
       "tags": [
-        "微观结构：盘口失衡 +0.01｜主动买盘 61%｜大单流 +0.20｜跨所基差 +0.000%",
+        "微观结构：盘口失衡 -0.83｜主动买盘 61%｜大单流 +0.20｜跨所基差 +0.000%",
         "资金费率：资金费率为负，空头略拥挤",
         "布林：中轨下方，偏弱"
       ],
@@ -685,7 +685,7 @@
       "is_candidate": true,
       "status": "open",
       "first_ts": "2027-01-01 00:02:16",
-      "last_ts": "2027-01-01 09:07:27",
+      "last_ts": "2027-01-01 09:09:18",
       "first_price": 0.7436,
       "best_score": 40.0,
       "max_favorable_pct": 0.0,
@@ -732,12 +732,14 @@
       "first_price": 0.0463,
       "best_score": 40.0,
       "max_favorable_pct": 0.0,
-      "max_adverse_pct": 0.0,
+      "max_adverse_pct": -0.11,
       "outcome_ret_pct": null,
       "outcome_net_pct": null,
       "win": null,
       "exit_reason": null,
-      "closed_at": null
+      "closed_at": null,
+      "last_price": 0.04617,
+      "last_update_ts": "2027-01-01 09:08:52"
     },
     {
       "id": "crypto:2027-01-01:ETH/USDT:1",
@@ -781,8 +783,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 1594.88,
-      "last_update_ts": "2027-01-01 09:06:51"
+      "last_price": 1595.5,
+      "last_update_ts": "2027-01-01 09:08:52"
     },
     {
       "id": "crypto:2027-01-01:SOL/USDT:1",
@@ -826,8 +828,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 59.9,
-      "last_update_ts": "2027-01-01 09:06:51"
+      "last_price": 59.92,
+      "last_update_ts": "2027-01-01 09:08:52"
     },
     {
       "id": "crypto:2027-01-01:BNB/USDT:1",
@@ -836,23 +838,23 @@
       "symbol": "BNB/USDT",
       "name": "BNB/USDT",
       "direction": 1,
-      "price": 464.4,
-      "entry": 464.4,
+      "price": 464.0,
+      "entry": 464.0,
       "stop": 459.0,
-      "tp1": 472.5,
-      "tp2": 477.9,
-      "score": 60.8,
-      "rule_score": 60.8,
-      "confidence": 69.4,
+      "tp1": 471.5,
+      "tp2": 476.5,
+      "score": 61.3,
+      "rule_score": 61.3,
+      "confidence": 67.6,
       "ml_prob": null,
       "meta_prob": null,
       "level": "P2",
       "regime": "震荡/分化",
       "sector": "crypto",
       "tags": [
-        "微观结构：盘口失衡 -0.07｜主动买盘 85%｜大单流 +0.71｜跨所基差 +0.006%",
+        "微观结构：盘口失衡 +0.36｜主动买盘 10%｜大单流 -0.83｜跨所基差 -0.002%",
         "资金费率：资金费率中性",
-        "RSI：RSI 46 中性"
+        "RSI：RSI 45 中性"
       ],
       "cost_pct": 0.2,
       "max_hold_days": 2.0,
@@ -861,18 +863,16 @@
       "is_candidate": true,
       "status": "open",
       "first_ts": "2027-01-01 06:43:28",
-      "last_ts": "2027-01-01 08:35:32",
+      "last_ts": "2027-01-01 09:09:18",
       "first_price": 464.7,
       "best_score": 64.6,
-      "max_favorable_pct": 0.02,
-      "max_adverse_pct": -0.32,
+      "max_favorable_pct": 0.0,
+      "max_adverse_pct": 0.0,
       "outcome_ret_pct": null,
       "outcome_net_pct": null,
       "win": null,
       "exit_reason": null,
-      "closed_at": null,
-      "last_price": 463.7,
-      "last_update_ts": "2027-01-01 09:06:51"
+      "closed_at": null
     },
     {
       "id": "crypto:2027-01-01:BTC/USDT:1",
@@ -916,8 +916,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 49249.0,
-      "last_update_ts": "2027-01-01 09:06:51"
+      "last_price": 49256.4,
+      "last_update_ts": "2027-01-01 09:08:52"
     }
   ]
 }
