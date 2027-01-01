@@ -45,6 +45,8 @@ VARIANTS = [
     {"key": "V3_market", "symbols": 6, "bars": 4000, "market": True, "funding": False},
     {"key": "V4_funding", "symbols": 6, "bars": 4000, "market": False, "funding": True},
     {"key": "V5_combined", "symbols": 12, "bars": 9000, "market": True, "funding": True},
+    {"key": "V6_data_expand", "symbols": 12, "bars": 9000, "market": False, "funding": False},
+    {"key": "V7_feats_cost", "symbols": 6, "bars": 4000, "market": True, "funding": True},
 ]
 
 
@@ -135,12 +137,18 @@ def _build_panels(raw, deriv, universe, bars, use_market, funding_on, horizons, 
     return feats, out
 
 
-def _eval_h(panel, feats, h, folds, min_train_frac, bag, rounds, meta_rounds, param_reg, param_meta):
+def _eval_h(panel, feats, h, folds, min_train_frac, bag, rounds, meta_rounds, param_reg, param_meta,
+            eval_hours=0):
     if panel is None or len(panel) == 0:
         return {"error": "无数据"}
-    dates = sorted(panel["date"].unique())
-    init = int(len(dates) * min_train_frac)
-    remain = dates[init:]
+    dates = np.array(sorted(panel["date"].unique()))
+    if eval_hours and eval_hours > 0:
+        # 锚定同一最近评估窗：长历史只增加 fold 之前的训练样本，不扩大 OOS 区间
+        cutoff = int(dates[-1]) - int(eval_hours) * 3600 * 1000
+        remain = dates[dates >= cutoff].tolist()
+    else:
+        init = int(len(dates) * min_train_frac)
+        remain = dates[init:].tolist()
     oof, fold_aucs = [], []
     if len(remain) < folds * 5:
         folds = max(1, len(remain) // 5)
@@ -172,6 +180,8 @@ def _eval_h(panel, feats, h, folds, min_train_frac, bag, rounds, meta_rounds, pa
     m = cm._metrics(oos, "score_pool", prob_col="pred_meta_pool", stride_ms=int(h) * 3600 * 1000)
     m["fold_aucs"] = [round(x, 4) for x in fold_aucs]
     m["good_folds"] = int(sum(1 for x in fold_aucs if x > 0.5))
+    m["eval_start_ms"] = int(oos["date"].min())
+    m["eval_end_ms"] = int(oos["date"].max())
     return m
 
 
@@ -191,6 +201,7 @@ def main():
     meta_rounds = 10 if fast else int(mlcfg.get("meta_rounds", 100))
     min_train_frac = float(mlcfg.get("min_train_frac", 0.35))
     cost_pct = float(mlcfg.get("cost_pct", 0.2))
+    eval_hours = 300 if fast else int(os.environ.get("ABLATE_EVAL_HOURS") or 2400)
 
     print(f"[upg-ablate] fetch {len(symbols)} symbols x {max_bars} bars ...", file=sys.stderr)
     md = radar.MarketData(cfg)
@@ -216,7 +227,7 @@ def main():
         hs = {}
         for h in HORIZONS:
             hs[str(h)] = _eval_h(panels[h], feats, h, folds, min_train_frac, bag, rounds, meta_rounds,
-                                param_reg, param_meta)
+                                param_reg, param_meta, eval_hours=eval_hours)
         aucs = [hs[str(h)].get("auc") for h in HORIZONS if hs[str(h)].get("auc") is not None]
         nets = [hs[str(h)].get("top_mean_net") for h in HORIZONS if hs[str(h)].get("top_mean_net") is not None]
         results[v["key"]] = {
@@ -245,10 +256,10 @@ def main():
 
     out = {
         "ts": radar.now_cn().strftime("%Y-%m-%d %H:%M:%S"),
-        "note": "池化模型单因素拆分；不训练专家、不写模型/registry；同数据快照、同折、同种子 bag=%d folds=%d。" % (bag, folds),
+        "note": "池化模型单因素拆分；不训练专家、不写模型/registry；同数据快照、同折、同种子 bag=%d folds=%d；所有变体锚定最近 %d 小时 OOS。" % (bag, folds, eval_hours),
         "config": {"max_bars": max_bars, "symbols": symbols, "bag": bag, "folds": folds,
                    "rounds": rounds, "meta_rounds": meta_rounds, "cost_pct": cost_pct,
-                   "horizons": HORIZONS},
+                   "eval_hours": eval_hours, "horizons": HORIZONS},
         "results": results, "delta_vs_baseline": delta,
         "total_seconds": round(time.time() - t0, 1),
     }
@@ -258,6 +269,7 @@ def main():
     lines = [
         f"# 加密升级单因素拆分消融 · {out['ts']}（北京时间）", "",
         f"- 配置：{len(symbols)} 币 / 最长 {max_bars} 根 / bag={bag} / folds={folds} / rounds={rounds}；仅池化模型，不晋级、不写冠军。",
+        f"- 所有变体 OOS 锚定最近 {eval_hours} 小时（约 {eval_hours/24:.0f} 天），长历史只增加折前训练样本。",
         "- Δ 均相对 V0_baseline（6币·4000根·无市场特征·无资金费成本）。", "",
         "| 变体 | 特征数 | 样本行(24/36/48) | 平均AUC | ΔAUC | 平均头部净收益% | Δ净收益 | 24h AUC | 36h AUC | 48h AUC | 24h头部净收益 | 24h回撤% | 耗时s |",
         "|---|---|---|---|---|---|---|---|---|---|---|---|---|",
