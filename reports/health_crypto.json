@@ -1,14 +1,14 @@
 {
   "market": "crypto",
   "status": "ok",
-  "ts": "2027-01-02 03:28:35",
+  "ts": "2027-01-02 03:30:24",
   "count": 6,
   "failures": 0,
   "consecutive_failures": 0,
   "degraded": false,
   "note": "",
-  "latency_sec": 36.5,
-  "last_ok_ts": "2027-01-02 03:28:35",
+  "latency_sec": 26.1,
+  "last_ok_ts": "2027-01-02 03:30:24",
   "extra": {
     "sources": [
       "gate-rest",
