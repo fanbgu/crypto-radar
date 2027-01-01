@@ -1,6 +1,6 @@
 {
   "market": "crypto",
-  "updated_at": "2027-01-01 10:45:32",
+  "updated_at": "2027-01-01 10:47:17",
   "total": 17,
   "closed": 10,
   "open": 7,
@@ -695,8 +695,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 0.7414,
-      "last_update_ts": "2027-01-01 10:44:59"
+      "last_price": 0.7411,
+      "last_update_ts": "2027-01-01 10:46:47"
     },
     {
       "id": "crypto:2027-01-01:DOGE/USDT:-1",
@@ -740,8 +740,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 0.04624,
-      "last_update_ts": "2027-01-01 10:44:59"
+      "last_price": 0.04619,
+      "last_update_ts": "2027-01-01 10:46:47"
     },
     {
       "id": "crypto:2027-01-01:ETH/USDT:1",
@@ -785,8 +785,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 1594.0,
-      "last_update_ts": "2027-01-01 10:44:59"
+      "last_price": 1592.9,
+      "last_update_ts": "2027-01-01 10:46:47"
     },
     {
       "id": "crypto:2027-01-01:SOL/USDT:1",
@@ -830,8 +830,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 60.03,
-      "last_update_ts": "2027-01-01 10:44:59"
+      "last_price": 59.98,
+      "last_update_ts": "2027-01-01 10:46:47"
     },
     {
       "id": "crypto:2027-01-01:BNB/USDT:1",
@@ -840,21 +840,21 @@
       "symbol": "BNB/USDT",
       "name": "BNB/USDT",
       "direction": 1,
-      "price": 463.9,
-      "entry": 463.9,
+      "price": 463.8,
+      "entry": 463.8,
       "stop": 459.0,
-      "tp1": 471.25,
-      "tp2": 476.15,
+      "tp1": 471.0,
+      "tp2": 475.8,
       "score": 60.5,
       "rule_score": 60.5,
-      "confidence": 67.5,
+      "confidence": 66.5,
       "ml_prob": null,
       "meta_prob": null,
       "level": "P2",
       "regime": "震荡/分化",
       "sector": "crypto",
       "tags": [
-        "微观结构：盘口失衡 +0.51｜主动买盘 17%｜大单流 -0.78｜跨所基差 -0.013%",
+        "微观结构：盘口失衡 -0.02｜主动买盘 18%｜大单流 -0.72｜跨所基差 -0.022%",
         "资金费率：资金费率中性",
         "RSI：RSI 46 中性"
       ],
@@ -865,7 +865,7 @@
       "is_candidate": true,
       "status": "open",
       "first_ts": "2027-01-01 06:43:28",
-      "last_ts": "2027-01-01 10:45:32",
+      "last_ts": "2027-01-01 10:47:17",
       "first_price": 464.7,
       "best_score": 64.6,
       "max_favorable_pct": 0.0,
@@ -918,8 +918,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 49285.5,
-      "last_update_ts": "2027-01-01 10:44:59"
+      "last_price": 49259.6,
+      "last_update_ts": "2027-01-01 10:46:47"
     },
     {
       "id": "crypto:2027-01-01:SOL/USDT:-1",
@@ -963,8 +963,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 60.03,
-      "last_update_ts": "2027-01-01 10:44:59"
+      "last_price": 59.98,
+      "last_update_ts": "2027-01-01 10:46:47"
     }
   ]
 }
