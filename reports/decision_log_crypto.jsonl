@@ -85,3 +85,4 @@
 {"ts": "2027-01-02 03:00:31", "symbol": "SOL/USDT", "name": "SOL/USDT", "decision": "风控拦截", "reason": "组合风控/仓位限制", "score": 59.9, "level": "P3", "pushed": false}
 {"ts": "2027-01-02 03:06:29", "symbol": "ETH/USDT", "name": "ETH/USDT", "decision": "ML否决", "reason": "ML胜率低于否决阈值；组合风控/仓位限制", "score": 61.0, "level": "P3", "pushed": false}
 {"ts": "2027-01-02 03:52:36", "symbol": "SOL/USDT", "name": "SOL/USDT", "decision": "ML否决", "reason": "ML胜率低于否决阈值；组合风控/仓位限制", "score": 69.3, "level": "P3", "pushed": false}
+{"ts": "2027-01-02 04:32:19", "symbol": "ETH/USDT", "name": "ETH/USDT", "decision": "风控拦截", "reason": "组合风控/仓位限制", "score": 52.7, "level": "P3", "pushed": false}
