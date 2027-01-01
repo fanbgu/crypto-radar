@@ -21,12 +21,12 @@
     {
       "a": "SOL/USDT",
       "b": "DOGE/USDT",
-      "corr": 0.89
+      "corr": 0.88
     },
     {
       "a": "BNB/USDT",
       "b": "DOGE/USDT",
-      "corr": 0.89
+      "corr": 0.88
     },
     {
       "a": "ETH/USDT",
@@ -39,6 +39,6 @@
       "corr": 0.87
     }
   ],
-  "updated_at": "2027-01-01 14:04:36",
+  "updated_at": "2027-01-01 20:05:34",
   "source": "gate-spot-1h"
 }

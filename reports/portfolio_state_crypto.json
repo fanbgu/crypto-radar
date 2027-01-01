@@ -23,7 +23,7 @@
       "滚动回撤 -15.32% 触及阈值 -8.0%",
       "连亏 13 笔达到上限"
     ],
-    "updated_at": "2027-01-01 20:03:58"
+    "updated_at": "2027-01-01 20:06:12"
   },
   "paused": true,
   "risk_scale": 0.0,
@@ -32,7 +32,7 @@
   "group_positions": {},
   "dropped": [],
   "capped": [],
-  "updated_at": "2027-01-01 20:03:58",
+  "updated_at": "2027-01-01 20:06:12",
   "correlation": {
     "window": 48,
     "avg_corr": 0.85,
@@ -56,12 +56,12 @@
       {
         "a": "SOL/USDT",
         "b": "DOGE/USDT",
-        "corr": 0.89
+        "corr": 0.88
       },
       {
         "a": "BNB/USDT",
         "b": "DOGE/USDT",
-        "corr": 0.89
+        "corr": 0.88
       },
       {
         "a": "ETH/USDT",
@@ -74,7 +74,7 @@
         "corr": 0.87
       }
     ],
-    "updated_at": "2027-01-01 14:04:36",
+    "updated_at": "2027-01-01 20:05:34",
     "source": "gate-spot-1h"
   }
 }
