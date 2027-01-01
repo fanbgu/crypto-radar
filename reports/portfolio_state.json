@@ -33,7 +33,7 @@
     "sector_positions": {},
     "sector_counts": {}
   },
-  "updated_at": "2027-01-02 04:51:08",
+  "updated_at": "2027-01-02 04:53:02",
   "crypto": {
     "enabled": true,
     "market": "crypto",
@@ -58,7 +58,7 @@
         "滚动回撤 -17.16% 触及阈值 -8.0%",
         "风控冷却中，剩余约 11.6 小时"
       ],
-      "updated_at": "2027-01-02 04:51:08"
+      "updated_at": "2027-01-02 04:53:02"
     },
     "paused": true,
     "risk_scale": 0.0,
@@ -67,7 +67,7 @@
     "group_positions": {},
     "dropped": [],
     "capped": [],
-    "updated_at": "2027-01-02 04:51:08",
+    "updated_at": "2027-01-02 04:53:02",
     "correlation": {
       "window": 48,
       "avg_corr": 0.85,
