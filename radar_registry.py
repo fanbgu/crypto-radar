@@ -25,10 +25,12 @@ def _files_for(market):
     files = []
     if market == "crypto":
         files += [REPORTS / "crypto_ml.json", REPORTS / "crypto-ml-latest.md"]
-        files += sorted(REPORTS.glob("crypto_reg_*_h*.txt"))
-        files += sorted(REPORTS.glob("crypto_meta_*_h*.txt"))
-        files += sorted(REPORTS.glob("crypto_reg_*_h*.txt.*"))
-        files += sorted(REPORTS.glob("crypto_meta_*_h*.txt.*"))
+        # 注意：必须包含无状态段的 pool 模型（crypto_reg_h24.txt / crypto_meta_h24.txt）及其 .bag/.m* 成员，
+        # 旧写法 crypto_reg_*_h*.txt 匹配不到 pool 文件，会导致挑战者失败后旧冠军 pool 模型无法恢复。
+        files += sorted(REPORTS.glob("crypto_reg_*.txt"))
+        files += sorted(REPORTS.glob("crypto_meta_*.txt"))
+        files += sorted(REPORTS.glob("crypto_reg_*.txt.*"))
+        files += sorted(REPORTS.glob("crypto_meta_*.txt.*"))
     else:
         files += [REPORTS / "cn_ml.json", REPORTS / "cn-ml-latest.md"]
         files += [REPORTS / "cn_lgbm.txt", REPORTS / "cn_meta.txt"]
