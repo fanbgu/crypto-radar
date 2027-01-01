@@ -1,0 +1,49 @@
+name: CryptoRadar 升级拆分消融
+
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: crypto-upgrade-ablation
+  cancel-in-progress: false
+
+jobs:
+  ablate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: 拉取代码
+        uses: actions/checkout@v4
+
+      - name: 安装 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: 安装依赖
+        run: pip install -r requirements.txt
+
+      - name: 单因素拆分消融（历史长度/币种/市场特征/资金费）
+        run: python ablate_crypto_upgrades.py
+
+      - name: 写入任务摘要
+        if: always()
+        run: |
+          if [ -f reports/crypto-upgrade-ablation.md ]; then
+            cat reports/crypto-upgrade-ablation.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: 上传消融报告
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: crypto-upgrade-ablation
+          path: |
+            reports/crypto_upgrade_ablation.json
+            reports/crypto-upgrade-ablation.md
+          if-no-files-found: error
+          retention-days: 30
