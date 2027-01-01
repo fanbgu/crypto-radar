@@ -1,6 +1,6 @@
 {
   "market": "crypto",
-  "updated_at": "2027-01-01 20:53:20",
+  "updated_at": "2027-01-01 20:55:33",
   "total": 19,
   "closed": 13,
   "open": 6,
@@ -794,8 +794,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 1613.46,
-      "last_update_ts": "2027-01-01 20:52:53"
+      "last_price": 1614.89,
+      "last_update_ts": "2027-01-01 20:55:08"
     },
     {
       "id": "crypto:2027-01-01:SOL/USDT:1",
@@ -839,8 +839,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 60.59,
-      "last_update_ts": "2027-01-01 20:52:53"
+      "last_price": 60.67,
+      "last_update_ts": "2027-01-01 20:55:08"
     },
     {
       "id": "crypto:2027-01-01:BNB/USDT:1",
@@ -884,8 +884,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 463.4,
-      "last_update_ts": "2027-01-01 20:52:53"
+      "last_price": 463.6,
+      "last_update_ts": "2027-01-01 20:55:08"
     },
     {
       "id": "crypto:2027-01-01:BTC/USDT:1",
@@ -929,8 +929,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 49315.1,
-      "last_update_ts": "2027-01-01 20:52:53"
+      "last_price": 49330.8,
+      "last_update_ts": "2027-01-01 20:55:08"
     },
     {
       "id": "crypto:2027-01-01:SOL/USDT:-1",
@@ -1021,8 +1021,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 463.4,
-      "last_update_ts": "2027-01-01 20:52:53"
+      "last_price": 463.6,
+      "last_update_ts": "2027-01-01 20:55:08"
     },
     {
       "id": "crypto:2027-01-01:DOGE/USDT:1",
@@ -1066,8 +1066,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 0.04646,
-      "last_update_ts": "2027-01-01 20:52:53"
+      "last_price": 0.04648,
+      "last_update_ts": "2027-01-01 20:55:08"
     }
   ]
 }
