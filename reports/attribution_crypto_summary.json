@@ -1,6 +1,6 @@
 {
   "market": "crypto",
-  "updated_at": "2027-01-02 05:19:23",
+  "updated_at": "2027-01-02 05:21:37",
   "total": 19,
   "closed": 19,
   "open": 0,
@@ -806,7 +806,8 @@
       "closed_at": "2027-01-02 05:18:56",
       "last_price": 1567.94,
       "last_update_ts": "2027-01-02 05:18:56",
-      "exit_price": 1585.77
+      "exit_price": 1585.77,
+      "push_notified": true
     },
     {
       "id": "crypto:2027-01-01:SOL/USDT:1",
