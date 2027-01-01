@@ -1,6 +1,6 @@
 {
   "market": "crypto",
-  "updated_at": "2027-01-01 15:26:25",
+  "updated_at": "2027-01-01 15:28:25",
   "total": 19,
   "closed": 11,
   "open": 8,
@@ -701,7 +701,7 @@
       "exit_reason": null,
       "closed_at": null,
       "last_price": 0.7416,
-      "last_update_ts": "2027-01-01 15:25:48"
+      "last_update_ts": "2027-01-01 15:27:50"
     },
     {
       "id": "crypto:2027-01-01:DOGE/USDT:-1",
@@ -792,8 +792,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 1598.63,
-      "last_update_ts": "2027-01-01 15:25:48"
+      "last_price": 1598.53,
+      "last_update_ts": "2027-01-01 15:27:50"
     },
     {
       "id": "crypto:2027-01-01:SOL/USDT:1",
@@ -831,14 +831,14 @@
       "first_price": 60.05,
       "best_score": 69.2,
       "max_favorable_pct": 0.12,
-      "max_adverse_pct": -0.05,
+      "max_adverse_pct": -0.07,
       "outcome_ret_pct": null,
       "outcome_net_pct": null,
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 60.15,
-      "last_update_ts": "2027-01-01 15:25:48"
+      "last_price": 60.12,
+      "last_update_ts": "2027-01-01 15:27:50"
     },
     {
       "id": "crypto:2027-01-01:BNB/USDT:1",
@@ -883,7 +883,7 @@
       "exit_reason": null,
       "closed_at": null,
       "last_price": 461.8,
-      "last_update_ts": "2027-01-01 15:25:48"
+      "last_update_ts": "2027-01-01 15:27:50"
     },
     {
       "id": "crypto:2027-01-01:BTC/USDT:1",
@@ -927,8 +927,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 49335.3,
-      "last_update_ts": "2027-01-01 15:25:48"
+      "last_price": 49324.9,
+      "last_update_ts": "2027-01-01 15:27:50"
     },
     {
       "id": "crypto:2027-01-01:SOL/USDT:-1",
@@ -972,8 +972,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 60.15,
-      "last_update_ts": "2027-01-01 15:25:48"
+      "last_price": 60.12,
+      "last_update_ts": "2027-01-01 15:27:50"
     },
     {
       "id": "crypto:2027-01-01:BNB/USDT:-1",
@@ -1018,7 +1018,7 @@
       "exit_reason": null,
       "closed_at": null,
       "last_price": 461.8,
-      "last_update_ts": "2027-01-01 15:25:48"
+      "last_update_ts": "2027-01-01 15:27:50"
     },
     {
       "id": "crypto:2027-01-01:DOGE/USDT:1",
@@ -1056,14 +1056,14 @@
       "first_price": 0.04652,
       "best_score": 63.5,
       "max_favorable_pct": 0.13,
-      "max_adverse_pct": -0.13,
+      "max_adverse_pct": -0.15,
       "outcome_ret_pct": null,
       "outcome_net_pct": null,
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 0.04642,
-      "last_update_ts": "2027-01-01 15:25:48"
+      "last_price": 0.04641,
+      "last_update_ts": "2027-01-01 15:27:50"
     }
   ]
 }
