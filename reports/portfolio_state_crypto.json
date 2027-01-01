@@ -20,9 +20,9 @@
     "cooldown_hours": 12.0,
     "reasons": [
       "滚动回撤 -17.16% 触及阈值 -8.0%",
-      "风控冷却中，剩余约 11.5 小时"
+      "风控冷却中，剩余约 11.4 小时"
     ],
-    "updated_at": "2027-01-02 05:02:48"
+    "updated_at": "2027-01-02 05:05:07"
   },
   "paused": true,
   "risk_scale": 0.0,
@@ -31,7 +31,7 @@
   "group_positions": {},
   "dropped": [],
   "capped": [],
-  "updated_at": "2027-01-02 05:02:48",
+  "updated_at": "2027-01-02 05:05:07",
   "correlation": {
     "window": 48,
     "avg_corr": 0.85,
