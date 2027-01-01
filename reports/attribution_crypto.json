@@ -513,8 +513,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 0.7412,
-      "last_update_ts": "2027-01-01 11:56:55"
+      "last_price": 0.741,
+      "last_update_ts": "2027-01-01 11:58:48"
     },
     {
       "id": "crypto:2027-01-01:DOGE/USDT:-1",
@@ -558,8 +558,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 0.04615,
-      "last_update_ts": "2027-01-01 11:56:55"
+      "last_price": 0.04612,
+      "last_update_ts": "2027-01-01 11:58:48"
     },
     {
       "id": "crypto:2027-01-01:ETH/USDT:1",
@@ -603,8 +603,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 1593.02,
-      "last_update_ts": "2027-01-01 11:56:55"
+      "last_price": 1592.77,
+      "last_update_ts": "2027-01-01 11:58:48"
     },
     {
       "id": "crypto:2027-01-01:SOL/USDT:1",
@@ -648,8 +648,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 60.01,
-      "last_update_ts": "2027-01-01 11:56:55"
+      "last_price": 60.0,
+      "last_update_ts": "2027-01-01 11:58:48"
     },
     {
       "id": "crypto:2027-01-01:BNB/USDT:1",
@@ -658,23 +658,23 @@
       "symbol": "BNB/USDT",
       "name": "BNB/USDT",
       "direction": 1,
-      "price": 465.3,
-      "entry": 465.3,
-      "stop": 459.26,
-      "tp1": 474.36,
-      "tp2": 480.39,
-      "score": 64.5,
-      "rule_score": 64.5,
-      "confidence": 69.0,
+      "price": 465.2,
+      "entry": 465.2,
+      "stop": 459.16,
+      "tp1": 474.26,
+      "tp2": 480.29,
+      "score": 61.5,
+      "rule_score": 61.5,
+      "confidence": 66.6,
       "ml_prob": null,
       "meta_prob": null,
       "level": "P2",
       "regime": "震荡/分化",
       "sector": "crypto",
       "tags": [
-        "微观结构：盘口失衡 -0.05｜主动买盘 6%｜大单流 -0.93｜跨所基差 +0.011%",
-        "趋势：趋势偏多",
-        "资金费率：资金费率中性"
+        "微观结构：盘口失衡 -0.13｜主动买盘 7%｜大单流 -0.91｜跨所基差 -0.015%",
+        "资金费率：资金费率中性",
+        "RSI：RSI 49 中性"
       ],
       "cost_pct": 0.2,
       "max_hold_days": 2.0,
@@ -683,7 +683,7 @@
       "is_candidate": true,
       "status": "open",
       "first_ts": "2027-01-01 06:43:28",
-      "last_ts": "2027-01-01 11:57:32",
+      "last_ts": "2027-01-01 11:59:19",
       "first_price": 464.7,
       "best_score": 66.9,
       "max_favorable_pct": 0.0,
@@ -736,8 +736,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 49228.3,
-      "last_update_ts": "2027-01-01 11:56:55"
+      "last_price": 49221.6,
+      "last_update_ts": "2027-01-01 11:58:48"
     },
     {
       "id": "crypto:2027-01-01:SOL/USDT:-1",
@@ -781,11 +781,11 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 60.01,
-      "last_update_ts": "2027-01-01 11:56:55"
+      "last_price": 60.0,
+      "last_update_ts": "2027-01-01 11:58:48"
     }
   ],
-  "updated_at": "2027-01-01 11:57:32",
+  "updated_at": "2027-01-01 11:59:19",
   "meta": {
     "source": "radar.cmd_notify"
   }
