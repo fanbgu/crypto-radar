@@ -33,7 +33,7 @@
     "sector_positions": {},
     "sector_counts": {}
   },
-  "updated_at": "2027-01-02 00:08:59",
+  "updated_at": "2027-01-02 00:11:13",
   "crypto": {
     "enabled": true,
     "market": "crypto",
@@ -59,7 +59,7 @@
         "连亏 14 笔达到上限",
         "风控冷却中，剩余约 10.4 小时"
       ],
-      "updated_at": "2027-01-02 00:08:59"
+      "updated_at": "2027-01-02 00:11:13"
     },
     "paused": true,
     "risk_scale": 0.0,
@@ -68,7 +68,7 @@
     "group_positions": {},
     "dropped": [],
     "capped": [],
-    "updated_at": "2027-01-02 00:08:59",
+    "updated_at": "2027-01-02 00:11:13",
     "correlation": {
       "window": 48,
       "avg_corr": 0.85,
