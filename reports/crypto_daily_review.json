@@ -1,100 +1,100 @@
 {
-  "date": "2027-01-01",
-  "ts": "2027-01-01 00:03:14",
+  "date": "2027-01-02",
+  "ts": "2027-01-02 00:02:26",
   "source": "llm",
-  "text": "一、市场与信号：BTC 49654.5、ETH 1609.74、SOL 59.84、BNB 465.2 24h普涨，综合分49.5–57.0、P3中性、RSI 42–47，动能未确认，仍观望。XRP 0.7454（-0.23%）综合34.7、置信78.4、RSI37，是空头最强信号（合约）；DOGE 0.04659（+0.60%）综合39.0、置信74.6、RSI38，价格涨而信号偏空，属背离。关键位只以表内现价为基准；P2合约宜小仓、先设止损，不追多。\n\n二、新闻（仅标题层面）：①BTC短时破51K、约3.5亿美元空头清算——推断影响BTC与合约波动，51K与表内49654.5不符，待核实。②BTC活跃地址一周降11%、2019年来最低——推断链上活跃转弱，情绪偏空。③BTC ETF年末倒数第二交易日净流入5300万——推断资金面温和偏多。④NSA点名AI风险加密算法、Bittensor攻击者钱包关联19起事件——推断仅扰动安全叙事。\n\n三、风险与观察：①核实BTC 51K与表内价差，不据标题判突破；②盯XRP 0.7454、DOGE 0.04659，放量下破则空头信号强化，DOGE背离待确认；③活跃地址走弱与ETF流入矛盾，短期或震荡。\n\n以上仅为模型信号与新闻标题解读，不构成投资建议",
+  "text": "**1) 市场与信号**\n- 偏多：ETH（68.3，P3，置信71.0，RSI55）、SOL（61.2，P3，置信59.5，RSI52）——仅属观察级，策略均为观望；中性：XRP（52.3）、BNB（47.5），置信度50，无方向。\n- 偏空：BTC（37.6，P2，置信77.1，RSI41）、DOGE（39.4，P2，置信77.8，RSI44）——信号等级为预警/关注，策略做空（合约），但ML 24~48h偏涨概率仅40%、39%，与做空方向基本一致但并非高确定性。\n- 关键位：以现价为锚，BTC 49079.1（新闻反复提及$50K关口），ETH 1616.82，DOGE 0.04622；表外价位不虚构。仓位纪律：P2预警级合约空单宜轻仓、以信号失效即止损为原则，P3观望项不主动开仓。\n\n**2) 新闻摘要（标题层面）**\n- 美现货比特币ETF出现首次年度净流出73亿美元——事实层面标题；对BTC偏空，推断ETF资金流出与当前BTC看空信号方向一致。\n- BTC在2027年初跌破$50K、年末交易日美股下跌——事实层面标题；可能压制BTC及风险资产情绪（推断）。\n- Relay因疑似1100万美元漏洞停止服务——事实层面标题；推断影响DeFi/安全叙事，与所列币种无直接关联。\n- 以太坊研究者呼吁隐私协议提取、警示5亿美元风险——标题层面；可能对ETH相关生态构成情绪扰动（推断），与ETH偏多信号形成对冲。\n\n**3) 风险与观察清单**\n- BTC能否站稳$50K：跌破则确认P2看空逻辑，反弹回该位上方需重新评估空单。\n- ETH/SOL偏多但策略为观望：观察量能与是否突破当前价上方，信号未升级前不追多。\n- 安全事件（Relay、Bittensor攻击者关联19起）是否扩散，关注对整体风险偏好的压制。\n以上仅为模型信号与新闻标题解读，不构成投资建议",
   "news": [
+    {
+      "title": "US Bitcoin ETFs post first annual net outflows as investors pull $7.3B",
+      "link": "https://cointelegraph.com/news/bitcoin-etfs-2026-first-year-net-sales?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+      "source": "Cointelegraph.com News",
+      "time": "Fri, 01 Jan 2027 13:33:03 +0000"
+    },
     {
       "title": "Here’s what happened in crypto today",
       "link": "https://cointelegraph.com/news/what-happened-in-crypto-today?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
       "source": "Cointelegraph.com News",
-      "time": "Thu, 31 Dec 2026 14:10:18 +0000"
+      "time": "Fri, 01 Jan 2027 13:31:03 +0000"
+    },
+    {
+      "title": "Bitcoin starts 2027 below $50K as economist warns of familiar risks",
+      "link": "https://cointelegraph.com/markets/bitcoin-starts-2027-50k-analyst-warns-old-macro-risks?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+      "source": "Cointelegraph.com News",
+      "time": "Fri, 01 Jan 2027 12:20:41 +0000"
+    },
+    {
+      "title": "Relay halts services as 2027 kicks off with suspected $11M exploit",
+      "link": "https://cointelegraph.com/news/relay-protocol-halts-services-zachxbt-11m-exploit?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+      "source": "Cointelegraph.com News",
+      "time": "Fri, 01 Jan 2027 11:43:13 +0000"
+    },
+    {
+      "title": "Crypto’s New Year’s resolutions: What industry leaders want to see in 2027",
+      "link": "https://cointelegraph.com/magazine/cryptos-new-years-resolutions-what-industry-leaders-want-2027?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+      "source": "Cointelegraph.com News",
+      "time": "Thu, 31 Dec 2026 18:00:00 +0000"
+    },
+    {
+      "title": "Bitcoin battles for $50K as US stocks fall in last 2026 trading session",
+      "link": "https://cointelegraph.com/markets/bitcoin-battles-50k-us-stocks-fall-last-2026-trading-session?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+      "source": "Cointelegraph.com News",
+      "time": "Thu, 31 Dec 2026 17:32:01 +0000"
+    },
+    {
+      "title": "Ethereum researcher urges privacy protocol withdrawals, warns $500M at risk",
+      "link": "https://cointelegraph.com/news/ethereum-researcher-urges-privacy-protocol-withdrawals-warns-500m-at-risk?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+      "source": "Cointelegraph.com News",
+      "time": "Thu, 31 Dec 2026 16:59:29 +0000"
     },
     {
       "title": "A serial hacker? Bittensor attacker’s wallets linked to 19 incidents",
       "link": "https://cointelegraph.com/news/bittensor-exploit-points-serial-hacker-19-incidents?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
       "source": "Cointelegraph.com News",
       "time": "Thu, 31 Dec 2026 12:40:29 +0000"
-    },
-    {
-      "title": "Latvia draws Polish firms seeking crypto licenses amid MiCA deadlock",
-      "link": "https://cointelegraph.com/news/latvia-crypto-license-hub-poland-mica-deadlock?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
-      "source": "Cointelegraph.com News",
-      "time": "Thu, 31 Dec 2026 12:30:00 +0000"
-    },
-    {
-      "title": "Bitcoin active addresses fall 11% in a week to lowest since 2019",
-      "link": "https://cointelegraph.com/markets/bitcoin-active-addresses-fall-2019-levels-return?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
-      "source": "Cointelegraph.com News",
-      "time": "Thu, 31 Dec 2026 10:25:50 +0000"
-    },
-    {
-      "title": "Bitcoin ETFs draw $53M in inflows on penultimate trading day of 2026",
-      "link": "https://cointelegraph.com/news/bitcoin-etfs-53m-inflows-final-trading-2026?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
-      "source": "Cointelegraph.com News",
-      "time": "Thu, 31 Dec 2026 08:38:29 +0000"
-    },
-    {
-      "title": "Bitcoin dev stands by Waystone compromise despite NSA warning",
-      "link": "https://cointelegraph.com/news/bitcoin-dev-stands-by-waystone-compromise-despite-nsa-warning?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
-      "source": "Cointelegraph.com News",
-      "time": "Thu, 31 Dec 2026 05:09:07 +0000"
-    },
-    {
-      "title": "Bitcoin briefly tops $51K as $350M in BTC shorts liquidated",
-      "link": "https://cointelegraph.com/markets/bitcoin-briefly-tops-51k-as-350m-in-btc-shorts-liquidated?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
-      "source": "Cointelegraph.com News",
-      "time": "Thu, 31 Dec 2026 02:14:05 +0000"
-    },
-    {
-      "title": "NSA names cryptographic algorithms at risk from AI advances",
-      "link": "https://cointelegraph.com/news/us-agencies-identify-cryptography-at-risk-from-ai-advances?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
-      "source": "Cointelegraph.com News",
-      "time": "Wed, 30 Dec 2026 23:26:58 +0000"
     }
   ],
   "signals": [
     {
       "symbol": "BTC/USDT",
-      "score": 49.5,
-      "label": "中性",
-      "level": "P3",
-      "prob_text": "-"
+      "score": 37.6,
+      "label": "看空",
+      "level": "P2",
+      "prob_text": "40%"
     },
     {
       "symbol": "ETH/USDT",
-      "score": 57.0,
-      "label": "中性",
+      "score": 68.3,
+      "label": "看多",
       "level": "P3",
-      "prob_text": "-"
+      "prob_text": "31%"
     },
     {
       "symbol": "SOL/USDT",
-      "score": 50.1,
-      "label": "中性",
+      "score": 61.2,
+      "label": "看多",
       "level": "P3",
-      "prob_text": "-"
+      "prob_text": "31%"
     },
     {
       "symbol": "BNB/USDT",
-      "score": 49.5,
+      "score": 47.5,
       "label": "中性",
       "level": "P3",
-      "prob_text": "-"
+      "prob_text": "31%"
     },
     {
       "symbol": "XRP/USDT",
-      "score": 34.7,
-      "label": "看空",
-      "level": "P2",
-      "prob_text": "-"
+      "score": 52.3,
+      "label": "中性",
+      "level": "P3",
+      "prob_text": "33%"
     },
     {
       "symbol": "DOGE/USDT",
-      "score": 39.0,
+      "score": 39.4,
       "label": "看空",
       "level": "P2",
-      "prob_text": "-"
+      "prob_text": "39%"
     }
   ]
 }
