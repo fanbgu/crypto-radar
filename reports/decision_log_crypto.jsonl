@@ -71,3 +71,4 @@
 {"ts": "2027-01-01 18:35:25", "symbol": "BNB/USDT", "name": "BNB/USDT", "decision": "风控拦截", "reason": "组合风控/仓位限制", "score": 53.7, "level": "P3", "pushed": false}
 {"ts": "2027-01-01 19:37:28", "symbol": "DOGE/USDT", "name": "DOGE/USDT", "decision": "风控拦截", "reason": "组合风控/仓位限制", "score": 56.4, "level": "P3", "pushed": false}
 {"ts": "2027-01-01 20:39:16", "symbol": "BTC/USDT", "name": "BTC/USDT", "decision": "风控拦截", "reason": "组合风控/仓位限制", "score": 53.8, "level": "P3", "pushed": false}
+{"ts": "2027-01-01 20:53:20", "symbol": "SOL/USDT", "name": "SOL/USDT", "decision": "风控拦截", "reason": "组合风控/仓位限制", "score": 59.8, "level": "P3", "pushed": false}
