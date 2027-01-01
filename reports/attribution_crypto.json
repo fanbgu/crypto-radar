@@ -513,8 +513,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 0.7409,
-      "last_update_ts": "2027-01-01 10:19:48"
+      "last_price": 0.7408,
+      "last_update_ts": "2027-01-01 10:21:55"
     },
     {
       "id": "crypto:2027-01-01:DOGE/USDT:-1",
@@ -558,8 +558,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 0.04615,
-      "last_update_ts": "2027-01-01 10:19:48"
+      "last_price": 0.04614,
+      "last_update_ts": "2027-01-01 10:21:55"
     },
     {
       "id": "crypto:2027-01-01:ETH/USDT:1",
@@ -603,8 +603,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 1593.06,
-      "last_update_ts": "2027-01-01 10:19:48"
+      "last_price": 1593.22,
+      "last_update_ts": "2027-01-01 10:21:55"
     },
     {
       "id": "crypto:2027-01-01:SOL/USDT:1",
@@ -648,8 +648,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 59.72,
-      "last_update_ts": "2027-01-01 10:19:48"
+      "last_price": 59.74,
+      "last_update_ts": "2027-01-01 10:21:55"
     },
     {
       "id": "crypto:2027-01-01:BNB/USDT:1",
@@ -693,8 +693,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 463.2,
-      "last_update_ts": "2027-01-01 10:19:48"
+      "last_price": 463.3,
+      "last_update_ts": "2027-01-01 10:21:55"
     },
     {
       "id": "crypto:2027-01-01:BTC/USDT:1",
@@ -738,8 +738,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 49249.8,
-      "last_update_ts": "2027-01-01 10:19:48"
+      "last_price": 49294.7,
+      "last_update_ts": "2027-01-01 10:21:55"
     },
     {
       "id": "crypto:2027-01-01:SOL/USDT:-1",
@@ -783,11 +783,11 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 59.72,
-      "last_update_ts": "2027-01-01 10:19:48"
+      "last_price": 59.74,
+      "last_update_ts": "2027-01-01 10:21:55"
     }
   ],
-  "updated_at": "2027-01-01 10:19:48",
+  "updated_at": "2027-01-01 10:21:55",
   "meta": {
     "source": "radar.cmd_notify"
   }
