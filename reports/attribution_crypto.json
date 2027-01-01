@@ -513,8 +513,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 0.7421,
-      "last_update_ts": "2027-01-01 08:36:47"
+      "last_price": 0.7413,
+      "last_update_ts": "2027-01-01 08:38:50"
     },
     {
       "id": "crypto:2027-01-01:DOGE/USDT:-1",
@@ -523,23 +523,23 @@
       "symbol": "DOGE/USDT",
       "name": "DOGE/USDT",
       "direction": -1,
-      "price": 0.04619,
-      "entry": 0.04619,
-      "stop": 0.046717,
-      "tp1": 0.045399,
-      "tp2": 0.044872,
-      "score": 40.0,
-      "rule_score": 40.0,
-      "confidence": 66.4,
+      "price": 0.04614,
+      "entry": 0.04614,
+      "stop": 0.046667,
+      "tp1": 0.045349,
+      "tp2": 0.044822,
+      "score": 39.1,
+      "rule_score": 39.1,
+      "confidence": 73.7,
       "ml_prob": null,
       "meta_prob": null,
       "level": "P2",
       "regime": "震荡/分化",
       "sector": "crypto",
       "tags": [
-        "微观结构：盘口失衡 -0.17｜主动买盘 53%｜大单流 +0.03｜跨所基差 +0.000%",
+        "微观结构：盘口失衡 +0.12｜主动买盘 32%｜大单流 -0.37｜跨所基差 +0.022%",
         "资金费率：资金费率中性",
-        "量能：缩量上涨"
+        "量能：缩量回调"
       ],
       "cost_pct": 0.2,
       "max_hold_days": 2.0,
@@ -548,7 +548,7 @@
       "is_candidate": true,
       "status": "open",
       "first_ts": "2027-01-01 00:07:18",
-      "last_ts": "2027-01-01 08:37:24",
+      "last_ts": "2027-01-01 08:39:18",
       "first_price": 0.0463,
       "best_score": 40.0,
       "max_favorable_pct": 0.0,
@@ -566,23 +566,23 @@
       "symbol": "ETH/USDT",
       "name": "ETH/USDT",
       "direction": 1,
-      "price": 1600.84,
-      "entry": 1600.84,
+      "price": 1599.4,
+      "entry": 1599.4,
       "stop": 1577.35,
-      "tp1": 1636.07,
-      "tp2": 1659.57,
-      "score": 63.8,
-      "rule_score": 63.8,
-      "confidence": 72.1,
+      "tp1": 1632.48,
+      "tp2": 1654.53,
+      "score": 64.5,
+      "rule_score": 64.5,
+      "confidence": 72.4,
       "ml_prob": null,
       "meta_prob": null,
       "level": "P2",
       "regime": "震荡/分化",
       "sector": "crypto",
       "tags": [
-        "微观结构：盘口失衡 +0.23｜主动买盘 82%｜大单流 +0.73｜跨所基差 -0.004%",
+        "微观结构：盘口失衡 +0.53｜主动买盘 53%｜大单流 +0.41｜跨所基差 -0.005%",
         "资金费率：资金费率中性",
-        "RSI：RSI 48 中性"
+        "RSI：RSI 47 中性"
       ],
       "cost_pct": 0.2,
       "max_hold_days": 2.0,
@@ -591,7 +591,7 @@
       "is_candidate": true,
       "status": "open",
       "first_ts": "2027-01-01 05:24:22",
-      "last_ts": "2027-01-01 08:37:24",
+      "last_ts": "2027-01-01 08:39:18",
       "first_price": 1595.87,
       "best_score": 70.9,
       "max_favorable_pct": 0.0,
@@ -638,14 +638,14 @@
       "first_price": 60.05,
       "best_score": 69.2,
       "max_favorable_pct": 0.0,
-      "max_adverse_pct": -0.15,
+      "max_adverse_pct": -0.17,
       "outcome_ret_pct": null,
       "outcome_net_pct": null,
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 59.99,
-      "last_update_ts": "2027-01-01 08:36:47"
+      "last_price": 59.93,
+      "last_update_ts": "2027-01-01 08:38:50"
     },
     {
       "id": "crypto:2027-01-01:BNB/USDT:1",
@@ -683,14 +683,14 @@
       "first_price": 464.7,
       "best_score": 64.6,
       "max_favorable_pct": 0.02,
-      "max_adverse_pct": 0.0,
+      "max_adverse_pct": -0.11,
       "outcome_ret_pct": null,
       "outcome_net_pct": null,
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 464.5,
-      "last_update_ts": "2027-01-01 08:36:47"
+      "last_price": 463.9,
+      "last_update_ts": "2027-01-01 08:38:50"
     },
     {
       "id": "crypto:2027-01-01:BTC/USDT:1",
@@ -734,11 +734,11 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 49431.6,
-      "last_update_ts": "2027-01-01 08:36:47"
+      "last_price": 49388.7,
+      "last_update_ts": "2027-01-01 08:38:50"
     }
   ],
-  "updated_at": "2027-01-01 08:37:24",
+  "updated_at": "2027-01-01 08:39:18",
   "meta": {
     "source": "radar.cmd_notify"
   }
