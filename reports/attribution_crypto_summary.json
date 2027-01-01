@@ -1,6 +1,6 @@
 {
   "market": "crypto",
-  "updated_at": "2027-01-01 17:42:18",
+  "updated_at": "2027-01-01 17:44:30",
   "total": 19,
   "closed": 12,
   "open": 7,
@@ -794,8 +794,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 1608.81,
-      "last_update_ts": "2027-01-01 17:41:51"
+      "last_price": 1609.03,
+      "last_update_ts": "2027-01-01 17:43:55"
     },
     {
       "id": "crypto:2027-01-01:SOL/USDT:1",
@@ -839,8 +839,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 60.44,
-      "last_update_ts": "2027-01-01 17:41:51"
+      "last_price": 60.45,
+      "last_update_ts": "2027-01-01 17:43:55"
     },
     {
       "id": "crypto:2027-01-01:BNB/USDT:1",
@@ -884,8 +884,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 463.8,
-      "last_update_ts": "2027-01-01 17:41:51"
+      "last_price": 464.0,
+      "last_update_ts": "2027-01-01 17:43:55"
     },
     {
       "id": "crypto:2027-01-01:BTC/USDT:1",
@@ -929,8 +929,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 49516.6,
-      "last_update_ts": "2027-01-01 17:41:51"
+      "last_price": 49514.3,
+      "last_update_ts": "2027-01-01 17:43:55"
     },
     {
       "id": "crypto:2027-01-01:SOL/USDT:-1",
@@ -974,8 +974,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 60.44,
-      "last_update_ts": "2027-01-01 17:41:51"
+      "last_price": 60.45,
+      "last_update_ts": "2027-01-01 17:43:55"
     },
     {
       "id": "crypto:2027-01-01:BNB/USDT:-1",
@@ -1019,8 +1019,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 463.8,
-      "last_update_ts": "2027-01-01 17:41:51"
+      "last_price": 464.0,
+      "last_update_ts": "2027-01-01 17:43:55"
     },
     {
       "id": "crypto:2027-01-01:DOGE/USDT:1",
@@ -1064,8 +1064,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 0.04649,
-      "last_update_ts": "2027-01-01 17:41:51"
+      "last_price": 0.04651,
+      "last_update_ts": "2027-01-01 17:43:55"
     }
   ]
 }
