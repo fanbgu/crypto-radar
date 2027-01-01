@@ -1,6 +1,6 @@
 {
   "market": "crypto",
-  "updated_at": "2027-01-01 18:51:31",
+  "updated_at": "2027-01-01 18:53:19",
   "total": 19,
   "closed": 13,
   "open": 6,
@@ -787,15 +787,15 @@
       "last_ts": "2027-01-01 14:54:26",
       "first_price": 1595.87,
       "best_score": 71.4,
-      "max_favorable_pct": 0.82,
+      "max_favorable_pct": 0.83,
       "max_adverse_pct": -0.64,
       "outcome_ret_pct": null,
       "outcome_net_pct": null,
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 1616.7,
-      "last_update_ts": "2027-01-01 18:50:54"
+      "last_price": 1616.79,
+      "last_update_ts": "2027-01-01 18:52:53"
     },
     {
       "id": "crypto:2027-01-01:SOL/USDT:1",
@@ -840,7 +840,7 @@
       "exit_reason": null,
       "closed_at": null,
       "last_price": 60.83,
-      "last_update_ts": "2027-01-01 18:50:54"
+      "last_update_ts": "2027-01-01 18:52:53"
     },
     {
       "id": "crypto:2027-01-01:BNB/USDT:1",
@@ -884,8 +884,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 463.6,
-      "last_update_ts": "2027-01-01 18:50:54"
+      "last_price": 463.7,
+      "last_update_ts": "2027-01-01 18:52:53"
     },
     {
       "id": "crypto:2027-01-01:BTC/USDT:1",
@@ -929,8 +929,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 49523.3,
-      "last_update_ts": "2027-01-01 18:50:54"
+      "last_price": 49519.8,
+      "last_update_ts": "2027-01-01 18:52:53"
     },
     {
       "id": "crypto:2027-01-01:SOL/USDT:-1",
@@ -1021,8 +1021,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 463.6,
-      "last_update_ts": "2027-01-01 18:50:54"
+      "last_price": 463.7,
+      "last_update_ts": "2027-01-01 18:52:53"
     },
     {
       "id": "crypto:2027-01-01:DOGE/USDT:1",
@@ -1066,8 +1066,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 0.04663,
-      "last_update_ts": "2027-01-01 18:50:54"
+      "last_price": 0.04661,
+      "last_update_ts": "2027-01-01 18:52:53"
     }
   ]
 }
