@@ -478,21 +478,21 @@
       "symbol": "XRP/USDT",
       "name": "XRP/USDT",
       "direction": -1,
-      "price": 0.7402,
-      "entry": 0.7402,
-      "stop": 0.746171,
-      "tp1": 0.731244,
-      "tp2": 0.725273,
-      "score": 37.4,
-      "rule_score": 37.4,
-      "confidence": 79.4,
+      "price": 0.7405,
+      "entry": 0.7405,
+      "stop": 0.746496,
+      "tp1": 0.731506,
+      "tp2": 0.725509,
+      "score": 39.0,
+      "rule_score": 39.0,
+      "confidence": 76.6,
       "ml_prob": null,
       "meta_prob": null,
       "level": "P2",
       "regime": "震荡/分化",
       "sector": "crypto",
       "tags": [
-        "微观结构：盘口失衡 -0.66｜主动买盘 35%｜大单流 -0.31｜跨所基差 +0.027%",
+        "微观结构：盘口失衡 -0.79｜主动买盘 4%｜大单流 -0.93｜跨所基差 +0.013%",
         "MACD：MACD 红柱，动能增强",
         "资金费率：资金费率中性"
       ],
@@ -503,7 +503,7 @@
       "is_candidate": true,
       "status": "open",
       "first_ts": "2027-01-01 00:02:16",
-      "last_ts": "2027-01-01 13:11:40",
+      "last_ts": "2027-01-01 13:14:25",
       "first_price": 0.7436,
       "best_score": 40.0,
       "max_favorable_pct": 0.0,
@@ -550,12 +550,14 @@
       "first_price": 0.0463,
       "best_score": 40.0,
       "max_favorable_pct": 0.0,
-      "max_adverse_pct": 0.0,
+      "max_adverse_pct": -0.11,
       "outcome_ret_pct": null,
       "outcome_net_pct": null,
       "win": null,
       "exit_reason": null,
-      "closed_at": null
+      "closed_at": null,
+      "last_price": 0.04612,
+      "last_update_ts": "2027-01-01 13:13:48"
     },
     {
       "id": "crypto:2027-01-01:ETH/USDT:1",
@@ -564,23 +566,23 @@
       "symbol": "ETH/USDT",
       "name": "ETH/USDT",
       "direction": 1,
-      "price": 1593.17,
-      "entry": 1593.17,
-      "stop": 1578.15,
-      "tp1": 1615.71,
-      "tp2": 1630.73,
-      "score": 60.3,
-      "rule_score": 60.3,
-      "confidence": 69.0,
+      "price": 1594.33,
+      "entry": 1594.33,
+      "stop": 1579.52,
+      "tp1": 1616.55,
+      "tp2": 1631.37,
+      "score": 63.6,
+      "rule_score": 63.6,
+      "confidence": 71.9,
       "ml_prob": null,
       "meta_prob": null,
       "level": "P2",
       "regime": "震荡/分化",
       "sector": "crypto",
       "tags": [
-        "微观结构：盘口失衡 +0.06｜主动买盘 80%｜大单流 +0.61｜跨所基差 +0.000%",
+        "微观结构：盘口失衡 -0.06｜主动买盘 93%｜大单流 +1.00｜跨所基差 +0.011%",
         "资金费率：资金费率中性",
-        "RSI：RSI 45 中性"
+        "RSI：RSI 46 中性"
       ],
       "cost_pct": 0.2,
       "max_hold_days": 2.0,
@@ -589,18 +591,16 @@
       "is_candidate": true,
       "status": "open",
       "first_ts": "2027-01-01 05:24:22",
-      "last_ts": "2027-01-01 12:03:30",
+      "last_ts": "2027-01-01 13:14:25",
       "first_price": 1595.87,
       "best_score": 70.9,
       "max_favorable_pct": 0.0,
-      "max_adverse_pct": -0.32,
+      "max_adverse_pct": 0.0,
       "outcome_ret_pct": null,
       "outcome_net_pct": null,
       "win": null,
       "exit_reason": null,
-      "closed_at": null,
-      "last_price": 1592.55,
-      "last_update_ts": "2027-01-01 13:11:06"
+      "closed_at": null
     },
     {
       "id": "crypto:2027-01-01:SOL/USDT:1",
@@ -644,8 +644,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 59.99,
-      "last_update_ts": "2027-01-01 13:11:06"
+      "last_price": 60.05,
+      "last_update_ts": "2027-01-01 13:13:48"
     },
     {
       "id": "crypto:2027-01-01:BNB/USDT:1",
@@ -689,8 +689,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 463.0,
-      "last_update_ts": "2027-01-01 13:11:06"
+      "last_price": 463.5,
+      "last_update_ts": "2027-01-01 13:13:48"
     },
     {
       "id": "crypto:2027-01-01:BTC/USDT:1",
@@ -734,8 +734,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 49173.8,
-      "last_update_ts": "2027-01-01 13:11:06"
+      "last_price": 49214.3,
+      "last_update_ts": "2027-01-01 13:13:48"
     },
     {
       "id": "crypto:2027-01-01:SOL/USDT:-1",
@@ -779,11 +779,11 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 59.99,
-      "last_update_ts": "2027-01-01 13:11:06"
+      "last_price": 60.05,
+      "last_update_ts": "2027-01-01 13:13:48"
     }
   ],
-  "updated_at": "2027-01-01 13:11:40",
+  "updated_at": "2027-01-01 13:14:25",
   "meta": {
     "source": "radar.cmd_notify"
   }
