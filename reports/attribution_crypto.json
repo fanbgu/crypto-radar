@@ -607,8 +607,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 1587.04,
-      "last_update_ts": "2027-01-02 05:12:10"
+      "last_price": 1587.99,
+      "last_update_ts": "2027-01-02 05:15:02"
     },
     {
       "id": "crypto:2027-01-01:SOL/USDT:1",
@@ -893,7 +893,7 @@
       "push_notified": true
     }
   ],
-  "updated_at": "2027-01-02 05:12:10",
+  "updated_at": "2027-01-02 05:15:02",
   "meta": {
     "source": "radar.cmd_notify"
   }
