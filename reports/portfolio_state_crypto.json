@@ -20,9 +20,9 @@
     "cooldown_hours": 12.0,
     "reasons": [
       "滚动回撤 -16.20% 触及阈值 -8.0%",
-      "风控冷却中，剩余约 11.5 小时"
+      "风控冷却中，剩余约 11.4 小时"
     ],
-    "updated_at": "2027-01-02 02:04:47"
+    "updated_at": "2027-01-02 02:07:07"
   },
   "paused": true,
   "risk_scale": 0.0,
@@ -31,7 +31,7 @@
   "group_positions": {},
   "dropped": [],
   "capped": [],
-  "updated_at": "2027-01-02 02:04:47",
+  "updated_at": "2027-01-02 02:07:07",
   "correlation": {
     "window": 48,
     "avg_corr": 0.85,
@@ -40,12 +40,12 @@
       {
         "a": "BTC/USDT",
         "b": "BNB/USDT",
-        "corr": 0.91
+        "corr": 0.92
       },
       {
         "a": "BTC/USDT",
         "b": "DOGE/USDT",
-        "corr": 0.9
+        "corr": 0.91
       },
       {
         "a": "BTC/USDT",
@@ -53,14 +53,9 @@
         "corr": 0.89
       },
       {
-        "a": "SOL/USDT",
-        "b": "DOGE/USDT",
-        "corr": 0.88
-      },
-      {
         "a": "BNB/USDT",
         "b": "DOGE/USDT",
-        "corr": 0.88
+        "corr": 0.89
       },
       {
         "a": "ETH/USDT",
@@ -68,12 +63,22 @@
         "corr": 0.87
       },
       {
-        "a": "XRP/USDT",
+        "a": "SOL/USDT",
         "b": "DOGE/USDT",
         "corr": 0.87
+      },
+      {
+        "a": "XRP/USDT",
+        "b": "DOGE/USDT",
+        "corr": 0.86
+      },
+      {
+        "a": "BTC/USDT",
+        "b": "XRP/USDT",
+        "corr": 0.85
       }
     ],
-    "updated_at": "2027-01-01 20:05:34",
+    "updated_at": "2027-01-02 02:06:32",
     "source": "gate-spot-1h"
   }
 }
