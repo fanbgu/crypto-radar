@@ -1,18 +1,18 @@
 {
   "market": "crypto",
-  "updated_at": "2027-01-02 01:10:18",
+  "updated_at": "2027-01-02 01:12:16",
   "total": 19,
-  "closed": 14,
-  "open": 5,
+  "closed": 15,
+  "open": 4,
   "overall": {
-    "n": 14,
-    "wins": 0,
-    "win_rate": 0.0,
-    "avg_net_pct": -1.254,
-    "total_net_pct": -17.55,
-    "avg_win_pct": 0.0,
+    "n": 15,
+    "wins": 1,
+    "win_rate": 6.7,
+    "avg_net_pct": -1.071,
+    "total_net_pct": -16.06,
+    "avg_win_pct": 1.495,
     "avg_loss_pct": 1.254,
-    "profit_factor": 0.0
+    "profit_factor": 0.09
   },
   "by_level": {
     "P1": {
@@ -21,14 +21,14 @@
       "avg": null
     },
     "P2": {
-      "n": 14,
-      "wins": 0,
-      "win_rate": 0.0,
-      "avg_net_pct": -1.254,
-      "total_net_pct": -17.55,
-      "avg_win_pct": 0.0,
+      "n": 15,
+      "wins": 1,
+      "win_rate": 6.7,
+      "avg_net_pct": -1.071,
+      "total_net_pct": -16.06,
+      "avg_win_pct": 1.495,
       "avg_loss_pct": 1.254,
-      "profit_factor": 0.0
+      "profit_factor": 0.09
     },
     "P3": {
       "n": 0,
@@ -38,14 +38,14 @@
   },
   "by_confidence": {
     "高≥70": {
-      "n": 12,
-      "wins": 0,
-      "win_rate": 0.0,
-      "avg_net_pct": -1.159,
-      "total_net_pct": -13.91,
-      "avg_win_pct": 0.0,
+      "n": 13,
+      "wins": 1,
+      "win_rate": 7.7,
+      "avg_net_pct": -0.955,
+      "total_net_pct": -12.42,
+      "avg_win_pct": 1.495,
       "avg_loss_pct": 1.159,
-      "profit_factor": 0.0
+      "profit_factor": 0.11
     },
     "中55~70": {
       "n": 2,
@@ -85,14 +85,14 @@
       "profit_factor": 0.0
     },
     "无ML": {
-      "n": 4,
-      "wins": 0,
-      "win_rate": 0.0,
-      "avg_net_pct": -1.266,
-      "total_net_pct": -5.06,
-      "avg_win_pct": 0.0,
+      "n": 5,
+      "wins": 1,
+      "win_rate": 20.0,
+      "avg_net_pct": -0.714,
+      "total_net_pct": -3.57,
+      "avg_win_pct": 1.495,
       "avg_loss_pct": 1.266,
-      "profit_factor": 0.0
+      "profit_factor": 0.3
     }
   },
   "by_regime": {
@@ -107,26 +107,26 @@
       "profit_factor": 0.0
     },
     "震荡/分化": {
-      "n": 7,
-      "wins": 0,
-      "win_rate": 0.0,
-      "avg_net_pct": -1.231,
-      "total_net_pct": -8.61,
-      "avg_win_pct": 0.0,
+      "n": 8,
+      "wins": 1,
+      "win_rate": 12.5,
+      "avg_net_pct": -0.89,
+      "total_net_pct": -7.12,
+      "avg_win_pct": 1.495,
       "avg_loss_pct": 1.231,
-      "profit_factor": 0.0
+      "profit_factor": 0.17
     }
   },
   "by_sector": {
     "crypto": {
-      "n": 14,
-      "wins": 0,
-      "win_rate": 0.0,
-      "avg_net_pct": -1.254,
-      "total_net_pct": -17.55,
-      "avg_win_pct": 0.0,
+      "n": 15,
+      "wins": 1,
+      "win_rate": 6.7,
+      "avg_net_pct": -1.071,
+      "total_net_pct": -16.06,
+      "avg_win_pct": 1.495,
       "avg_loss_pct": 1.254,
-      "profit_factor": 0.0
+      "profit_factor": 0.09
     }
   },
   "by_exit": {
@@ -139,22 +139,32 @@
       "avg_win_pct": 0.0,
       "avg_loss_pct": 1.254,
       "profit_factor": 0.0
+    },
+    "tp1": {
+      "n": 1,
+      "wins": 1,
+      "win_rate": 100.0,
+      "avg_net_pct": 1.495,
+      "total_net_pct": 1.5,
+      "avg_win_pct": 1.495,
+      "avg_loss_pct": 0.0,
+      "profit_factor": null
     }
   },
   "champion_challenger": {
     "status": "观察期",
     "days": 3,
-    "closed": 14,
+    "closed": 15,
     "modes": {
       "rule": {
-        "n": 13,
-        "wins": 0,
-        "win_rate": 0.0,
-        "avg_net_pct": -1.225,
-        "total_net_pct": -15.93,
-        "avg_win_pct": 0.0,
+        "n": 14,
+        "wins": 1,
+        "win_rate": 7.1,
+        "avg_net_pct": -1.031,
+        "total_net_pct": -14.43,
+        "avg_win_pct": 1.495,
         "avg_loss_pct": 1.225,
-        "profit_factor": 0.0
+        "profit_factor": 0.09
       },
       "ml": {
         "n": 9,
@@ -180,8 +190,8 @@
   },
   "rollback": {
     "triggered": false,
-    "n": 14,
-    "reason": "样本不足(14/30)"
+    "n": 15,
+    "reason": "样本不足(15/30)"
   },
   "drift": null,
   "meta": {
@@ -794,8 +804,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 1626.17,
-      "last_update_ts": "2027-01-02 01:09:46"
+      "last_price": 1625.07,
+      "last_update_ts": "2027-01-02 01:11:50"
     },
     {
       "id": "crypto:2027-01-01:SOL/USDT:1",
@@ -827,20 +837,21 @@
       "horizon": "4小时~2个交易日",
       "model_version": "rule",
       "is_candidate": true,
-      "status": "open",
+      "status": "closed",
       "first_ts": "2027-01-01 05:28:27",
       "last_ts": "2027-01-01 14:40:29",
       "first_price": 60.05,
       "best_score": 69.2,
-      "max_favorable_pct": 1.68,
+      "max_favorable_pct": 1.7,
       "max_adverse_pct": -0.12,
-      "outcome_ret_pct": null,
-      "outcome_net_pct": null,
-      "win": null,
-      "exit_reason": null,
-      "closed_at": null,
-      "last_price": 61.08,
-      "last_update_ts": "2027-01-02 01:09:46"
+      "outcome_ret_pct": 1.695,
+      "outcome_net_pct": 1.495,
+      "win": true,
+      "exit_reason": "tp1",
+      "closed_at": "2027-01-02 01:11:50",
+      "last_price": 61.18,
+      "last_update_ts": "2027-01-02 01:11:50",
+      "exit_price": 61.18
     },
     {
       "id": "crypto:2027-01-01:BNB/USDT:1",
@@ -884,8 +895,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 465.4,
-      "last_update_ts": "2027-01-02 01:09:46"
+      "last_price": 465.6,
+      "last_update_ts": "2027-01-02 01:11:50"
     },
     {
       "id": "crypto:2027-01-01:BTC/USDT:1",
@@ -1023,8 +1034,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 465.4,
-      "last_update_ts": "2027-01-02 01:09:46"
+      "last_price": 465.6,
+      "last_update_ts": "2027-01-02 01:11:50"
     },
     {
       "id": "crypto:2027-01-01:DOGE/USDT:1",
@@ -1068,8 +1079,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 0.04653,
-      "last_update_ts": "2027-01-02 01:09:46"
+      "last_price": 0.04657,
+      "last_update_ts": "2027-01-02 01:11:50"
     }
   ]
 }
