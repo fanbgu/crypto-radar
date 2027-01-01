@@ -1,17 +1,17 @@
 {
   "market": "crypto",
-  "updated_at": "2027-01-02 05:17:24",
+  "updated_at": "2027-01-02 05:19:23",
   "total": 19,
-  "closed": 18,
-  "open": 1,
+  "closed": 19,
+  "open": 0,
   "overall": {
-    "n": 18,
+    "n": 19,
     "wins": 1,
-    "win_rate": 5.6,
-    "avg_net_pct": -1.118,
-    "total_net_pct": -20.12,
+    "win_rate": 5.3,
+    "avg_net_pct": -1.128,
+    "total_net_pct": -21.42,
     "avg_win_pct": 1.495,
-    "avg_loss_pct": 1.271,
+    "avg_loss_pct": 1.273,
     "profit_factor": 0.07
   },
   "by_level": {
@@ -21,13 +21,13 @@
       "avg": null
     },
     "P2": {
-      "n": 18,
+      "n": 19,
       "wins": 1,
-      "win_rate": 5.6,
-      "avg_net_pct": -1.118,
-      "total_net_pct": -20.12,
+      "win_rate": 5.3,
+      "avg_net_pct": -1.128,
+      "total_net_pct": -21.42,
       "avg_win_pct": 1.495,
-      "avg_loss_pct": 1.271,
+      "avg_loss_pct": 1.273,
       "profit_factor": 0.07
     },
     "P3": {
@@ -38,13 +38,13 @@
   },
   "by_confidence": {
     "高≥70": {
-      "n": 16,
+      "n": 17,
       "wins": 1,
-      "win_rate": 6.2,
-      "avg_net_pct": -1.03,
-      "total_net_pct": -16.48,
+      "win_rate": 5.9,
+      "avg_net_pct": -1.046,
+      "total_net_pct": -17.78,
       "avg_win_pct": 1.495,
-      "avg_loss_pct": 1.198,
+      "avg_loss_pct": 1.205,
       "profit_factor": 0.08
     },
     "中55~70": {
@@ -85,14 +85,14 @@
       "profit_factor": 0.0
     },
     "无ML": {
-      "n": 8,
+      "n": 9,
       "wins": 1,
-      "win_rate": 12.5,
-      "avg_net_pct": -0.953,
-      "total_net_pct": -7.63,
+      "win_rate": 11.1,
+      "avg_net_pct": -0.993,
+      "total_net_pct": -8.93,
       "avg_win_pct": 1.495,
-      "avg_loss_pct": 1.303,
-      "profit_factor": 0.16
+      "avg_loss_pct": 1.304,
+      "profit_factor": 0.14
     }
   },
   "by_regime": {
@@ -107,37 +107,37 @@
       "profit_factor": 0.0
     },
     "震荡/分化": {
-      "n": 11,
+      "n": 12,
       "wins": 1,
-      "win_rate": 9.1,
-      "avg_net_pct": -1.016,
-      "total_net_pct": -11.18,
+      "win_rate": 8.3,
+      "avg_net_pct": -1.04,
+      "total_net_pct": -12.48,
       "avg_win_pct": 1.495,
-      "avg_loss_pct": 1.267,
-      "profit_factor": 0.12
+      "avg_loss_pct": 1.271,
+      "profit_factor": 0.11
     }
   },
   "by_sector": {
     "crypto": {
-      "n": 18,
+      "n": 19,
       "wins": 1,
-      "win_rate": 5.6,
-      "avg_net_pct": -1.118,
-      "total_net_pct": -20.12,
+      "win_rate": 5.3,
+      "avg_net_pct": -1.128,
+      "total_net_pct": -21.42,
       "avg_win_pct": 1.495,
-      "avg_loss_pct": 1.271,
+      "avg_loss_pct": 1.273,
       "profit_factor": 0.07
     }
   },
   "by_exit": {
     "stop": {
-      "n": 17,
+      "n": 18,
       "wins": 0,
       "win_rate": 0.0,
-      "avg_net_pct": -1.271,
-      "total_net_pct": -21.61,
+      "avg_net_pct": -1.273,
+      "total_net_pct": -22.92,
       "avg_win_pct": 0.0,
-      "avg_loss_pct": 1.271,
+      "avg_loss_pct": 1.273,
       "profit_factor": 0.0
     },
     "tp1": {
@@ -154,16 +154,16 @@
   "champion_challenger": {
     "status": "观察期",
     "days": 3,
-    "closed": 18,
+    "closed": 19,
     "modes": {
       "rule": {
         "n": 14,
         "wins": 1,
         "win_rate": 7.1,
-        "avg_net_pct": -1.033,
-        "total_net_pct": -14.46,
+        "avg_net_pct": -1.048,
+        "total_net_pct": -14.68,
         "avg_win_pct": 1.495,
-        "avg_loss_pct": 1.227,
+        "avg_loss_pct": 1.244,
         "profit_factor": 0.09
       },
       "ml": {
@@ -190,8 +190,8 @@
   },
   "rollback": {
     "triggered": false,
-    "n": 18,
-    "reason": "样本不足(18/30)"
+    "n": 19,
+    "reason": "样本不足(19/30)"
   },
   "drift": null,
   "meta": {
@@ -792,20 +792,21 @@
       "horizon": "4小时~2个交易日",
       "model_version": "rule",
       "is_candidate": true,
-      "status": "open",
+      "status": "closed",
       "first_ts": "2027-01-01 05:24:22",
       "last_ts": "2027-01-01 14:54:26",
       "first_price": 1595.87,
       "best_score": 71.4,
       "max_favorable_pct": 1.48,
-      "max_adverse_pct": -1.08,
-      "outcome_ret_pct": null,
-      "outcome_net_pct": null,
-      "win": null,
-      "exit_reason": null,
-      "closed_at": null,
-      "last_price": 1586.12,
-      "last_update_ts": "2027-01-02 05:16:53"
+      "max_adverse_pct": -2.22,
+      "outcome_ret_pct": -1.106,
+      "outcome_net_pct": -1.306,
+      "win": false,
+      "exit_reason": "stop",
+      "closed_at": "2027-01-02 05:18:56",
+      "last_price": 1567.94,
+      "last_update_ts": "2027-01-02 05:18:56",
+      "exit_price": 1585.77
     },
     {
       "id": "crypto:2027-01-01:SOL/USDT:1",
