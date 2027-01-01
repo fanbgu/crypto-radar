@@ -607,8 +607,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 1610.16,
-      "last_update_ts": "2027-01-02 04:15:55"
+      "last_price": 1609.89,
+      "last_update_ts": "2027-01-02 04:17:56"
     },
     {
       "id": "crypto:2027-01-01:SOL/USDT:1",
@@ -699,8 +699,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 463.3,
-      "last_update_ts": "2027-01-02 04:15:55"
+      "last_price": 463.5,
+      "last_update_ts": "2027-01-02 04:17:56"
     },
     {
       "id": "crypto:2027-01-01:BTC/USDT:1",
@@ -885,11 +885,11 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 0.04604,
-      "last_update_ts": "2027-01-02 04:15:55"
+      "last_price": 0.04607,
+      "last_update_ts": "2027-01-02 04:17:56"
     }
   ],
-  "updated_at": "2027-01-02 04:15:55",
+  "updated_at": "2027-01-02 04:17:56",
   "meta": {
     "source": "radar.cmd_notify"
   }
