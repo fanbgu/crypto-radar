@@ -6,7 +6,7 @@
     {
       "a": "BTC/USDT",
       "b": "BNB/USDT",
-      "corr": 0.93
+      "corr": 0.92
     },
     {
       "a": "BTC/USDT",
@@ -41,7 +41,7 @@
     {
       "a": "BTC/USDT",
       "b": "XRP/USDT",
-      "corr": 0.86
+      "corr": 0.87
     },
     {
       "a": "ETH/USDT",
@@ -56,9 +56,9 @@
     {
       "a": "BNB/USDT",
       "b": "XRP/USDT",
-      "corr": 0.85
+      "corr": 0.86
     }
   ],
-  "updated_at": "2027-01-01 02:03:06",
+  "updated_at": "2027-01-01 08:03:24",
   "source": "gate-spot-1h"
 }

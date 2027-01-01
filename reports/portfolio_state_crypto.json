@@ -23,7 +23,7 @@
       "连亏 10 笔达到上限",
       "风控冷却期已过，但风险状态未解除：仓位自动减半"
     ],
-    "updated_at": "2027-01-01 08:01:57"
+    "updated_at": "2027-01-01 08:03:51"
   },
   "paused": false,
   "risk_scale": 0.5,
@@ -33,6 +33,10 @@
     "alt": 30.0
   },
   "dropped": [
+    {
+      "symbol": "BNB/USDT",
+      "reason": "相关性组[alt]上限 40%；组合总仓位上限 30%"
+    },
     {
       "symbol": "ETH/USDT",
       "reason": "组合总仓位上限 30%"
@@ -46,7 +50,7 @@
       "reason": "相关性组[alt]上限 40%；组合总仓位上限 30%"
     }
   ],
-  "updated_at": "2027-01-01 08:01:57",
+  "updated_at": "2027-01-01 08:03:51",
   "correlation": {
     "window": 48,
     "avg_corr": 0.87,
@@ -55,7 +59,7 @@
       {
         "a": "BTC/USDT",
         "b": "BNB/USDT",
-        "corr": 0.93
+        "corr": 0.92
       },
       {
         "a": "BTC/USDT",
@@ -90,7 +94,7 @@
       {
         "a": "BTC/USDT",
         "b": "XRP/USDT",
-        "corr": 0.86
+        "corr": 0.87
       },
       {
         "a": "ETH/USDT",
@@ -105,10 +109,10 @@
       {
         "a": "BNB/USDT",
         "b": "XRP/USDT",
-        "corr": 0.85
+        "corr": 0.86
       }
     ],
-    "updated_at": "2027-01-01 02:03:06",
+    "updated_at": "2027-01-01 08:03:24",
     "source": "gate-spot-1h"
   },
   "sector_positions": {},
