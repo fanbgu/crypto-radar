@@ -4,26 +4,26 @@
   "account": {
     "market": "crypto",
     "enabled": true,
-    "closed_samples": 11,
-    "window": 11,
-    "equity": 87.03,
-    "max_drawdown_pct": -12.97,
-    "daily_pnl_pct": -1.31,
-    "daily_closed": 1,
+    "closed_samples": 12,
+    "window": 12,
+    "equity": 86.15,
+    "max_drawdown_pct": -13.85,
+    "daily_pnl_pct": -2.32,
+    "daily_closed": 2,
     "daily_loss_breach": false,
     "max_daily_loss_pct": 3.0,
-    "consecutive_losses": 11,
+    "consecutive_losses": 12,
     "paused": true,
     "risk_scale": 0.0,
     "dd_breach": true,
     "streak_breach": true,
     "cooldown_hours": 12.0,
     "reasons": [
-      "滚动回撤 -12.97% 触及阈值 -8.0%",
-      "连亏 11 笔达到上限",
-      "风控冷却中，剩余约 9.5 小时"
+      "滚动回撤 -13.85% 触及阈值 -8.0%",
+      "连亏 12 笔达到上限",
+      "风控冷却中，剩余约 12.0 小时"
     ],
-    "updated_at": "2027-01-01 17:31:02"
+    "updated_at": "2027-01-01 17:33:08"
   },
   "paused": true,
   "risk_scale": 0.0,
@@ -32,7 +32,7 @@
   "group_positions": {},
   "dropped": [],
   "capped": [],
-  "updated_at": "2027-01-01 17:31:02",
+  "updated_at": "2027-01-01 17:33:08",
   "correlation": {
     "window": 48,
     "avg_corr": 0.85,
