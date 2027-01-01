@@ -2,56 +2,56 @@
   "BTC/USDT": {
     "score": 59.4,
     "label": "中性",
-    "price": 49556.8,
-    "rsi": 50.390178510654174,
+    "price": 49570.9,
+    "rsi": 50.73360394985773,
     "breakout_up": false,
     "breakout_down": false,
-    "ts": "2027-01-01T21:35:54.771182+08:00"
+    "ts": "2027-01-01T21:37:47.834605+08:00"
   },
   "ETH/USDT": {
     "score": 70.4,
     "label": "看多",
-    "price": 1624.48,
-    "rsi": 61.0235262896802,
+    "price": 1624.35,
+    "rsi": 60.96694894077489,
     "breakout_up": true,
     "breakout_down": false,
-    "ts": "2027-01-01T21:35:54.771182+08:00"
+    "ts": "2027-01-01T21:37:47.834605+08:00"
   },
   "SOL/USDT": {
-    "score": 68.7,
+    "score": 68.5,
     "label": "看多",
     "price": 61.03,
     "rsi": 59.341306688065416,
     "breakout_up": false,
     "breakout_down": false,
-    "ts": "2027-01-01T21:35:54.771182+08:00"
+    "ts": "2027-01-01T21:37:47.834605+08:00"
   },
   "BNB/USDT": {
-    "score": 59.4,
-    "label": "中性",
+    "score": 60.2,
+    "label": "看多",
     "price": 465.4,
     "rsi": 52.86434633613991,
     "breakout_up": false,
     "breakout_down": false,
-    "ts": "2027-01-01T21:35:54.771182+08:00"
+    "ts": "2027-01-01T21:37:47.834605+08:00"
   },
   "XRP/USDT": {
-    "score": 59.7,
+    "score": 56.8,
     "label": "中性",
-    "price": 0.7511,
-    "rsi": 57.20734803421617,
+    "price": 0.7508,
+    "rsi": 56.79792700769441,
     "breakout_up": false,
     "breakout_down": false,
-    "ts": "2027-01-01T21:35:54.771182+08:00"
+    "ts": "2027-01-01T21:37:47.834605+08:00"
   },
   "DOGE/USDT": {
     "score": 56.8,
     "label": "中性",
-    "price": 0.04676,
-    "rsi": 54.468957952246804,
-    "breakout_up": true,
+    "price": 0.04675,
+    "rsi": 54.28705101028737,
+    "breakout_up": false,
     "breakout_down": false,
-    "ts": "2027-01-01T21:35:54.771182+08:00"
+    "ts": "2027-01-01T21:37:47.834605+08:00"
   },
   "_cooldown": {
     "BTC/USDT:alert": "2026-12-30T17:03:10.742259+08:00",
