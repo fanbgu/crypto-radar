@@ -23,7 +23,7 @@
       "连亏 11 笔达到上限",
       "风控冷却中，剩余约 10.4 小时"
     ],
-    "updated_at": "2027-01-01 16:37:49"
+    "updated_at": "2027-01-01 16:39:48"
   },
   "paused": true,
   "risk_scale": 0.0,
@@ -32,7 +32,7 @@
   "group_positions": {},
   "dropped": [],
   "capped": [],
-  "updated_at": "2027-01-01 16:37:49",
+  "updated_at": "2027-01-01 16:39:48",
   "correlation": {
     "window": 48,
     "avg_corr": 0.85,
