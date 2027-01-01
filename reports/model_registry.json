@@ -562,7 +562,77 @@
         "复权因子依赖免费行情接口，历史除权处理可能不完全精确",
         "回测未模拟涨跌停无法卖出、停牌与冲击成本，仅以成本与可交易过滤近似"
       ]
+    },
+    {
+      "ts": "2027-01-01 16:58:39",
+      "market": "crypto",
+      "action": "kept_champion",
+      "action_label": "旧冠军保留（挑战者被拒）",
+      "active": false,
+      "metrics": {
+        "oos_rows": 49199,
+        "auc": 0.5259,
+        "rank_ic": 0.0457,
+        "top10_precision": 0.4199,
+        "base_precision": 0.4002,
+        "brier_raw": 0.252,
+        "brier_cal": 0.2394,
+        "ece_raw": 0.0852,
+        "ece_cal": 0.001,
+        "top_lift": 0.0197,
+        "top_mean_net": -0.6531,
+        "base_mean_net": -0.5085,
+        "max_dd": 72.174,
+        "dd_guard": {
+          "soft_pct": 10.0,
+          "hard_pct": 20.0,
+          "base_total_ret_pct": -60.135,
+          "guarded_total_ret_pct": -13.245,
+          "guarded_max_dd_pct": 22.265,
+          "base_max_dd_pct": 72.174,
+          "periods_full": 18,
+          "periods_half": 14,
+          "periods_flat": 208
+        }
+      },
+      "note": "挑战者未通过：样本外未达标(AUC 0.5259/0.55, TopLift 0.0197/0.03, 达标周期 0/3 [单周期需 AUC≥0.55、IC≥0.02、TopLift≥0.03、头部净收益≥0.0%、头部回撤≤65.0%], 回退=False)",
+      "known_limitations": [
+        "衍生品历史受 Gate contract_stats 180天窗口限制（4h 分页拉满约 1075 条）；扩历史到约 375 天后，超过 180 天的早期样本衍生品/资金费率为中性默认值（0），训练与实时同源但早期样本不含衍生品信息",
+        "全市场特征为训练币种集合（12 币）横截面宽度 + BTC 上下文代理，并非全市场全币种宽度；实时盯盘仍只扫 config.symbols 6 币，实时 mkt_* 用这 6 币聚合，与训练 12 币口径存在覆盖差异",
+        "微观结构已剔除以可用性哑变量 micro_avail 与无真实来源的 micro_spread，只保留 3 个真实微观特征；仅在同窗口消融 verdict=micro_helps 时才入模，否则仅保留实时诊断打分；Binance 回填与 Gate 实时采样时间窗不重叠，跨源口径一致性暂无法验证",
+        "资金费率成本仅计入 ret/voladj 前瞻收益标签（tb 三重障碍未计）；voladj 标签为 r_net/vol20，量纲与净收益%不同但排序等价性以样本外 IC/命中为准",
+        "回测按下一根开盘入场、第h根收盘退出估算成本，未完全模拟极端插针滑点与强平；dd_guard 为净值序列层面的因果降仓规则（软阈值半仓/硬阈值空仓），非逐笔止损"
+      ]
+    },
+    {
+      "ts": "2027-01-01 17:04:37",
+      "market": "cn",
+      "action": "kept_champion",
+      "action_label": "旧冠军保留（挑战者被拒）",
+      "active": false,
+      "metrics": {
+        "top10_net": -0.3324,
+        "top10_excess": -0.107,
+        "top10_win": 0.4333,
+        "max_dd": 34.54,
+        "profit_factor": 0.82,
+        "avg_win": 3.475,
+        "avg_loss": -3.244,
+        "auc": null,
+        "rank_ic": 0.0261,
+        "oos_days": 105,
+        "base_win": 0.4389,
+        "base_net": -0.2198,
+        "cal_accuracy": 0.5536
+      },
+      "note": "挑战者未通过：未通过样本外门槛（risk_on状态 Top10超额-0.11%/次、净收益-0.33%、胜率43%、最大回撤34.5%/上限12.0%、正折2/4；全天超额+0.04%）",
+      "known_limitations": [
+        "A股历史成分股/行业分类尚无严格 point-in-time 数据库，当前按每日实时股票池快照逐步积累，历史回测存在成分/行业前视偏差",
+        "尚未接入历史公告事件与财报发布时点，事件特征仅在实时打分阶段参考新闻/公告",
+        "复权因子依赖免费行情接口，历史除权处理可能不完全精确",
+        "回测未模拟涨跌停无法卖出、停牌与冲击成本，仅以成本与可交易过滤近似"
+      ]
     }
   ],
-  "updated_at": "2026-12-31 18:31:00"
+  "updated_at": "2027-01-01 17:04:37"
 }

@@ -1,18 +1,18 @@
 {
   "market": "crypto",
-  "closed_samples": 10,
-  "simulated_trades": 3,
+  "closed_samples": 11,
+  "simulated_trades": 4,
   "skipped_due_to_concurrency": 7,
   "max_concurrent": 2,
   "initial_capital": 100000.0,
-  "final_equity": 98898.05,
-  "total_return_pct": -1.1,
-  "max_drawdown_pct": -1.1,
+  "final_equity": 98495.14,
+  "total_return_pct": -1.5,
+  "max_drawdown_pct": -1.5,
   "win_rate": 0.0,
-  "avg_trade_net_pct": -1.226,
+  "avg_trade_net_pct": -1.259,
   "profit_factor": 0.0,
-  "turnover": 89890.83,
+  "turnover": 119560.24,
   "cost_buffer_pct": 0.05,
   "note": "基于归因日志前瞻记录的简化组合回测；样本量等于已平仓信号数，样本少时仅供方向性参考。",
-  "ts": "2026-12-31 18:31:00"
+  "ts": "2027-01-01 17:04:37"
 }
