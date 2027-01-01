@@ -1,6 +1,6 @@
 {
   "market": "crypto",
-  "updated_at": "2027-01-01 08:19:27",
+  "updated_at": "2027-01-01 08:21:23",
   "total": 16,
   "closed": 10,
   "open": 6,
@@ -689,14 +689,14 @@
       "first_price": 0.7436,
       "best_score": 40.0,
       "max_favorable_pct": 0.0,
-      "max_adverse_pct": -0.27,
+      "max_adverse_pct": -0.31,
       "outcome_ret_pct": null,
       "outcome_net_pct": null,
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 0.7421,
-      "last_update_ts": "2027-01-01 08:18:51"
+      "last_price": 0.7424,
+      "last_update_ts": "2027-01-01 08:20:55"
     },
     {
       "id": "crypto:2027-01-01:DOGE/USDT:-1",
@@ -734,14 +734,14 @@
       "first_price": 0.0463,
       "best_score": 40.0,
       "max_favorable_pct": 0.0,
-      "max_adverse_pct": -0.33,
+      "max_adverse_pct": -0.37,
       "outcome_ret_pct": null,
       "outcome_net_pct": null,
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 0.04626,
-      "last_update_ts": "2027-01-01 08:18:51"
+      "last_price": 0.04629,
+      "last_update_ts": "2027-01-01 08:20:55"
     },
     {
       "id": "crypto:2027-01-01:ETH/USDT:1",
@@ -750,21 +750,21 @@
       "symbol": "ETH/USDT",
       "name": "ETH/USDT",
       "direction": 1,
-      "price": 1603.0,
-      "entry": 1603.0,
+      "price": 1603.01,
+      "entry": 1603.01,
       "stop": 1577.35,
-      "tp1": 1641.48,
-      "tp2": 1667.13,
+      "tp1": 1641.5,
+      "tp2": 1667.16,
       "score": 63.8,
       "rule_score": 63.8,
-      "confidence": 72.2,
+      "confidence": 70.6,
       "ml_prob": null,
       "meta_prob": null,
       "level": "P2",
       "regime": "震荡/分化",
       "sector": "crypto",
       "tags": [
-        "微观结构：盘口失衡 -0.03｜主动买盘 100%｜大单流 +1.00｜跨所基差 -0.003%",
+        "微观结构：盘口失衡 +0.10｜主动买盘 52%｜大单流 +0.09｜跨所基差 +0.001%",
         "资金费率：资金费率中性",
         "RSI：RSI 49 中性"
       ],
@@ -775,7 +775,7 @@
       "is_candidate": true,
       "status": "open",
       "first_ts": "2027-01-01 05:24:22",
-      "last_ts": "2027-01-01 08:19:27",
+      "last_ts": "2027-01-01 08:21:23",
       "first_price": 1595.87,
       "best_score": 70.9,
       "max_favorable_pct": 0.0,
@@ -800,14 +800,14 @@
       "tp2": 62.51,
       "score": 60.3,
       "rule_score": 60.3,
-      "confidence": 68.7,
+      "confidence": 73.7,
       "ml_prob": null,
       "meta_prob": null,
       "level": "P2",
       "regime": "震荡/分化",
       "sector": "crypto",
       "tags": [
-        "微观结构：盘口失衡 +0.14｜主动买盘 67%｜大单流 +0.43｜跨所基差 +0.033%",
+        "微观结构：盘口失衡 +0.14｜主动买盘 66%｜大单流 +0.48｜跨所基差 +0.000%",
         "资金费率：资金费率中性",
         "RSI：RSI 48 中性"
       ],
@@ -818,18 +818,16 @@
       "is_candidate": true,
       "status": "open",
       "first_ts": "2027-01-01 05:28:27",
-      "last_ts": "2027-01-01 08:17:26",
+      "last_ts": "2027-01-01 08:21:23",
       "first_price": 60.05,
       "best_score": 69.2,
       "max_favorable_pct": 0.0,
-      "max_adverse_pct": -0.03,
+      "max_adverse_pct": 0.0,
       "outcome_ret_pct": null,
       "outcome_net_pct": null,
       "win": null,
       "exit_reason": null,
-      "closed_at": null,
-      "last_price": 60.01,
-      "last_update_ts": "2027-01-01 08:18:51"
+      "closed_at": null
     },
     {
       "id": "crypto:2027-01-01:BNB/USDT:1",
@@ -866,13 +864,15 @@
       "last_ts": "2027-01-01 08:19:27",
       "first_price": 464.7,
       "best_score": 62.9,
-      "max_favorable_pct": 0.0,
+      "max_favorable_pct": 0.02,
       "max_adverse_pct": 0.0,
       "outcome_ret_pct": null,
       "outcome_net_pct": null,
       "win": null,
       "exit_reason": null,
-      "closed_at": null
+      "closed_at": null,
+      "last_price": 464.5,
+      "last_update_ts": "2027-01-01 08:20:55"
     },
     {
       "id": "crypto:2027-01-01:BTC/USDT:1",
@@ -916,8 +916,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 49442.2,
-      "last_update_ts": "2027-01-01 08:18:51"
+      "last_price": 49465.0,
+      "last_update_ts": "2027-01-01 08:20:55"
     }
   ]
 }
