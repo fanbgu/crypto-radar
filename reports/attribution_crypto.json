@@ -513,8 +513,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 0.742,
-      "last_update_ts": "2027-01-01 15:41:51"
+      "last_price": 0.7419,
+      "last_update_ts": "2027-01-01 15:43:53"
     },
     {
       "id": "crypto:2027-01-01:DOGE/USDT:-1",
@@ -605,8 +605,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 1597.98,
-      "last_update_ts": "2027-01-01 15:41:51"
+      "last_price": 1598.14,
+      "last_update_ts": "2027-01-01 15:43:53"
     },
     {
       "id": "crypto:2027-01-01:SOL/USDT:1",
@@ -650,8 +650,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 60.15,
-      "last_update_ts": "2027-01-01 15:41:51"
+      "last_price": 60.13,
+      "last_update_ts": "2027-01-01 15:43:53"
     },
     {
       "id": "crypto:2027-01-01:BNB/USDT:1",
@@ -696,7 +696,7 @@
       "exit_reason": null,
       "closed_at": null,
       "last_price": 462.4,
-      "last_update_ts": "2027-01-01 15:41:51"
+      "last_update_ts": "2027-01-01 15:43:53"
     },
     {
       "id": "crypto:2027-01-01:BTC/USDT:1",
@@ -740,8 +740,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 49362.3,
-      "last_update_ts": "2027-01-01 15:41:51"
+      "last_price": 49350.2,
+      "last_update_ts": "2027-01-01 15:43:53"
     },
     {
       "id": "crypto:2027-01-01:SOL/USDT:-1",
@@ -785,8 +785,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 60.15,
-      "last_update_ts": "2027-01-01 15:41:51"
+      "last_price": 60.13,
+      "last_update_ts": "2027-01-01 15:43:53"
     },
     {
       "id": "crypto:2027-01-01:BNB/USDT:-1",
@@ -831,7 +831,7 @@
       "exit_reason": null,
       "closed_at": null,
       "last_price": 462.4,
-      "last_update_ts": "2027-01-01 15:41:51"
+      "last_update_ts": "2027-01-01 15:43:53"
     },
     {
       "id": "crypto:2027-01-01:DOGE/USDT:1",
@@ -869,17 +869,17 @@
       "first_price": 0.04652,
       "best_score": 63.5,
       "max_favorable_pct": 0.13,
-      "max_adverse_pct": -0.15,
+      "max_adverse_pct": -0.22,
       "outcome_ret_pct": null,
       "outcome_net_pct": null,
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 0.04641,
-      "last_update_ts": "2027-01-01 15:41:51"
+      "last_price": 0.04638,
+      "last_update_ts": "2027-01-01 15:43:53"
     }
   ],
-  "updated_at": "2027-01-01 15:41:51",
+  "updated_at": "2027-01-01 15:43:53",
   "meta": {
     "source": "radar.cmd_notify"
   }
