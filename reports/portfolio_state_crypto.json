@@ -21,9 +21,9 @@
     "reasons": [
       "滚动回撤 -12.97% 触及阈值 -8.0%",
       "连亏 11 笔达到上限",
-      "风控冷却中，剩余约 10.3 小时"
+      "风控冷却中，剩余约 10.2 小时"
     ],
-    "updated_at": "2027-01-01 16:46:06"
+    "updated_at": "2027-01-01 16:48:01"
   },
   "paused": true,
   "risk_scale": 0.0,
@@ -32,7 +32,7 @@
   "group_positions": {},
   "dropped": [],
   "capped": [],
-  "updated_at": "2027-01-01 16:46:06",
+  "updated_at": "2027-01-01 16:48:01",
   "correlation": {
     "window": 48,
     "avg_corr": 0.85,
