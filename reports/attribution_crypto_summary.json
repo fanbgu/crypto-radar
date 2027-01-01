@@ -1,6 +1,6 @@
 {
   "market": "crypto",
-  "updated_at": "2027-01-02 04:34:22",
+  "updated_at": "2027-01-02 04:36:21",
   "total": 19,
   "closed": 17,
   "open": 2,
@@ -804,8 +804,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 1607.86,
-      "last_update_ts": "2027-01-02 04:33:55"
+      "last_price": 1607.79,
+      "last_update_ts": "2027-01-02 04:35:46"
     },
     {
       "id": "crypto:2027-01-01:SOL/USDT:1",
@@ -897,7 +897,7 @@
       "exit_reason": null,
       "closed_at": null,
       "last_price": 462.7,
-      "last_update_ts": "2027-01-02 04:33:55"
+      "last_update_ts": "2027-01-02 04:35:46"
     },
     {
       "id": "crypto:2027-01-01:BTC/USDT:1",
