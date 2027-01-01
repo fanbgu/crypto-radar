@@ -478,21 +478,21 @@
       "symbol": "XRP/USDT",
       "name": "XRP/USDT",
       "direction": -1,
-      "price": 0.7403,
-      "entry": 0.7403,
-      "stop": 0.746544,
-      "tp1": 0.730934,
-      "tp2": 0.72469,
-      "score": 36.8,
-      "rule_score": 36.8,
-      "confidence": 78.3,
+      "price": 0.7397,
+      "entry": 0.7397,
+      "stop": 0.745987,
+      "tp1": 0.73027,
+      "tp2": 0.723983,
+      "score": 34.3,
+      "rule_score": 34.3,
+      "confidence": 77.2,
       "ml_prob": null,
       "meta_prob": null,
       "level": "P2",
       "regime": "震荡/分化",
       "sector": "crypto",
       "tags": [
-        "微观结构：盘口失衡 -0.20｜主动买盘 50%｜大单流 +0.00｜跨所基差 +0.013%",
+        "微观结构：盘口失衡 -0.18｜主动买盘 48%｜大单流 -0.04｜跨所基差 +0.027%",
         "资金费率：资金费率中性",
         "布林：中轨下方，偏弱"
       ],
@@ -503,7 +503,7 @@
       "is_candidate": true,
       "status": "open",
       "first_ts": "2027-01-01 00:02:16",
-      "last_ts": "2027-01-01 12:35:29",
+      "last_ts": "2027-01-01 12:37:24",
       "first_price": 0.7436,
       "best_score": 40.0,
       "max_favorable_pct": 0.0,
@@ -521,21 +521,21 @@
       "symbol": "DOGE/USDT",
       "name": "DOGE/USDT",
       "direction": -1,
-      "price": 0.04601,
-      "entry": 0.04601,
+      "price": 0.04599,
+      "entry": 0.04599,
       "stop": 0.04653,
-      "tp1": 0.04523,
-      "tp2": 0.04471,
+      "tp1": 0.04518,
+      "tp2": 0.04464,
       "score": 32.4,
       "rule_score": 32.4,
-      "confidence": 77.5,
+      "confidence": 77.3,
       "ml_prob": null,
       "meta_prob": null,
       "level": "P2",
       "regime": "震荡/分化",
       "sector": "crypto",
       "tags": [
-        "微观结构：盘口失衡 +0.25｜主动买盘 54%｜大单流 +0.09｜跨所基差 +0.000%",
+        "微观结构：盘口失衡 +0.23｜主动买盘 61%｜大单流 +0.23｜跨所基差 +0.000%",
         "资金费率：资金费率中性",
         "布林：中轨下方，偏弱"
       ],
@@ -546,7 +546,7 @@
       "is_candidate": true,
       "status": "open",
       "first_ts": "2027-01-01 00:07:18",
-      "last_ts": "2027-01-01 12:35:29",
+      "last_ts": "2027-01-01 12:37:24",
       "first_price": 0.0463,
       "best_score": 40.0,
       "max_favorable_pct": 0.0,
@@ -599,8 +599,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 1590.6,
-      "last_update_ts": "2027-01-01 12:34:52"
+      "last_price": 1590.59,
+      "last_update_ts": "2027-01-01 12:36:58"
     },
     {
       "id": "crypto:2027-01-01:SOL/USDT:1",
@@ -638,14 +638,14 @@
       "first_price": 60.05,
       "best_score": 69.2,
       "max_favorable_pct": 0.03,
-      "max_adverse_pct": -0.58,
+      "max_adverse_pct": -0.61,
       "outcome_ret_pct": null,
       "outcome_net_pct": null,
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 59.86,
-      "last_update_ts": "2027-01-01 12:34:52"
+      "last_price": 59.84,
+      "last_update_ts": "2027-01-01 12:36:58"
     },
     {
       "id": "crypto:2027-01-01:BNB/USDT:1",
@@ -683,14 +683,14 @@
       "first_price": 464.7,
       "best_score": 70.9,
       "max_favorable_pct": 0.0,
-      "max_adverse_pct": -0.06,
+      "max_adverse_pct": -0.09,
       "outcome_ret_pct": null,
       "outcome_net_pct": null,
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 464.8,
-      "last_update_ts": "2027-01-01 12:34:52"
+      "last_price": 464.6,
+      "last_update_ts": "2027-01-01 12:36:58"
     },
     {
       "id": "crypto:2027-01-01:BTC/USDT:1",
@@ -734,8 +734,8 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 49189.1,
-      "last_update_ts": "2027-01-01 12:34:52"
+      "last_price": 49203.5,
+      "last_update_ts": "2027-01-01 12:36:58"
     },
     {
       "id": "crypto:2027-01-01:SOL/USDT:-1",
@@ -779,11 +779,11 @@
       "win": null,
       "exit_reason": null,
       "closed_at": null,
-      "last_price": 59.86,
-      "last_update_ts": "2027-01-01 12:34:52"
+      "last_price": 59.84,
+      "last_update_ts": "2027-01-01 12:36:58"
     }
   ],
-  "updated_at": "2027-01-01 12:35:29",
+  "updated_at": "2027-01-01 12:37:24",
   "meta": {
     "source": "radar.cmd_notify"
   }
