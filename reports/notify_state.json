@@ -1,57 +1,57 @@
 {
   "BTC/USDT": {
-    "score": 40.7,
-    "label": "中性",
-    "price": 46819.1,
-    "rsi": 24.910330399710745,
-    "breakout_up": false,
-    "breakout_down": false,
-    "ts": "2027-01-02T13:39:48.310049+08:00"
-  },
-  "ETH/USDT": {
-    "score": 38.7,
-    "label": "看空",
-    "price": 1524.46,
-    "rsi": 26.263294290230164,
-    "breakout_up": false,
-    "breakout_down": true,
-    "ts": "2027-01-02T13:39:48.310049+08:00"
-  },
-  "SOL/USDT": {
     "score": 39.9,
     "label": "看空",
-    "price": 57.36,
-    "rsi": 29.758874259169204,
+    "price": 46867.2,
+    "rsi": 25.293870536352287,
     "breakout_up": false,
     "breakout_down": false,
-    "ts": "2027-01-02T13:39:48.310049+08:00"
+    "ts": "2027-01-02T13:42:05.662505+08:00"
+  },
+  "ETH/USDT": {
+    "score": 37.9,
+    "label": "看空",
+    "price": 1525.88,
+    "rsi": 26.579717865796923,
+    "breakout_up": false,
+    "breakout_down": false,
+    "ts": "2027-01-02T13:42:05.662505+08:00"
+  },
+  "SOL/USDT": {
+    "score": 39.0,
+    "label": "看空",
+    "price": 57.38,
+    "rsi": 29.873501712615763,
+    "breakout_up": false,
+    "breakout_down": false,
+    "ts": "2027-01-02T13:42:05.662505+08:00"
   },
   "BNB/USDT": {
-    "score": 36.8,
+    "score": 37.0,
     "label": "看空",
-    "price": 445.9,
-    "rsi": 27.417585159331594,
+    "price": 446.2,
+    "rsi": 27.747210187563425,
     "breakout_up": false,
     "breakout_down": false,
-    "ts": "2027-01-02T13:39:48.310049+08:00"
+    "ts": "2027-01-02T13:42:05.662505+08:00"
   },
   "XRP/USDT": {
-    "score": 37.7,
+    "score": 37.6,
     "label": "看空",
-    "price": 0.7168,
-    "rsi": 27.749426999894567,
-    "breakout_up": false,
-    "breakout_down": true,
-    "ts": "2027-01-02T13:39:48.310049+08:00"
-  },
-  "DOGE/USDT": {
-    "score": 38.4,
-    "label": "看空",
-    "price": 0.04366,
-    "rsi": 26.326759532899842,
+    "price": 0.718,
+    "rsi": 28.481198757631887,
     "breakout_up": false,
     "breakout_down": false,
-    "ts": "2027-01-02T13:39:48.310049+08:00"
+    "ts": "2027-01-02T13:42:05.662505+08:00"
+  },
+  "DOGE/USDT": {
+    "score": 39.1,
+    "label": "看空",
+    "price": 0.04372,
+    "rsi": 26.804620529178834,
+    "breakout_up": false,
+    "breakout_down": false,
+    "ts": "2027-01-02T13:42:05.662505+08:00"
   },
   "_cooldown": {
     "BTC/USDT:alert": "2026-12-30T17:03:10.742259+08:00",
