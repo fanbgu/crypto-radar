@@ -33,7 +33,7 @@
     "sector_positions": {},
     "sector_counts": {}
   },
-  "updated_at": "2027-01-02 08:07:39",
+  "updated_at": "2027-01-02 08:09:54",
   "crypto": {
     "enabled": true,
     "market": "crypto",
@@ -59,7 +59,7 @@
         "滚动回撤 -19.42% 触及阈值 -8.0%",
         "连亏 4 笔达到上限"
       ],
-      "updated_at": "2027-01-02 08:07:39"
+      "updated_at": "2027-01-02 08:09:54"
     },
     "paused": true,
     "risk_scale": 0.0,
@@ -68,7 +68,7 @@
     "group_positions": {},
     "dropped": [],
     "capped": [],
-    "updated_at": "2027-01-02 08:07:39",
+    "updated_at": "2027-01-02 08:09:54",
     "correlation": {
       "window": 48,
       "avg_corr": 0.83,
