@@ -1,22 +1,27 @@
 {
   "window": 48,
-  "avg_corr": 0.83,
+  "avg_corr": 0.85,
   "threshold": 0.85,
   "high_pairs": [
     {
       "a": "BTC/USDT",
       "b": "BNB/USDT",
-      "corr": 0.92
+      "corr": 0.94
     },
     {
       "a": "BTC/USDT",
       "b": "ETH/USDT",
+      "corr": 0.93
+    },
+    {
+      "a": "ETH/USDT",
+      "b": "BNB/USDT",
       "corr": 0.9
     },
     {
       "a": "BNB/USDT",
       "b": "DOGE/USDT",
-      "corr": 0.89
+      "corr": 0.9
     },
     {
       "a": "BTC/USDT",
@@ -24,11 +29,11 @@
       "corr": 0.87
     },
     {
-      "a": "ETH/USDT",
-      "b": "BNB/USDT",
+      "a": "BNB/USDT",
+      "b": "XRP/USDT",
       "corr": 0.85
     }
   ],
-  "updated_at": "2027-01-02 08:07:14",
+  "updated_at": "2027-01-02 14:08:37",
   "source": "gate-spot-1h"
 }
